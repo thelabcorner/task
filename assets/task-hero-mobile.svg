@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560" role="img" aria-label="Task. Task Manager for developers. The Task boot mark above its name, with telemetry traces below.">
+  <title>Task — Task Manager for developers</title>
+  <desc>Animated hero derived from the Task boot mark in index.html: the Lucide Activity pulse on its rounded tile runs the canonical 1.45s signal-chase, extended into telemetry traces with travelling packets and an oscilloscope scan beam (see docs/task-loader-motion-studies/). Scriptless SMIL animation; plays inside an img element.</desc>
+  <defs>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.6" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+    <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.09"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#53bbda" stop-opacity="0"/><stop offset="0.08" stop-color="#53bbda" stop-opacity="1"/><stop offset="0.92" stop-color="#53bbda" stop-opacity="1"/><stop offset="1" stop-color="#53bbda" stop-opacity="0"/></linearGradient>
+    <clipPath id="panelClip"><rect x="8" y="8" width="1184" height="384" rx="24"/></clipPath>
+    <clipPath id="panelClipM"><rect x="8" y="8" width="704" height="544" rx="24"/></clipPath>
+  </defs>
+  <rect x="8" y="8" width="704" height="544" rx="24" fill="#18181b"/>
+  <rect x="8" y="8" width="704" height="544" rx="24" fill="url(#dots)"/>
+  <rect x="8" y="8" width="704" height="544" rx="24" fill="none" stroke="#27272a" stroke-width="2"/>
+  <g clip-path="url(#panelClipM)">
+    <text x="664" y="52" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" letter-spacing="2.5" fill="#71717a">v0.1.0 · WINDOWS</text>
+    <rect x="46" y="54" width="160" height="160" rx="40.234375" fill="none" stroke="#53bbda" stroke-width="2.5" opacity="0"><animate attributeName="opacity" values="0;0.45;0" keyTimes="0;0.16;1" calcMode="linear" dur="3.8s" repeatCount="indefinite"/></rect>
+    <rect x="56" y="64" width="140" height="140" rx="25.484375" fill="#222226"/>
+    <rect x="58.5484375" y="66.5484375" width="122.303125" height="122.303125" rx="22.925" fill="none" stroke="#fafafa" stroke-opacity="0.12" stroke-width="5.096875"/>
+    <g transform="translate(82.684 90.684) scale(3.60966659375)" fill="none" stroke="#53bbda" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" opacity="0.23"/><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" pathLength="100" stroke-dasharray="31 69"><animate attributeName="stroke-dashoffset" values="0;100" dur="1.45s" repeatCount="indefinite"/></path></g>
+    <text x="224" y="140" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="80" font-weight="700" letter-spacing="12" fill="#fafafa">TASK</text>
+    <text x="228" y="176" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" letter-spacing="4" fill="#53bbda">TASK MANAGER</text>
+    <text x="228" y="202" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" letter-spacing="4" fill="#53bbda">FOR DEVELOPERS</text>
+    <text x="60" y="272" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="3" fill="#8b929c">TAURI 2 · RUST · WEBVIEW2 · REACT 19</text>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M56 428 H300 L322 414 L348 440 L378 404 L404 430 H560 L582 418 L606 444 L632 410 L652 432 H664" stroke="#33566e" stroke-width="2.5" opacity="0.6"/>
+      <path d="M56 428 H300 L322 414 L348 440 L378 404 L404 430 H560 L582 418 L606 444 L632 410 L652 432 H664" stroke="#6fb3d8" stroke-width="3" pathLength="100" stroke-dasharray="12 88"><animate attributeName="stroke-dashoffset" values="0;-100" dur="4.6s" begin="-1.2s" repeatCount="indefinite"/></path>
+      <path d="M56 448 H240 L256 436 L282 474 L312 406 L340 440 L356 432 L368 448 H470 L484 436 L508 472 L536 408 L562 440 L578 432 L590 448 H664" stroke="#2c4a5c" stroke-width="3" opacity="0.9"/>
+      <path d="M56 448 H240 L256 436 L282 474 L312 406 L340 440 L356 432 L368 448 H470 L484 436 L508 472 L536 408 L562 440 L578 432 L590 448 H664" stroke="url(#fade)" stroke-width="4.5"/>
+      <path d="M56 448 H240 L256 436 L282 474 L312 406 L340 440 L356 432 L368 448 H470 L484 436 L508 472 L536 408 L562 440 L578 432 L590 448 H664" stroke="#a8e3f5" stroke-width="4.5" pathLength="100" stroke-dasharray="16 84"><animate attributeName="stroke-dashoffset" values="0;-100" dur="3.4s" begin="0s" repeatCount="indefinite"/></path>
+    </g>
+    <circle cx="312" cy="406" r="5.5" fill="#53bbda"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.3s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="536" cy="408" r="5.5" fill="#53bbda"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.3s" begin="-1.15s" repeatCount="indefinite"/></circle>
+    <text x="312" y="388" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.5" fill="#53bbda">CPU</text>
+    <text x="378" y="390" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="2.5" fill="#6fb3d8">MEMORY</text>
+    <mask id="beamMaskM" maskUnits="userSpaceOnUse" x="0" y="360" width="1200" height="160"><rect x="0" y="360" width="1200" height="160" fill="url(#beamMaskMGrad)"/><linearGradient id="beamMaskMGrad" gradientUnits="userSpaceOnUse" x1="0" y1="360" x2="0" y2="520"><stop offset="0" stop-color="#000"/><stop offset="0.3" stop-color="#fff"/><stop offset="0.7" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient></mask>
+    <g mask="url(#beamMaskM)"><animateTransform attributeName="transform" type="translate" values="-220 0;840 0" dur="6.5s" repeatCount="indefinite"/><rect x="0" y="360" width="150" height="160" fill="url(#beamGrad)"/></g>
+    <text x="60" y="518" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2" fill="#5b636e">NATIVE SAMPLING · FLIGHT RECORDER · LOCAL MCP</text>
+  </g>
+</svg>
