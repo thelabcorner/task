@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="dark" style="color-scheme: dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="color-scheme" content="light dark"/>
+  <!-- The desktop window icon comes from tauri.conf.json. Without an explicit
+       icon link the browser still requests /favicon.ico on every load and logs a
+       404, which is the single unexplained console error the smoke suites carried. -->
+  <link rel="icon" href="data:,"/>
+  <title>Task · System monitor</title>
+  <link rel="stylesheet" href="/src/recovery-surface.css"/>
+  <style>
+    /* Boot-only tokens are resolved before React; never override live theme tokens. */
+    html,body,#root{width:100%;height:100%;margin:0}
+    body{background:#18181b;color:#e7e8eb;font:14px/1.5 system-ui,sans-serif}
+    #task-boot-status{height:100%;display:grid;place-items:center;background:var(--task-boot-bg,#18181b)}
+    #task-boot-status svg{width:36px;height:36px;display:block}
+    #task-boot-status .task-boot-chase{stroke-dasharray:31 69;animation:task-boot-chase 1.45s linear infinite}
+    @keyframes task-boot-chase{from{stroke-dashoffset:0}to{stroke-dashoffset:100}}
+    @media (prefers-reduced-motion:reduce){
+      #task-boot-status .task-boot-chase{animation:none;stroke-dasharray:none}}
+  </style>
+  <script src="/task-boot-theme.js" defer></script>
+</head>
+<body>
+  <div id="root"><div id="task-boot-status" role="status" aria-label="Starting Task">
+    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect x="2.88" y="2.88" width="58.24" height="58.24" rx="11.65" fill="var(--task-boot-tile,#222226)"/>
+      <rect x="4.045" y="4.045" width="55.91" height="55.91" rx="10.48" fill="none" stroke="var(--task-boot-fg,#fafafa)" stroke-opacity=".12" stroke-width="2.33"/>
+      <g transform="translate(12.1984 12.1984) scale(1.6501333)" fill="none" stroke="var(--task-boot-ink,#80b5ee)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" opacity=".23"/>
+        <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" class="task-boot-chase" pathLength="100"/>
+      </g>
+    </svg>
+  </div></div>
+  <script type="module" src="/src/startup-diagnostics.ts"></script>
+</body>
+</html>
