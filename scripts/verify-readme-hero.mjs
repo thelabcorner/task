@@ -1,10 +1,10 @@
 // Verifies the README hero assets in assets/:
 //   - all four variants exist and stay under a 600 KB per-image budget
-//   - no <script> and no external resources (only the SVG xmlns URI)
-//   - animated variants contain SMIL animation; stills contain none
-//   - image-mode playback: in installed Chrome, an <img> of each animated
-//     hero changes between two samples 1.6s apart, while each still is
-//     identical across the same samples (reduced-motion contract)
+//   - no <script> or external resources; no effects in Task's outer UI markup
+//     (embedded product logos retain their source artwork)
+//   - no monospaced typography
+//   - animated variants scroll/update in image mode; stills have no motion
+//   - image-mode playback changes the animated variants but not the stills
 //
 // Screenshots are written to the ignored artifacts/readme-hero/ directory.
 //
@@ -21,10 +21,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BUDGET_BYTES = 600 * 1024;
 
 const variants = [
-  { file: 'task-hero.svg', animated: true, width: 1200, height: 400 },
-  { file: 'task-hero-still.svg', animated: false, width: 1200, height: 400 },
-  { file: 'task-hero-mobile.svg', animated: true, width: 720, height: 560 },
-  { file: 'task-hero-mobile-still.svg', animated: false, width: 720, height: 560 },
+  { file: 'task-hero.svg', animated: true, width: 1176, height: 370 },
+  { file: 'task-hero-still.svg', animated: false, width: 1176, height: 370 },
+  { file: 'task-hero-mobile.svg', animated: true, width: 688, height: 524 },
+  { file: 'task-hero-mobile-still.svg', animated: false, width: 688, height: 524 },
 ];
 
 for (const v of variants) {
@@ -40,10 +40,35 @@ for (const v of variants) {
     [],
     `${v.file} references external resources: ${external.join(', ')}`,
   );
-  const animations = (svg.match(/<animate/g) ?? []).length;
-  if (v.animated) assert.ok(animations > 0, `${v.file} has no SMIL animation`);
-  else assert.equal(animations, 0, `${v.file} must be static but contains animation`);
-  console.log(`ok ${v.file}  ${bytes} bytes  ${animations} animation elements`);
+  assert.ok(!/<(?:linearGradient|radialGradient|pattern|filter)\b/i.test(svg),
+    `${v.file} contains decorative SVG effects`);
+  assert.ok(!/(?:ui-)?monospace|SFMono-Regular|Consolas|Menlo/i.test(svg),
+    `${v.file} contains monospaced typography`);
+  assert.match(svg, /Browser preview · simulated/,
+    `${v.file} must identify its sample data as simulated`);
+  assert.match(svg, /Live Sort/, `${v.file} must show the selected Live Sort mode`);
+  assert.doesNotMatch(svg, /Order held|>Stable</,
+    `${v.file} must not show a held-order state while Live Sort is selected`);
+  const valueAnimations = (svg.match(/<animate(?=\s)/g) ?? []).length;
+  const scrollAnimations = (svg.match(/<animateTransform\b/g) ?? []).length;
+  if (v.animated) {
+    assert.ok(valueAnimations > 2, `${v.file} must animate sampled values`);
+    assert.match(svg, /<animateTransform[^>]*attributeName="transform"[^>]*type="translate"/,
+      `${v.file} must move the process viewport`);
+    assert.match(svg, /dur="28s"/, `${v.file} must use a slow, readable list cadence`);
+    assert.match(svg, /attributeName="d" values="M[^"]+;M[^"]+"[^>]*keyTimes=/,
+      `${v.file} must animate the CPU history line itself`);
+    assert.match(svg, /attributeName="d" values="M[^"]+;M[^"]+"[^>]*dur="43\.2s"/,
+      `${v.file} must use a sampled rolling CPU history`);
+    assert.match(svg, /attributeName="opacity"[^>]*dur="2\.4s"/,
+      `${v.file} must share a common sample cadence across readings`);
+    assert.match(svg, /<animateTransform[^>]*attributeName="transform"[^>]*type="translate"[^>]*keyTimes="0;\.46;\.50;\.96;1"[^>]*calcMode="discrete"[^>]*dur="2\.4s"/,
+      `${v.file} must switch row ranks instantly with the sampled values`);
+  } else {
+    assert.equal(valueAnimations, 0, `${v.file} must not animate sample values`);
+    assert.equal(scrollAnimations, 0, `${v.file} must not scroll`);
+  }
+  console.log(`ok ${v.file}  ${bytes} bytes  ${valueAnimations + scrollAnimations} animation elements`);
 }
 
 const chrome = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';

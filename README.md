@@ -3,7 +3,7 @@
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/task-hero-mobile-still.svg">
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/task-hero-still.svg">
     <source media="(max-width: 600px)" srcset="assets/task-hero-mobile.svg">
-    <img src="assets/task-hero.svg" width="100%" alt="Task. Task Manager for developers. The Task boot mark — an activity pulse on a rounded tile running its canonical signal-chase — beside its name, above three telemetry traces with packets of light travelling along them and an oscilloscope scan beam sweeping across.">
+    <img src="assets/task-hero.svg" width="100%" alt="Task's Processes workspace in the default Task Dark theme, with a scrolling Live Sort process list, an animated CPU history trace, and recognizable software icons. Sample names, PIDs, and readings are simulated.">
   </picture>
 </p>
 
@@ -12,10 +12,10 @@
   <a href="https://github.com/thelabcorner/task/actions/workflows/native-transport.yml"><img src="https://github.com/thelabcorner/task/actions/workflows/native-transport.yml/badge.svg" alt="Task native transport certification preflight" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-27272a?style=flat-square&amp;labelColor=18181b" alt="MIT license" /></a>
   <img src="https://img.shields.io/badge/version-0.1.0-27272a?style=flat-square&amp;labelColor=18181b" alt="Version 0.1.0" />
-  <img src="https://img.shields.io/badge/platform-Windows-27272a?style=flat-square&amp;labelColor=18181b&amp;logo=windows11&amp;logoColor=53bbda" alt="Windows" />
-  <img src="https://img.shields.io/badge/tauri-2-27272a?style=flat-square&amp;labelColor=18181b&amp;logo=tauri&amp;logoColor=53bbda" alt="Tauri 2" />
-  <img src="https://img.shields.io/badge/react-19-27272a?style=flat-square&amp;labelColor=18181b&amp;logo=react&amp;logoColor=53bbda" alt="React 19" />
-  <img src="https://img.shields.io/badge/rust-stable-27272a?style=flat-square&amp;labelColor=18181b&amp;logo=rust&amp;logoColor=53bbda" alt="Rust" />
+  <img src="https://img.shields.io/badge/platform-Windows-27272a?style=flat-square&amp;labelColor=18181b&amp;logo=windows11&amp;logoColor=80b5ee" alt="Windows" />
+  <img src="https://img.shields.io/badge/tauri-2-27272a?style=flat-square&amp;labelColor=18181b&amp;logo=tauri&amp;logoColor=80b5ee" alt="Tauri 2" />
+  <img src="https://img.shields.io/badge/react-19-27272a?style=flat-square&amp;labelColor=18181b&amp;logo=react&amp;logoColor=80b5ee" alt="React 19" />
+  <img src="https://img.shields.io/badge/rust-stable-27272a?style=flat-square&amp;labelColor=18181b&amp;logo=rust&amp;logoColor=80b5ee" alt="Rust" />
 </p>
 
 <p align="center">
@@ -313,29 +313,17 @@ exact ordering and generation-bound cursors. Design and security notes:
 [`docs/agent-mcp-process-focus-2026-10-31.md`](docs/agent-mcp-process-focus-2026-10-31.md),
 and [`docs/agent-mcp-management-architecture-2026-12-13.md`](docs/agent-mcp-management-architecture-2026-12-13.md).
 
-## Motion identity
+## Product preview
 
-This README's hero is not decoration invented for GitHub: it is Task's
-**boot mark, widened**. The production boot screen (`index.html`) shows
-the Lucide `Activity` pulse on a rounded tile with a bright packet chasing
-along it every 1.45 s — text-free and `prefers-reduced-motion` safe, with
-the contract pinned by `tests/task-boot-animation.test.mjs`. The hero
-extends that signal-chase into telemetry traces and adds the oscilloscope
-scan beam from the motion studies, as scriptless SMIL animation (no
-playback JavaScript), with static variants for reduced motion and a
-stacked mobile composition. Regenerate and verify with
-`node scripts/generate-readme-hero.mjs` and
-`node scripts/verify-readme-hero.mjs`; provenance is documented in
-[`assets/README.md`](assets/README.md).
-
-<p align="center">
-  <a href="docs/task-loader-motion-studies/index.html"><img src="docs/task-loader-motion-studies/signal-chase.svg" width="84" alt="Signal chase motion study" /></a>
-  <a href="docs/task-loader-motion-studies/index.html"><img src="docs/task-loader-motion-studies/oscilloscope.svg" width="84" alt="Oscilloscope motion study" /></a>
-  <a href="docs/task-loader-motion-studies/index.html"><img src="docs/task-loader-motion-studies/heartbeat.svg" width="84" alt="Heartbeat motion study" /></a>
-  <a href="docs/task-loader-motion-studies/index.html"><img src="docs/task-loader-motion-studies/convergence.svg" width="84" alt="Convergence motion study" /></a>
-</p>
-
-<p align="center"><sub>Motion studies 01–04 · <a href="docs/task-loader-motion-studies/index.html">open the studies</a></sub></p>
+The README hero presents Task's Processes workspace in its default Task Dark
+palette, with the command bar, five-column process table, process icons, and
+empty inspector. The process viewport scrolls; CPU-sorted rows re-rank in sync
+with each CPU and memory sample. The CPU header shows a recent history trace.
+Names and readings are labeled as simulated browser-preview data. Desktop and
+compact layouts share one source scene; reduced-motion settings use still
+artwork. Regenerate with
+`node scripts/generate-readme-hero.mjs`. See [`assets/README.md`](assets/README.md)
+for the palette, icon sources, and variant details.
 
 ## Repository layout
 
@@ -351,7 +339,7 @@ task/
 ├── scripts/             Validation, benchmark, probe, packaging, and research tooling
 ├── prototypes/          Isolated experiments (streaming latest-value)
 ├── docs/                Design contracts, campaigns, parity audits, evidence archive
-├── assets/              README hero variants (generated; see assets/README.md)
+├── assets/              Task product hero variants (generated; see assets/README.md)
 ├── public/              Boot theme script (pre-React, CSP-safe)
 └── .github/workflows/   Hosted Windows UX smoke + native transport preflight
 ```
