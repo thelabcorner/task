@@ -142,7 +142,7 @@ test("bridge rebuild and source freeze are mandatory before release certificatio
   assert.match(source, /const built = join\(mcpTargetDir, target, "release", "task-mcp\.exe"\)/);
   assert.match(source, /const tauriTargetDir = targetDirOverride \?\? join\(ROOT, "src-tauri", "target"\)/);
   const bridge = source.indexOf("Build TaskManagerBridge from current Rust source");
-  const bundle = source.indexOf("Build Tauri NSIS installer containing staged MCP sidecar");
+  const bundle = source.indexOf("Build VectorIPC-enabled Task NSIS installer containing matched MCP sidecar");
   const verify = source.indexOf("Certify NSIS executable allowlist and embedded MCP SHA-256");
   const fingerprint = source.indexOf("const sourceAfter = fingerprintReleaseInputs(ROOT)");
   assert.ok(bridge > 0 && bundle > bridge && verify > bundle && fingerprint > verify);

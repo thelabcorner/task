@@ -6,10 +6,15 @@ import {fileURLToPath} from "node:url";
 const ROOT=fileURLToPath(new URL("../",import.meta.url));
 const read=path=>readFileSync(join(ROOT,path),"utf8");
 const sha="fab6e9397ddcdb63b2faa5a30742a42bb5514d67";
-test("both shipping native and MCP builds default to VectorIPC",()=>{
+test("shipping native and MCP builds do not default to VectorIPC",()=>{
+ // Shipping default is feature-OFF (see native-transport workflow steps and
+ // the boundary guard in vectoripc-webview-boundary.test.mjs); release and
+ // opt-in builds enable the feature explicitly. The vendored 0.1.4 contract
+ // itself is pinned below regardless of the default.
  for(const crate of ["src-tauri","agent-mcp"]){
   const text=read(crate+"/Cargo.toml");
-  assert.match(text,/\[features\]\s*default\s*=\s*\["vectoripc"\]/);
+  assert.match(text,/\[features\]\s*default\s*=\s*\[\s*\]/);
+  assert.doesNotMatch(text,/\[features\]\s*default\s*=\s*\["vectoripc"\]/);
   assert.match(text,/vectoripc\s*=\s*\{[^}]*version\s*=\s*"0\.1\.4"/);
   const lock=read(crate+"/Cargo.lock");
   assert.match(lock,/name = "vectoripc"\s+version = "0\.1\.4"/);
