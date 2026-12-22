@@ -1,0 +1,409 @@
+/*
+ * Task / Processes surface chrome (docs/ui-workbench-v2.md section 6.2).
+ *
+ * The single authoritative sheet for: the Processes pane header, filter-syntax
+ * strip, query error, footer, and the virtualized process table chrome (head,
+ * rows, cells, badges, column resize/drag, header trend lane, trend peek).
+ *
+ * Geometry contracts that must NOT move here: row pitch (Compact 18 / Medium 30
+ * / Wide 36) and tree rail geometry are owned by lib/process-density.ts and
+ * process-tree.css. This file only paints.
+ *
+ * Only --wb-* / theme tokens are used so light and dark work by construction.
+ * workbench.css loads last and wins specificity ties, so pane-level overrides of
+ * wb-* primitives are scoped under `.processes-pane`.
+ */
+:root {
+  --process-grid-divider: var(--wb-line-soft);
+  /* Header: 17px reading + 14px label + 2px+2px padding (+1px hairline). */
+  --process-head-height: 36px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Processes pane                                                      */
+/* ------------------------------------------------------------------ */
+.processes-pane {
+  container: processes / inline-size;
+  display: flex; flex-direction: column;
+  min-width: 0; min-height: 0;
+  background: var(--wb-surface);
+}
+
+/* Pane header (32px PaneHeader): title + count + chips left, controls right. */
+.processes-pane .processes-head { gap: 8px; }
+.processes-pane .processes-head .wb-pane-title { flex: none; }
+.processes-pane .processes-head .wb-chip { flex: 0 1 auto; min-width: 0; }
+.processes-head-controls {
+  display: flex; align-items: center; gap: 4px;
+  flex: 0 1 auto; min-width: 0;
+}
+.processes-head-controls > .wb-sep { margin: 0 2px; }
+
+/* Search: SearchField look, clamp 220-460px, syntax help lives inside the end. */
+.processes-pane .processes-search {
+  flex: 0 1 auto;
+  width: clamp(220px, 36cqw, 460px);
+  min-width: 140px;
+  gap: 6px;
+}
+.processes-pane .processes-head .processes-search .wb-icon-btn {
+  width: 20px; height: 20px; border-radius: 4px;
+}
+.processes-pane .processes-head .processes-search .wb-icon-btn svg { width: 13px; height: 13px; }
+.processes-pane .processes-search .wb-kbd { margin-right: 0; }
+
+/* Columns / Order / Re-rank / Density: 24px controls. */
+.processes-pane .processes-head .wb-btn[aria-expanded="true"] { background: var(--wb-pressed); }
+.processes-pane .processes-head .wb-btn[aria-expanded="true"] svg { color: var(--wb-fg); }
+.column-picker-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 16px; height: 16px; padding: 0 4px;
+  border: 1px solid var(--wb-line-soft); border-radius: var(--wb-radius-chip);
+  background: var(--wb-inset); color: var(--wb-fg-muted);
+  font-size: 10.5px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.processes-pane .processes-head .compact-select { min-width: 0; }
+.processes-pane .processes-head .compact-select-trigger {
+  min-width: 0; height: var(--wb-control); gap: 6px; padding: 0 6px 0 8px;
+  border: 1px solid var(--wb-line); border-radius: var(--wb-radius-control);
+  background: var(--wb-inset); color: var(--wb-fg);
+  font-size: var(--wb-fs-body); line-height: 1; font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.processes-pane .processes-head .compact-select-trigger svg { width: 12px; height: 12px; color: var(--wb-fg-muted); }
+.processes-pane .processes-head .compact-select-trigger:hover,
+.processes-pane .processes-head .compact-select-trigger.active {
+  background: color-mix(in oklab, var(--foreground) 6%, var(--wb-inset));
+}
+.processes-pane .processes-head .compact-select-trigger:focus-visible {
+  outline: 2px solid var(--wb-focus); outline-offset: 1px; box-shadow: none;
+}
+
+/* Narrow panes: the container decides, not the viewport. */
+@container processes (max-width: 880px) {
+  .processes-pane .processes-search { width: clamp(180px, 33cqw, 320px); }
+  .processes-pane .processes-search .wb-kbd,
+  .processes-pane .process-column-picker .column-picker-label { display: none; }
+}
+@container processes (max-width: 700px) {
+  .processes-head-controls > .wb-sep { display: none; }
+  .processes-pane .processes-head .wb-chip { display: none; }
+  .processes-pane .query-assist-grammar { display: none; }
+}
+@container processes (max-width: 650px) {
+  .processes-pane .processes-head {
+    flex-wrap: wrap; height: auto; padding-block: 4px; row-gap: 4px;
+  }
+  .processes-pane .processes-head .wb-spacer { display: none; }
+  .processes-pane .processes-head-controls { flex: 1 1 100%; flex-wrap: wrap; }
+  .processes-pane .processes-search { flex: 1 1 220px; width: auto; }
+}
+
+/* Filter syntax: one 28px strip (mono example chips + one muted grammar line). */
+.processes-pane .query-assist {
+  display: flex; align-items: center; gap: 12px;
+  min-height: var(--wb-strip); height: var(--wb-strip); padding: 0 var(--wb-pad);
+  border: 0; border-bottom: 1px solid var(--wb-line);
+  background: var(--wb-layer); overflow: hidden;
+}
+.processes-pane .query-assist-examples {
+  display: flex; align-items: center; flex-wrap: nowrap; gap: 4px;
+  min-width: 0; overflow: hidden;
+}
+.processes-pane .query-assist-examples button {
+  display: inline-flex; align-items: center; flex: none;
+  min-width: 0; height: 20px; padding: 0 6px;
+  border: 1px solid var(--wb-line); border-radius: var(--wb-radius-chip);
+  background: var(--wb-inset); color: var(--wb-fg);
+  font-family: var(--wb-mono); font-size: 11px; font-weight: 400; line-height: 1;
+  white-space: nowrap; cursor: pointer;
+}
+.processes-pane .query-assist-examples button:hover { background: var(--wb-hover); border-color: var(--wb-fg-muted); }
+.processes-pane .query-assist-examples button:focus-visible {
+  outline: 2px solid var(--wb-focus); outline-offset: 1px; box-shadow: none;
+}
+.processes-pane .query-assist-grammar {
+  flex: none; margin-left: auto;
+  color: var(--wb-fg-muted); font-size: var(--wb-fs-meta); line-height: 14px; white-space: nowrap;
+}
+
+/* Query error: .wb-alert, one line. */
+.processes-pane .query-error {
+  flex: none; align-items: center; margin: 0;
+  min-height: var(--wb-strip); padding: 0 var(--wb-pad);
+  border-width: 0 0 1px; border-radius: 0;
+  background: color-mix(in oklab, var(--wb-danger) 8%, var(--wb-surface));
+  color: var(--wb-fg);
+}
+.processes-pane .query-error svg { margin-top: 0; }
+.processes-pane .query-error > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Footer: 24px wb-pane-footer. Left run + right sampler DotList. */
+.processes-pane .data-panel-foot { gap: 10px; }
+.processes-pane .wb-footer-run { display: inline-flex; align-items: center; min-width: 0; }
+.processes-pane .data-panel-foot .wb-link { color: var(--wb-fg); }
+.processes-pane .data-panel-foot .wb-link:hover { color: var(--wb-accent); }
+
+/* Empty state: compact EmptyState grammar inside the table area. */
+.process-empty { align-content: start; padding: 14px var(--wb-pad); }
+.process-empty > svg { width: 16px; height: 16px; }
+
+/* ------------------------------------------------------------------ */
+/* Table grid + head                                                   */
+/* ------------------------------------------------------------------ */
+/* All presets and custom arrangements share the same virtualized renderer.
+   The column contract lives on the grid ancestor, never per-row inline styles. */
+.process-columns {
+  display: grid; align-items: center; column-gap: 0;
+  grid-template-columns: var(--task-grid-columns, minmax(180px,1fr) 69px 91px 111px);
+}
+.table-hscroll { background: var(--wb-surface); }
+.table-minwidth { min-width: 570px; }
+.table-minwidth:focus-visible {
+  outline: 2px solid var(--wb-focus); outline-offset: -2px; box-shadow: none;
+}
+.process-table-scroll:focus-visible { outline: 2px solid var(--wb-focus); outline-offset: -2px; }
+
+.process-table-head {
+  position: relative;
+  height: var(--process-head-height); min-height: var(--process-head-height);
+  padding: 0 9px;
+  background: var(--wb-layer);
+  border-top: 0; border-bottom: 1px solid var(--wb-line);
+}
+.process-table-head [role="columnheader"] {
+  position: relative; isolation: isolate; overflow: hidden;
+  align-self: stretch; min-width: 0;
+  border-right: 1px solid var(--process-grid-divider);
+}
+.process-table-head [role="columnheader"]:last-child { border-right: 0; }
+.process-table-head [data-column-key] { cursor: grab; }
+
+.process-table-head .column-button {
+  position: relative; z-index: 1;
+  display: flex; align-items: flex-end; justify-content: flex-end;
+  width: 100%; height: 100%; min-width: 0; padding: 2px 8px 2px 4px; gap: 0;
+  overflow: hidden; text-align: right;
+  background: transparent; border: 0;
+  color: var(--wb-fg-muted);
+  font-size: var(--wb-fs-meta); font-weight: 560; line-height: 14px; letter-spacing: 0;
+}
+.process-table-head .column-button.col-name { justify-content: flex-start; padding-left: 8px; text-align: left; }
+.process-table-head .column-button:hover { background: var(--wb-hover); }
+.process-table-head .column-button.sort-active { color: var(--wb-fg); }
+.process-table-head .column-button:focus-visible {
+  outline: 2px solid var(--wb-focus); outline-offset: -2px; box-shadow: none;
+}
+.process-table-head .column-title,
+.process-table-head .column-button.col-numeric .column-title {
+  display: grid; grid-template-rows: 17px 14px;
+  align-items: end; justify-items: end; justify-content: stretch;
+  width: 100%; min-width: 0; gap: 0;
+  pointer-events: none;
+}
+.process-table-head .column-button.col-name .column-title { justify-items: start; }
+.process-table-head .column-title > span:last-child { padding-right: 0; }
+
+/* Aggregate reading: 13/600 tabular. Label: 11 muted. */
+.process-table-head .column-total {
+  display: block; min-width: 0; max-width: 100%; height: 17px;
+  color: var(--wb-fg);
+  font-size: var(--wb-fs-title); font-weight: 600; line-height: 17px;
+  font-variant-numeric: tabular-nums; letter-spacing: 0;
+  text-align: right; text-overflow: clip; white-space: nowrap;
+  text-shadow: 0 0 6px var(--wb-layer);
+}
+.process-table-head .column-total-empty { visibility: hidden; }
+.process-table-head .column-metric-label {
+  display: block; min-width: 0; max-width: 100%; overflow: hidden;
+  text-align: right; text-overflow: ellipsis; white-space: nowrap;
+  color: inherit; font-size: var(--wb-fs-meta); font-weight: 560; line-height: 14px; letter-spacing: 0;
+}
+.process-table-head .column-button.col-name .column-metric-label { text-align: left; }
+
+.process-table-head .column-sort-glyph {
+  position: absolute; top: 4px; left: 4px; right: auto; bottom: auto; z-index: 2;
+  width: 10px; height: 10px; margin: 0; opacity: .72;
+  pointer-events: none; color: var(--wb-fg-muted);
+}
+.process-table-head .column-sort-glyph.sort-inactive { opacity: 0; }
+.process-table-head .column-button:hover .column-sort-glyph.sort-inactive,
+.process-table-head .column-button:focus-visible .column-sort-glyph.sort-inactive { opacity: .6; }
+
+/* Resize handle: 9px hit target, 2px accent line on hover / drag / keyboard focus. */
+.process-column-resizer {
+  position: absolute; right: -4px; top: 0; bottom: 0; z-index: 4;
+  display: block; width: 9px; cursor: col-resize; touch-action: none;
+  outline: 0; background: transparent;
+}
+.process-column-resizer::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px;
+  background: transparent;
+}
+.process-column-resizer:hover::after,
+.process-column-resizer:focus-visible::after,
+.process-column-resizer:active::after { background: var(--wb-accent); }
+
+/* Header trend: fixed-pitch instrument viewport (28px lane, see
+   adaptive-header-trend.ts). Never stretch 90 readings into a narrow cell;
+   numeric content wins and at insufficient width the trace vanishes (the
+   full-width peek remains on hover/focus). Oldest samples fade on the LEFT. */
+.process-header-trend {
+  position: absolute; z-index: 0; inset: auto;
+  left: 5px; top: 4px; width: 0; height: 28px;
+  display: block; pointer-events: none; opacity: .85;
+  mask-image: linear-gradient(to right, transparent 0%, black 11px, black 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 11px, black 100%);
+}
+.process-header-trend[data-layout="hidden"] { visibility: hidden; }
+/* No fade while real history is still growing from the left: otherwise the
+   first samples would be invisible under the cropped-edge mask. */
+.process-header-trend[data-phase="empty"],
+.process-header-trend[data-phase="filling"] { mask-image: none; -webkit-mask-image: none; }
+
+/* Full-width inspection peek (floating surface: the one elevation). */
+.task-header-trend-peek {
+  position: fixed; z-index: 190;
+  width: min(272px, calc(100vw - 16px)); box-sizing: border-box;
+  padding: 0 10px; pointer-events: none;
+  color: var(--wb-fg); background: var(--popover);
+  border: 1px solid var(--wb-line); border-radius: 6px;
+  box-shadow: var(--wb-shadow-float);
+  --peek-trend: var(--wb-accent);
+}
+.task-header-trend-peek[data-metric="cpu"] { --peek-trend: var(--chart-cpu); }
+.task-header-trend-peek[data-metric="memory"] { --peek-trend: var(--chart-memory); }
+.task-header-trend-peek-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  min-height: 40px; height: auto; padding-top: 12px; padding-bottom: 6px;
+  font-size: var(--wb-fs-meta); color: var(--wb-fg-muted);
+}
+.task-header-trend-peek-head strong {
+  flex: none; color: var(--wb-fg);
+  font-size: var(--wb-fs-title); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.task-header-trend-peek-head span { min-width: 0; overflow-wrap: anywhere; }
+.task-header-trend-peek-chart { display: block; width: 100%; height: 72px; }
+.task-header-trend-peek-baseline { fill: none; stroke: var(--peek-trend); stroke-opacity: .09; stroke-width: 1; }
+.task-header-trend-peek-fill { fill: var(--peek-trend); opacity: .13; }
+.task-header-trend-peek-line { fill: none; stroke: var(--peek-trend); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.task-header-trend-peek-dot { fill: var(--peek-trend); }
+.task-header-trend-peek-empty {
+  height: 72px; display: grid; place-items: center;
+  color: var(--wb-fg-muted); font-size: var(--wb-fs-meta);
+}
+.task-header-trend-peek-foot {
+  min-height: 34px; height: auto;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 3px 8px; padding: 7px 0 8px;
+  color: var(--wb-fg-muted); font-size: 10.5px; line-height: 1.3; white-space: normal;
+}
+.task-header-trend-peek-foot span { min-width: 0; }
+.task-header-trend-peek-foot span:last-child { overflow-wrap: anywhere; }
+.task-header-trend-peek-foot b { color: var(--wb-fg); font-weight: 550; }
+
+/* Column management: one composited drag target and a single stationary drop
+   marker. No animated cell reflow or per-row drag styles, even with 50k rows. */
+.process-table-head[data-reordering="true"]::after {
+  content: ""; position: absolute; z-index: 8;
+  left: var(--task-column-drop-x, -999px); top: 3px; bottom: 3px; width: 2px;
+  border-radius: 2px; background: var(--wb-accent);
+  box-shadow: 0 0 0 1px var(--wb-inset); pointer-events: none;
+}
+.process-table-head [data-column-key].is-dragging {
+  z-index: 5; cursor: grabbing; opacity: .88; will-change: transform;
+  background: var(--wb-inset); outline: 1px solid var(--wb-accent);
+}
+.process-table-head [data-column-key] .column-button { touch-action: pan-x pan-y; }
+
+/* ------------------------------------------------------------------ */
+/* Rows + cells                                                        */
+/* ------------------------------------------------------------------ */
+.process-table-scroll .process-row {
+  padding: 0 9px; border-bottom: 0; cursor: default;
+  color: var(--wb-fg); font-size: var(--wb-fs-body);
+}
+.process-table-scroll .process-row:not(.selected):hover { background: var(--wb-hover); }
+.process-table-scroll .process-row.selected {
+  background: var(--wb-selected);
+  box-shadow: inset 2px 0 0 var(--wb-accent);
+}
+.process-table-scroll .process-row.selected:hover { background: var(--wb-selected-hover); }
+.process-table-scroll .process-row.target-preview {
+  background: var(--wb-selected-hover);
+  box-shadow: inset 3px 0 0 var(--wb-accent);
+}
+.process-cell {
+  display: flex; align-items: center; height: 100%; min-width: 0; padding: 0 7px;
+  font-variant-numeric: tabular-nums;
+}
+.process-table-scroll .process-row .process-cell { border-left: 0; border-right: 1px solid var(--process-grid-divider); }
+.process-table-scroll .process-row .process-cell:last-child { border-right: 0; }
+.process-cell.col-numeric { justify-content: flex-end; text-align: right; color: var(--wb-fg); }
+.process-cell.process-pid { color: var(--wb-fg-muted); font-size: var(--wb-fs-meta); }
+.process-executable-cell { text-align: left; color: var(--wb-fg-muted); }
+.process-cell-name { gap: 3px; padding-left: 1px; }
+.process-identity { flex: 1; min-width: 0; margin-left: 4px; }
+.process-primary { font-size: var(--wb-fs-body); font-weight: 500; letter-spacing: 0; }
+
+/* Heat: restrained tint behind numbers; selected rows get a whisper more. */
+.resource-heat { background: rgb(var(--task-heat) / var(--heat-alpha, 0)); border-left: 0; }
+.process-table-scroll .process-row.selected .resource-heat {
+  box-shadow: inset 0 0 0 999px rgb(var(--task-heat) / .045);
+}
+.metric-numeric.metric-warn { color: var(--wb-fg); font-weight: 620; }
+.process-memory-cell { gap: 6px; white-space: nowrap; container-type: inline-size; }
+.process-memory-cell > span:last-child { margin-left: auto; }
+.process-memory-percent { font-size: 10px; font-weight: 450; color: var(--wb-fg-muted); }
+@container (max-width: 94px) {
+  .process-memory-percent { display: none; }
+}
+
+/* Child-count + port badges: neutral .wb-chip-like pills (click behaviour unchanged). */
+.process-child-count {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: 16px; height: 16px; padding: 0 4px;
+  border: 1px solid var(--wb-line-soft); border-radius: var(--wb-radius-chip);
+  background: var(--wb-inset); color: var(--wb-fg-muted);
+  font-size: 10.5px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.process-port-indicators { display: inline-flex; align-items: center; flex: none; gap: 3px; min-width: 0; }
+.process-port-badge {
+  display: inline-flex; align-items: center; flex: none; gap: 3px;
+  height: 16px; padding: 0 5px;
+  border: 1px solid var(--wb-line-soft); border-radius: var(--wb-radius-chip);
+  background: var(--wb-inset); color: var(--wb-fg-muted);
+  font-size: 10.5px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.process-port-badge:hover { background: var(--wb-hover); color: var(--wb-fg); border-color: var(--wb-line); }
+.process-port-badge > span { color: var(--wb-fg-muted); }
+.process-port-badge:focus-visible, .process-html-badge:focus-visible {
+  outline: 2px solid var(--wb-focus); outline-offset: 1px; box-shadow: none;
+}
+/* Confirmed-HTML affordance keeps its semantic (ok) ink: meaning, not decoration. */
+.process-html-badge {
+  display: inline-grid; place-items: center; flex: none;
+  width: 16px; height: 16px; padding: 0;
+  border: 1px solid color-mix(in oklab, var(--wb-ok) 26%, transparent); border-radius: var(--wb-radius-chip);
+  background: color-mix(in oklab, var(--wb-ok) 11%, transparent); color: var(--wb-ok);
+  cursor: pointer;
+}
+.process-html-badge:hover { background: color-mix(in oklab, var(--wb-ok) 22%, transparent); border-color: color-mix(in oklab, var(--wb-ok) 48%, transparent); }
+.process-html-badge svg { width: 11px; height: 11px; }
+
+/* Reputation is a linked value, not a bulky status chip. */
+.process-vt-score {
+  padding: 2px 3px; border: 0; border-radius: 3px; background: transparent;
+  font: inherit; font-variant-numeric: tabular-nums; cursor: pointer;
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 2px;
+}
+.process-vt-score:hover, .process-vt-score:focus-visible { text-decoration-color: currentColor; }
+.process-vt-score.clear { color: var(--wb-ok); }
+.process-vt-score.detected { color: var(--wb-danger); }
+.process-vt-score:focus-visible { outline: 2px solid var(--wb-focus); outline-offset: 1px; box-shadow: none; }
+.process-vt-pending, .process-vt-error {
+  display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;
+  font-size: var(--wb-fs-meta); white-space: nowrap; color: var(--wb-fg-muted);
+}
+.process-vt-error { color: var(--wb-danger); }

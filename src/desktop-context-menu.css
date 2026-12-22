@@ -1,0 +1,203 @@
+/* Task context-menu visual contract.
+   Native-density Windows/macOS menu geometry, restrained zinc/Inter typography.
+   One renderer serves Processes, workspace, Ports, Devices, Hardware,
+   Startup, and Services. Tokens are scoped: other popovers stay unchanged. */
+:root,
+:root[data-theme="light"] {
+  --task-menu-surface: #ffffff;
+  --task-menu-border: #d8dbe0;
+  --task-menu-text: #24262b;
+  --task-menu-muted: #656b75;
+  --task-menu-hover: #eef0f3;
+  --task-menu-divider: #e6e8ec;
+  --task-menu-check: #526273;
+  --task-menu-shadow: 0 12px 32px rgb(19 22 30 / .15), 0 2px 7px rgb(19 22 30 / .07);
+}
+:root[data-theme="dark"] {
+  --task-menu-surface: #27282b;
+  --task-menu-border: #45474b;
+  --task-menu-text: #f0f0f1;
+  --task-menu-muted: #a5a8ae;
+  --task-menu-hover: #383a3f;
+  --task-menu-divider: #42444a;
+  --task-menu-check: #d0d3d9;
+  --task-menu-shadow: 0 12px 32px rgb(0 0 0 / .32), 0 2px 7px rgb(0 0 0 / .22);
+}
+.task-desktop-menu {
+  position: fixed;
+  z-index: 180;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: max-content;
+  min-width: min(196px, calc(100vw - 16px));
+  max-width: min(340px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  padding: 2px;
+  background: var(--task-menu-surface);
+  color: var(--task-menu-text);
+  border: 1px solid var(--task-menu-border);
+  border-radius: 6px;
+  box-shadow: var(--task-menu-shadow);
+  font: 400 12px/1.15 "Inter Variable", Inter, "Segoe UI", sans-serif;
+  font-feature-settings: "cv11", "tnum";
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  outline: none;
+}
+.task-desktop-menu[data-menu-level="1"] {
+  z-index: 181;
+  min-width: min(190px, calc(100vw - 16px));
+  max-width: min(320px, calc(100vw - 16px));
+}
+.task-desktop-menu-scroll { flex: 1 1 auto; min-height: 0; min-width: 0; }
+.task-desktop-menu-viewport { overflow-y: auto; overflow-x: hidden; }
+.task-desktop-menu-entries { display:flex; flex-direction:column; min-width:0; }
+.task-desktop-menu-scroll[data-overflow="true"] .task-desktop-menu-entries { padding-right:8px; }
+.task-desktop-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 4px 7px 5px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--task-menu-divider);
+}
+.task-desktop-menu-header .process-app-icon { flex: none; }
+.task-desktop-menu-heading,
+.task-menu-process-text {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  align-items: baseline;
+  min-width: 0;
+  gap: 6px;
+}
+.task-desktop-menu-heading strong,
+.task-menu-process-text > strong {
+  overflow: hidden;
+  min-width: 0;
+  flex: 0 1 auto;
+  font-size: 11.5px;
+  font-weight: 590;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task-desktop-menu-heading small,
+.task-menu-process-text > small {
+  overflow: hidden;
+  min-width: 0;
+  flex: 0 2 auto;
+  color: var(--task-menu-muted);
+  font-size: 10px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task-menu-process-heading { display: flex; align-items: center; gap: 7px; min-width: 0; width: 100%; }
+.task-menu-process-heading > svg { flex: none; width: 15px; height: 15px; color: var(--task-menu-muted); }
+.task-desktop-menu-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  height: 23px;
+  min-height: 23px;
+  padding: 0 7px 0 8px;
+  border: 0;
+  border-radius: 3px;
+  color: var(--task-menu-text);
+  background: transparent;
+  text-align: left;
+  cursor: default;
+  font: 450 12px/1.15 "Inter Variable", Inter, "Segoe UI", sans-serif;
+  outline: none;
+}
+.task-desktop-menu-item:hover:not(:disabled),
+.task-desktop-menu-item:focus-visible,
+.task-desktop-menu-item.expanded {
+  background: var(--task-menu-hover);
+}
+.task-desktop-menu-item:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--task-menu-border);
+}
+.task-desktop-menu-item:disabled { opacity: .43; cursor: default; }
+.task-desktop-menu-icon {
+  display: inline-flex;
+  flex: 0 0 19px;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 15px;
+  color: var(--task-menu-muted);
+}
+.task-desktop-menu-icon svg { flex: none; }
+.task-desktop-menu-item[aria-checked="true"] .task-desktop-menu-icon {
+  color: var(--task-menu-check);
+}
+.task-desktop-menu-copy { display: block; flex: 1; min-width: 0; }
+.task-desktop-menu-copy > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task-desktop-menu-shortcut {
+  flex: none;
+  margin: 0 0 0 8px;
+  color: var(--task-menu-muted);
+  font: 450 10.75px/1 "Inter Variable", Inter, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.task-desktop-menu-chevron {
+  flex: none;
+  margin-left: 1px;
+  color: var(--task-menu-muted);
+}
+.task-desktop-menu-divider {
+  height: 1px;
+  min-height: 1px;
+  margin: 3px 5px;
+  background: var(--task-menu-divider);
+}
+.task-desktop-menu-section {
+  display: flex;
+  align-items: center;
+  min-height: 18px;
+  padding: 2px 7px 1px 34px;
+  color: var(--task-menu-muted);
+  font-size: 10px;
+  font-weight: 550;
+  letter-spacing: .08px;
+}
+/* Confirmed destructive actions retain neutral icons; a slightly stronger
+   label echoes the Windows Close row without introducing alarm-red chrome. */
+.task-desktop-menu-item.danger:not(:disabled) { font-weight: 570; }
+@media (forced-colors: active) {
+  .task-desktop-menu { background: Canvas; color: CanvasText; border-color: CanvasText; box-shadow: none; }
+  .task-desktop-menu-item { color: CanvasText; }
+  .task-desktop-menu-icon,
+  .task-desktop-menu-shortcut,
+  .task-desktop-menu-chevron { color: GrayText; }
+  .task-desktop-menu-divider { background: CanvasText; }
+  .task-desktop-menu-item:hover:not(:disabled),
+  .task-desktop-menu-item:focus-visible,
+  .task-desktop-menu-item.expanded {
+    color: HighlightText;
+    background: Highlight;
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  .task-desktop-menu-item:hover:not(:disabled) .task-desktop-menu-icon,
+  .task-desktop-menu-item:hover:not(:disabled) .task-desktop-menu-shortcut,
+  .task-desktop-menu-item:focus-visible .task-desktop-menu-icon,
+  .task-desktop-menu-item:focus-visible .task-desktop-menu-shortcut { color: HighlightText; }
+}

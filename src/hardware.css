@@ -1,0 +1,335 @@
+/* ------------------------------------------------------------------
+   Shared legacy chrome. These unscoped rules are ALSO consumed by the
+   Devices tab (devices-panel, inventory-panel, physical-disk-panel) and a
+   few Performance components. Do not alter them from the Hardware tab; the
+   Hardware tab itself no longer renders any of these classes except where
+   noted. Hardware-tab styling lives below under `.hardware-workspace`.
+   ------------------------------------------------------------------ */
+.hardware-toolbar {
+  display:flex;justify-content:space-between;align-items:center;padding:0 15px;
+  min-height:47px;gap:12px;border-bottom:1px solid var(--border);background:var(--header-surface);
+}
+.hardware-title {display:flex;align-items:center;gap:10px;min-width:0;}
+.hardware-title>svg {color:var(--muted-foreground);flex:none;}
+.hardware-title>div {display:flex;flex-direction:column;gap:4px;min-width:0;}
+.hardware-title h2 {margin:0;font-size:12.5px;line-height:1;font-weight:620;}
+.hardware-title span {
+  font-size:10.5px;color:var(--muted-foreground);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hardware-actions {display:flex;align-items:center;gap:9px;flex:none;}
+.hardware-status {display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted-foreground);white-space:nowrap;}
+.hardware-health-dot {width:6px;height:6px;border-radius:50%;background:var(--muted-foreground);}
+.hardware-status.live .hardware-health-dot {background:var(--wb-ok);}
+.hardware-controls {
+  min-height:42px;display:flex;align-items:center;gap:8px;padding:0 13px;
+  border-bottom:1px solid var(--border);
+}
+.hardware-controls .hardware-search {flex:1 1 320px;max-width:520px;height:28px;min-width:80px;}
+.hardware-controls .compact-select {max-width:164px;flex:none;}
+.hardware-footer {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  height:26px;min-height:26px;padding:0 13px;
+  border-top:1px solid var(--border);font-size:10px;color:var(--muted-foreground);
+}
+.hardware-table-heading {display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:15px 0 9px;}
+.hardware-table-heading strong {font-size:12px;font-weight:630;}
+.hardware-table-heading span {font-size:10px;color:var(--muted-foreground);}
+@media(max-width:800px) {
+  .hardware-title span {display:none;}
+}
+
+/* ------------------------------------------------------------------
+   Hardware tab (docs/ui-workbench-v2.md section 6.4). --wb-* tokens only.
+   ------------------------------------------------------------------ */
+.hardware-workspace {
+  display:grid;grid-template-columns:clamp(240px,21vw,304px) minmax(0,1fr);
+  width:100%;height:100%;flex:1;min-width:0;min-height:0;
+  background:var(--background);color:var(--wb-fg);font-size:var(--wb-fs-body);
+}
+
+/* Device rail: mirror Performance's compact geometry and continuous surface. */
+.hardware-workspace .hardware-device-rail {
+  min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--sidebar-surface);border-right:1px solid var(--wb-line);
+}
+.hardware-workspace .hardware-device-rail > .wb-pane-header,
+.hardware-workspace .hardware-device-rail > .wb-pane-footer,
+.hardware-workspace .hardware-device-scroll,
+.hardware-workspace .hardware-device-viewport {background:transparent;}
+.hardware-workspace .hardware-rail-header {
+  height:28px;min-height:28px;padding-inline:10px;border-bottom:0;
+}
+.hardware-workspace .hardware-rail-header .wb-pane-title {width:100%;justify-content:space-between;}
+.hardware-workspace .hardware-rail-controls {
+  position:relative;z-index:1;height:32px;min-height:32px;
+  gap:6px;padding:2px 8px 3px;border-bottom:1px solid var(--wb-line);
+}
+.hardware-workspace .hardware-device-scroll {flex:1 1 auto;min-height:0;}
+.hardware-workspace .hardware-device-viewport {height:100%;overflow-x:hidden;overflow-y:auto;}
+.hardware-workspace .hardware-devices.hardware-device-virtual {position:relative;width:100%;min-width:0;padding:0;}
+.hardware-workspace .hardware-device-row {
+  position:absolute;top:0;left:0;right:0;height:40px;padding:1px 5px;box-sizing:border-box;contain:layout paint style;
+}
+.hardware-workspace .hardware-device {
+  display:grid;grid-template-columns:minmax(0,1fr) 80px;align-content:center;
+  width:100%;height:100%;box-sizing:border-box;padding:0 6px 0 9px;gap:0 8px;
+}
+.hardware-workspace .hardware-device-copy {display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;flex:1;}
+.hardware-workspace .hardware-device-copy strong {
+  display:flex;align-items:center;gap:6px;min-width:0;
+  font-size:var(--wb-fs-label);line-height:15px;font-weight:560;
+}
+.hardware-workspace .hardware-device-copy strong>span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hardware-workspace .hardware-device-copy strong>svg {flex:none;color:var(--wb-fg-muted);}
+.hardware-workspace .hardware-device[aria-pressed="true"] .hardware-device-copy strong>svg {color:var(--wb-fg);}
+.hardware-workspace .hardware-device-copy small {
+  min-width:0;margin-left:19px;font-size:var(--wb-fs-meta);line-height:13px;color:var(--wb-fg-muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;
+}
+.hardware-workspace .hardware-device-preview {
+  position:relative;display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);
+  grid-column:2;align-self:center;width:100%;height:28px;min-width:0;box-sizing:border-box;
+  border:1px solid var(--wb-line);border-radius:var(--wb-radius-row);
+  background:var(--wb-inset);overflow:hidden;
+}
+.hardware-workspace .hardware-device-preview .performance-sparkline {
+  display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;
+  border:0;border-radius:var(--wb-radius-chip);background:transparent;
+}
+.hardware-workspace .hardware-preview-empty {
+  position:absolute;inset:0;display:grid;place-items:center;color:var(--wb-fg-muted);
+  font-size:var(--wb-fs-meta);pointer-events:none;
+}
+.hardware-workspace .hardware-device-scroll .wb-empty-row {height:28px;}
+.hardware-workspace .hardware-rail-empty {display:grid;justify-items:start;gap:2px;padding-bottom:8px;}
+.hardware-workspace .hardware-rail-empty .wb-btn {margin-left:var(--wb-pad);}
+
+/* Detail pane: a size container so narrow widths shed columns, not the viewport. */
+.hardware-workspace .hardware-detail {
+  container:hardware-detail / inline-size;
+  min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--background);
+}
+.hardware-workspace .hardware-detail-header {gap:6px;}
+.hardware-workspace .hardware-detail-title {font-size:var(--wb-fs-label);font-weight:600;white-space:nowrap;}
+.hardware-workspace .hardware-search-field {flex:1 1 auto;min-width:0;}
+.hardware-workspace .hardware-category {flex:none;min-width:0;width:var(--wb-control);}
+.hardware-workspace .hardware-category .compact-select-trigger {
+  position:relative;justify-content:center;min-width:0;width:var(--wb-control);height:var(--wb-control);padding:0;
+  background:var(--wb-inset);border:1px solid var(--wb-line);border-radius:var(--wb-radius-control);
+  color:var(--wb-fg);font-size:var(--wb-fs-body);
+}
+.hardware-workspace .hardware-category .compact-select-trigger:hover,
+.hardware-workspace .hardware-category .compact-select-trigger.active {background:var(--wb-hover);}
+.hardware-workspace .hardware-category .compact-select-trigger:focus-visible {outline:2px solid var(--wb-focus);outline-offset:-2px;}
+.hardware-workspace .hardware-category.is-filtered .compact-select-trigger {background:var(--wb-selected);color:var(--wb-fg);}
+.hardware-workspace .hardware-category.is-filtered .compact-select-trigger::after {
+  content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--wb-accent);
+}
+.hardware-workspace .hardware-sensor-count {white-space:nowrap;}
+.hardware-workspace .hardware-detail-header .wb-chip {flex:none;}
+.hardware-workspace .hardware-detail-scroll {flex:1 1 auto;min-width:0;min-height:0;}
+.hardware-workspace .hardware-detail-viewport {height:100%;overflow-x:hidden;overflow-y:auto;}
+.hardware-workspace .hardware-content {min-width:0;}
+
+/* Device heading (40px). */
+.hardware-workspace .hardware-heading {
+  display:flex;align-items:center;gap:8px;min-width:0;
+  height:40px;min-height:40px;padding:0 var(--wb-pad);border-bottom:1px solid var(--wb-line);
+}
+.hardware-workspace .hardware-heading h2 {
+  flex:0 1 auto;min-width:0;margin:0;font-size:15px;line-height:20px;font-weight:600;
+  color:var(--wb-fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.hardware-workspace .hardware-heading-meta {
+  flex:1 1 0;min-width:0;font-size:var(--wb-fs-meta);line-height:14px;color:var(--wb-fg-muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.hardware-workspace .hardware-heading-chip {display:flex;flex:0 1 auto;min-width:0;max-width:45%;margin-left:auto;}
+
+/* Watchlist tile strip. */
+.hardware-workspace .hardware-watchlist {border-bottom:1px solid var(--wb-line);}
+.hardware-workspace .hardware-tiles {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,180px));gap:6px;
+  padding:2px var(--wb-pad) 10px;
+}
+.hardware-workspace .hardware-tile {
+  position:relative;min-width:0;
+  border:1px solid var(--wb-line);border-radius:var(--wb-radius-row);background:transparent;
+}
+.hardware-workspace .hardware-tile:hover {background:var(--wb-hover);}
+.hardware-workspace .hardware-tile.is-selected {
+  background:var(--wb-selected);border-color:color-mix(in oklab,var(--wb-accent) 45%,var(--wb-line));
+}
+.hardware-workspace .hardware-tile.is-selected:hover {background:var(--wb-selected-hover);}
+.hardware-workspace .hardware-tile-main {
+  display:grid;gap:2px;width:100%;min-width:0;padding:5px 8px 6px;
+  border:0;border-radius:inherit;background:transparent;color:inherit;
+  font:inherit;text-align:left;cursor:default;
+}
+.hardware-workspace .hardware-tile-main:focus-visible {outline:2px solid var(--wb-focus);outline-offset:-2px;box-shadow:none;}
+.hardware-workspace .hardware-tile-label {
+  min-width:0;font-size:var(--wb-fs-meta);line-height:14px;color:var(--wb-fg-muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.hardware-workspace .hardware-tile-row {display:flex;align-items:center;gap:8px;min-width:0;height:20px;}
+.hardware-workspace .hardware-tile-row .hardware-value {flex:none;font-size:var(--wb-fs-title);line-height:18px;font-weight:600;}
+.hardware-workspace .hardware-tile-row .performance-sparkline {
+  display:block;flex:1 1 0;min-width:32px;height:20px;border:0;background:transparent;
+}
+.hardware-workspace .hardware-tile-unpin {
+  position:absolute;top:2px;right:2px;opacity:0;background:var(--background);
+}
+.hardware-workspace .hardware-tile:hover .hardware-tile-unpin,
+.hardware-workspace .hardware-tile:focus-within .hardware-tile-unpin,
+.hardware-workspace .hardware-tile-unpin:focus-visible {opacity:1;}
+.hardware-workspace .hardware-tile.is-unavailable {border-style:dashed;}
+.hardware-workspace .hardware-tile.is-unavailable .hardware-value {color:var(--wb-fg-muted);font-weight:450;}
+
+/* Threshold ink: always paired with an icon + sr/title text. */
+.hardware-workspace .hardware-value {
+  display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.hardware-workspace .hardware-value[data-level="warn"] {color:var(--wb-warn);font-weight:600;}
+.hardware-workspace .hardware-value[data-level="danger"] {color:var(--wb-danger);font-weight:600;}
+.hardware-workspace .hardware-threshold-icon {flex:none;}
+
+/* Chart: Performance chart grammar (label 11 muted, reading 20/600, tokens only). */
+.hardware-workspace .hardware-plot-block {
+  display:grid;gap:8px;min-width:0;padding:var(--wb-pad);border-bottom:1px solid var(--wb-line);
+}
+.hardware-workspace .hardware-chart {min-width:0;}
+.hardware-workspace .hardware-chart-head {
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0;margin-bottom:6px;
+}
+.hardware-workspace .hardware-chart-ident {display:grid;gap:1px;min-width:0;}
+.hardware-workspace .hardware-chart-label {
+  display:flex;align-items:baseline;gap:6px;min-width:0;
+  font-size:var(--wb-fs-meta);line-height:14px;color:var(--wb-fg-muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.hardware-workspace .hardware-chart-unit {color:var(--wb-fg-muted);}
+.hardware-workspace .hardware-chart-unit::before {content:"·";margin-right:6px;color:var(--wb-fg-faint);}
+.hardware-workspace .hardware-chart-reading {
+  font-size:var(--wb-fs-display);line-height:24px;font-weight:600;color:var(--wb-fg);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.hardware-workspace .hardware-chart-controls {display:flex;align-items:center;gap:4px;flex:none;}
+.hardware-workspace .hardware-chart-plot {
+  --hardware-ink:var(--wb-tone-cpu);
+  position:relative;width:100%;height:clamp(176px,32vh,320px);
+  overflow:hidden;border:1px solid var(--wb-line);border-radius:var(--wb-radius-pane);
+  background:var(--wb-surface);touch-action:pan-y;
+}
+.hardware-workspace .hardware-chart-plot[data-tone="gpu"] {--hardware-ink:var(--wb-tone-gpu);}
+.hardware-workspace .hardware-chart-plot[data-tone="disk"] {--hardware-ink:var(--wb-tone-disk);}
+.hardware-workspace .hardware-chart-plot[data-tone="memory"] {--hardware-ink:var(--wb-tone-memory);}
+.hardware-workspace .hardware-chart-plot[data-tone="network"] {--hardware-ink:var(--wb-tone-network);}
+.hardware-workspace .hardware-chart-plot canvas {display:block;width:100%;height:100%;}
+.hardware-workspace .hardware-chart-tooltip {
+  position:absolute;z-index:2;display:flex;flex-direction:column;gap:2px;pointer-events:none;
+  padding:5px 8px;min-width:92px;border:1px solid var(--wb-line);
+  border-radius:var(--wb-radius-chip);background:var(--popover,var(--wb-surface));
+  box-shadow:var(--wb-shadow-float);font-size:var(--wb-fs-meta);line-height:14px;color:var(--wb-fg);
+}
+.hardware-workspace .hardware-chart-tooltip strong {font-size:var(--wb-fs-body);font-weight:600;font-variant-numeric:tabular-nums;}
+.hardware-workspace .hardware-chart-tooltip span {color:var(--wb-fg-muted);}
+.hardware-workspace .hardware-chart-foot {
+  display:flex;justify-content:space-between;gap:12px;padding:5px 1px 0;
+  font-size:var(--wb-fs-meta);line-height:14px;color:var(--wb-fg-muted);font-variant-numeric:tabular-nums;
+}
+
+/* Sensor table (wb-table grammar, grouped by kind). */
+.hardware-workspace .hardware-sensor-table {
+  --hw-cols:minmax(0,1fr) 96px 76px 76px 72px;
+  --wb-cols:var(--hw-cols);
+  min-width:0;
+}
+.hardware-workspace .hardware-sensor-head {padding-right:30px;}
+.hardware-workspace .hardware-sensor-group>.wb-group {background:var(--wb-layer);}
+.hardware-workspace .hardware-sensor-group+.hardware-sensor-group>.wb-group {border-top:1px solid var(--wb-line-soft);}
+.hardware-workspace .hardware-sensor-row {
+  position:relative;display:flex;align-items:center;min-width:0;
+  height:var(--wb-row);border-bottom:1px solid var(--wb-line-soft);
+}
+.hardware-workspace .hardware-sensor-row:hover {background:var(--wb-hover);}
+.hardware-workspace .hardware-sensor-row.is-selected {background:var(--wb-selected);}
+.hardware-workspace .hardware-sensor-row.is-selected:hover {background:var(--wb-selected-hover);}
+.hardware-workspace .hardware-sensor-row.is-selected::before {
+  content:"";position:absolute;left:0;top:50%;width:3px;height:16px;
+  transform:translateY(-50%);border-radius:2px;background:var(--wb-accent);
+}
+.hardware-workspace .hardware-sensor {
+  display:grid;grid-template-columns:var(--hw-cols);align-items:center;column-gap:10px;
+  flex:1 1 auto;min-width:0;height:100%;padding:0 0 0 var(--wb-pad);
+  border:0;background:transparent;color:var(--wb-fg);font:inherit;text-align:left;cursor:default;
+}
+.hardware-workspace .hardware-sensor:focus-visible {outline:2px solid var(--wb-focus);outline-offset:-2px;box-shadow:none;}
+.hardware-workspace .hardware-sensor>* {min-width:0;}
+.hardware-workspace .hardware-sensor-name {
+  display:flex;align-items:center;gap:6px;min-width:0;font-size:var(--wb-fs-body);line-height:16px;
+}
+.hardware-workspace .hardware-sensor-name>svg {flex:none;color:var(--wb-fg-muted);}
+.hardware-workspace .hardware-sensor-name>span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hardware-workspace .hardware-num {
+  text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;font-size:var(--wb-fs-body);
+}
+.hardware-workspace .hardware-sensor strong.hardware-value {font-weight:500;}
+.hardware-workspace .hardware-sensor .hw-col-min,
+.hardware-workspace .hardware-sensor .hw-col-max {color:var(--wb-fg-muted);}
+.hardware-workspace .hw-col-meter {display:flex;align-items:center;min-width:0;}
+.hardware-workspace .hardware-pin {
+  flex:none;margin:0 6px 0 4px;opacity:0;
+}
+.hardware-workspace .hardware-sensor-row:hover .hardware-pin,
+.hardware-workspace .hardware-sensor-row:focus-within .hardware-pin,
+.hardware-workspace .hardware-pin[aria-pressed="true"],
+.hardware-workspace .hardware-pin:focus-visible {opacity:1;}
+.hardware-workspace .hardware-sensor-row:hover .hardware-pin:disabled {opacity:.4;}
+.hardware-workspace .hardware-pin[aria-pressed="true"] svg {fill:currentColor;}
+
+/* Source disclosure. */
+.hardware-workspace .hardware-source {border-top:1px solid var(--wb-line);}
+.hardware-workspace .hardware-source .wb-props {padding-bottom:4px;}
+.hardware-workspace .hardware-source .wb-mono {overflow-wrap:anywhere;}
+
+/* Narrow detail panes shed columns, never overflow. */
+@container hardware-detail (max-width:560px) {
+  .hardware-workspace .hardware-sensor-table {--hw-cols:minmax(0,1fr) 92px 76px;}
+  .hardware-workspace .hw-col-min,
+  .hardware-workspace .hw-col-meter {display:none;}
+  .hardware-workspace .hardware-sensor-count {display:none;}
+  .hardware-workspace .hardware-chart-head {flex-wrap:wrap;}
+}
+@container hardware-detail (max-width:400px) {
+  .hardware-workspace .hardware-sensor-table {--hw-cols:minmax(0,1fr) 92px;}
+  .hardware-workspace .hw-col-max {display:none;}
+  .hardware-workspace .hardware-heading-meta {display:none;}
+  .hardware-workspace .hardware-heading-chip {max-width:60%;}
+  .hardware-workspace .hardware-detail-title {display:none;}
+}
+@media(max-width:1000px) {
+  .hardware-workspace {grid-template-columns:220px minmax(0,1fr);}
+  .hardware-workspace .hardware-device {grid-template-columns:minmax(0,1fr) 60px;gap:0 7px;}
+}
+@media(max-width:620px) {
+  .hardware-workspace {grid-template-columns:178px minmax(0,1fr);}
+  .hardware-workspace .hardware-device {grid-template-columns:minmax(0,1fr) 46px;gap:0 5px;padding-inline:6px;}
+  .hardware-workspace .hardware-device-copy small {margin-left:0;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .hardware-workspace * {scroll-behavior:auto;}
+}
+
+/* Loading (§9): skeletons mirror the 40px device rows and the sensor table grid. */
+.hardware-workspace .hardware-skeleton-rail .wb-skel-row {border-bottom-color:transparent;padding:0 16px;}
+.hardware-workspace .hardware-loading .wb-skel-row {height:var(--wb-row);}
+.hardware-workspace .hardware-chart-empty {
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:12px;color:var(--wb-fg-muted);font-size:var(--wb-fs-meta);pointer-events:none;
+}
+
+.hardware-provider-notice { flex: 0 0 auto; padding: 6px 12px; font-size: 12px; line-height: 1.45; color: inherit; opacity: .82; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }

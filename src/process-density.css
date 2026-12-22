@@ -1,0 +1,86 @@
+/* Processes density: same virtual table; no alternate renderer or row trees.
+ * 18px mode packs metadata without shrinking tree disclosure below 14px.
+ * Medium (30px) and Wide (36px) intentionally keep their existing styles.
+ * The density select itself is a 24px control in the Processes pane header
+ * (see process-grid-polish.css); here it only keeps its width and menu. */
+.process-density-select .compact-select-trigger {
+  min-width:104px;
+  height:27px;
+  border-radius:calc(var(--radius) - 4px);
+  gap:7px;
+  padding-inline:8px;
+  font-variant-numeric:tabular-nums;
+}
+.processes-pane .processes-head .process-density-select .compact-select-trigger {
+  min-width:88px;
+  height:var(--wb-control);
+  border-radius:var(--wb-radius-control);
+  gap:6px;
+  padding-inline:8px 6px;
+}
+.process-density-select .compact-select-trigger:focus-visible {
+  outline:2px solid var(--wb-focus);
+  outline-offset:1px;
+}
+.table-minwidth[data-process-density="compact"] .process-row {
+  font-size:10px;
+  line-height:18px;
+  padding-inline:9px;
+}
+.table-minwidth[data-process-density="compact"] .process-row .process-cell {
+  line-height:18px;
+  padding-inline:5px;
+}
+.table-minwidth[data-process-density="compact"] .process-row .process-cell-name {
+  padding-left:1px;
+  gap:3px;
+}
+.table-minwidth[data-process-density="compact"] .process-app-icon {
+  height:16px;
+  width:16px;
+  border-radius:2px;
+}
+.table-minwidth[data-process-density="compact"] .process-app-icon img {
+  height:14px;
+  width:14px;
+}
+.table-minwidth[data-process-density="compact"] .process-app-icon > svg {
+  height:13px;
+  width:13px;
+}
+.table-minwidth[data-process-density="compact"] .process-identity {
+  margin-left:2px;
+}
+.table-minwidth[data-process-density="compact"] .process-primary {
+  font-size:10.75px;
+  font-weight:510;
+  letter-spacing:-.08px;
+  line-height:16px;
+}
+.table-minwidth[data-process-density="compact"] .process-pid {
+  font-size:10px;
+}
+.table-minwidth[data-process-density="compact"] .process-child-count {
+  height:13px;
+  min-width:14px;
+  font-size:9px;
+  padding-inline:3px;
+}
+.table-minwidth[data-process-density="compact"] .process-port-indicators {
+  max-height:17px;
+  overflow:hidden;
+}
+.table-minwidth[data-process-density="compact"] .process-port-badge,
+.table-minwidth[data-process-density="compact"] .process-html-badge {
+  line-height:15px;
+  height:16px;
+  min-height:16px;
+  padding-top:0;
+  padding-bottom:0;
+  font-size:9px;
+}
+/* Virtual window and connector paths use exactly the same 18px pitch.
+ * Keep the permanently boxed, 14px disclosure target and 8px icon gap. */
+.table-minwidth[data-process-density="compact"] .process-tree-toggle {
+  height:14px;width:14px;min-height:14px;min-width:14px;
+}

@@ -1,0 +1,79 @@
+/* Network inspector sections and actions — workbench rows (26px), group headers (22px). */
+.perf-network-details { min-width: 0; border-top: 1px solid var(--wb-line-soft); }
+.perf-network-details > .wb-group { border-top: 0; }
+.perf-network-details > * + * { margin-top: 0; }
+.perf-network-nav {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 2px; flex-wrap: wrap;
+  min-height: var(--wb-strip);
+  margin: 0 calc(var(--perf-pad) * -1); padding: 2px var(--perf-pad);
+  background: var(--background); border-bottom: 1px solid var(--wb-line);
+}
+.performance-content-body > .perf-detail-heading + .perf-network-nav { margin-top: -12px; }
+.perf-network-nav button {
+  height: var(--wb-control); padding: 0 8px; font: inherit; font-size: var(--wb-fs-body); font-weight: 500;
+  border: 0; border-radius: var(--wb-radius-control);
+  background: transparent; color: var(--wb-fg-muted); cursor: default;
+}
+.perf-network-nav button:hover { background: var(--wb-hover); color: var(--wb-fg); }
+.perf-network-nav button:focus-visible { outline: 2px solid var(--wb-focus); outline-offset: -1px; box-shadow: none; }
+.perf-network-anchor, .perf-network-detail-section, .perf-public-egress { scroll-margin-top: 40px; }
+.perf-network-anchor { height: 0; width: 0; }
+.perf-network-details [role="alert"], .perf-public-egress [role="alert"] {
+  display: block; padding: 2px 0; color: var(--wb-danger); font-size: var(--wb-fs-meta);
+}
+.perf-network-detail-table { background: var(--wb-surface); margin-inline: calc(var(--wb-pad) * -1); }
+.perf-network-detail-section {
+  display: flex; align-items: center; height: var(--wb-group); padding: 0 var(--wb-pad);
+  background: var(--wb-layer); color: var(--wb-fg-muted);
+  font-size: var(--wb-fs-meta); font-weight: 560;
+  border-top: 1px solid var(--wb-line-soft); border-bottom: 1px solid var(--wb-line-soft);
+}
+.perf-net-counter-freshness {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px;
+  min-height: var(--wb-row-data); padding: 0 var(--wb-pad);
+  border-bottom: 1px solid var(--wb-line-soft);
+  color: var(--wb-fg-muted); font-size: var(--wb-fs-meta);
+}
+.perf-net-counter-freshness [role="alert"] { color: var(--wb-danger); }
+.perf-network-detail-row {
+  display: grid; grid-template-columns: minmax(110px, 180px) minmax(0, 1fr) var(--wb-control-sm);
+  gap: 10px; align-items: center;
+  min-height: var(--wb-row); padding: 0 var(--wb-pad);
+  border-bottom: 1px solid var(--wb-line-soft);
+  font-size: var(--wb-fs-body);
+}
+.perf-network-detail-row:last-child { border-bottom: 0; }
+.perf-network-detail-row:hover { background: var(--wb-hover); }
+.perf-network-detail-row > span { color: var(--wb-fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perf-network-detail-row > strong {
+  font-size: var(--wb-fs-body); font-weight: 450; overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums; min-width: 0; user-select: text;
+}
+.perf-network-detail-row > .wb-icon-btn { opacity: 0; }
+.perf-network-detail-row:hover > .wb-icon-btn,
+.perf-network-detail-row:focus-within > .wb-icon-btn { opacity: 1; }
+.perf-public-egress {
+  display: block; min-width: 0; margin-top: 12px;
+  border-top: 1px solid var(--wb-line-soft);
+}
+.perf-public-egress > .wb-group { border-top: 0; }
+.perf-public-egress-note, .perf-public-egress > small {
+  display: block; margin: 0; padding: 0 0 4px;
+  font-size: var(--wb-fs-meta); color: var(--wb-fg-muted); line-height: 15px;
+}
+.perf-public-addresses { display: flex; flex-direction: column; min-width: 0; max-width: 100%; padding-bottom: 4px; }
+.perf-public-addresses > div {
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: var(--wb-row);
+  font-variant-numeric: tabular-nums;
+}
+.perf-public-addresses > div > span { min-width: 28px; color: var(--wb-fg-muted); font-size: var(--wb-fs-meta); }
+.perf-public-addresses > div > strong {
+  color: var(--wb-fg); font-size: var(--wb-fs-body); font-weight: 450; overflow-wrap: anywhere; user-select: text;
+}
+@container perf-detail (max-width: 560px) {
+  .perf-network-detail-row { grid-template-columns: 104px minmax(0, 1fr) var(--wb-control-sm); gap: 8px; }
+}
+
+/* Public IP lookup: busy button keeps its width (spinner takes the icon slot). */
+.perf-public-egress .perf-lookup-btn { min-width: 96px; justify-content: center; }

@@ -1,0 +1,80 @@
+/* Native Task desktop shell.
+   This is the existing 41px command bar, not a second custom titlebar.
+   Minimize/restore/close remain native Tauri commands; WebView2 fills the
+   undecorated (but ordinary, resizable) top-level Windows window. */
+.app-toolbar.has-native-caption {
+  padding-right:0;
+  gap:0;
+  min-width:0;
+}
+.toolbar-window-drag {
+  display:flex;
+  align-items:center;
+  align-self:stretch;
+  flex:1 1 auto;
+  min-width:36px;
+  overflow:hidden;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.toolbar-window-drag .toolbar-title {
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  pointer-events:auto;
+}
+.app-toolbar.has-native-caption .toolbar-actions {
+  flex:0 1 auto;
+  white-space:nowrap;
+  overflow:hidden;
+  min-width:0;
+}
+.window-caption-controls {
+  flex:none;
+  align-self:stretch;
+  display:flex;
+  align-items:stretch;
+  margin-left:5px;
+  color:var(--muted-foreground);
+  user-select:none;
+  -webkit-user-select:none;
+}
+.window-caption-button {
+  appearance:none;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex:none;
+  width:44px;
+  height:100%;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:inherit;
+  cursor:default;
+}
+.window-caption-button:hover {
+  background:var(--wb-pressed);
+  color:var(--wb-fg);
+}
+.window-caption-button:active {
+  background:color-mix(in oklab,var(--foreground) 14%,transparent);
+}
+.window-caption-button:focus-visible {
+  outline:2px solid var(--wb-focus);
+  outline-offset:-3px;
+  box-shadow:none;
+}
+.window-caption-close:hover,.window-caption-close:active {
+  background:var(--wb-danger);
+  color:var(--primary-foreground);
+}
+@media(max-width:750px) {
+  .window-caption-button {width:37px;}
+  .window-caption-controls {margin-left:2px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .window-caption-button {transition:none;}
+}

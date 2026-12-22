@@ -1,0 +1,126 @@
+/*
+ * Shared telemetry timeline (Performance + Hardware): live/history status,
+ * span presets, the footer axis canvas and draggable plot surfaces.
+ * New York dense: 24px controls in the 28px chart toolbar, 11px meta text,
+ * hairline separators, no scrollbar or other track chrome.
+ */
+
+/* ---------- Status: "● Live" or the outlined return pill ---------- */
+.timeline-status {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: var(--wb-control);
+  min-width: 0;
+}
+/* Hairline between the visualization switch and the time status. */
+.performance-toolbar > .timeline-status:not(:first-child)::before {
+  content: "";
+  width: 1px;
+  height: 14px;
+  margin: 0 8px 0 2px;
+  background: var(--wb-line-soft);
+}
+/* Hardware: the status leads the right-hand cluster; separate it from the span presets. */
+.hardware-chart-controls > .timeline-status { margin-right: 4px; }
+.timeline-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+  color: var(--wb-fg-muted);
+  font-size: var(--wb-fs-meta);
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
+  cursor: default;
+}
+.timeline-status .timeline-return.wb-btn {
+  height: var(--wb-control);
+  gap: 0;
+  padding: 0 7px 0 8px;
+  border-radius: var(--wb-radius-control);
+  font-size: var(--wb-fs-meta);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.timeline-return .wb-live-dot { margin-right: 6px; }
+/* Reserved width: the pill never shifts as the offset ticks 9s → 10s → 1m. */
+.timeline-offset {
+  min-width: 48px;
+  color: var(--wb-fg-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.timeline-divider {
+  flex: none;
+  width: 1px;
+  height: 12px;
+  margin: 0 7px 0 6px;
+  background: var(--wb-line);
+}
+.timeline-return-label { color: var(--wb-fg); font-weight: 600; }
+.timeline-return svg { width: 12px; height: 12px; margin-left: 3px; color: var(--wb-fg-muted); }
+.timeline-return:hover:not(:disabled) svg { color: var(--wb-fg); }
+
+/* Transient custom zoom segment (Ctrl + wheel), set apart from the presets. */
+.timeline-span > button.is-custom { font-style: normal; color: var(--wb-fg); }
+.timeline-span > button.is-custom::before {
+  content: "";
+  width: 4px; height: 4px;
+  border-radius: 999px;
+  background: var(--wb-accent);
+}
+
+/* ---------- Reading: value + "as of" on one baseline ---------- */
+.timeline-reading-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.timeline-as-of {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--wb-fg-muted);
+  font-size: var(--wb-fs-meta);
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Footer axis canvas ---------- */
+/* The canvas is sized by its box, never by its own backing store: measuring
+   an unsized canvas feeds devicePixelRatio back into its layout size. */
+.timeline-axis {
+  position: relative;
+  display: block;
+  height: 18px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+.timeline-axis-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.timeline-foot-edge { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Draggable plot surfaces ---------- */
+.timeline-surface {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.timeline-surface[data-dragging],
+.timeline-surface [data-dragging] { cursor: grabbing; }
+.timeline-surface :is(canvas, svg)[data-dragging] { cursor: grabbing; }
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-return, .timeline-return svg { transition: none; }
+}

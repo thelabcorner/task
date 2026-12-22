@@ -1,0 +1,328 @@
+/* TASK Performance Resource Composition.
+   Data colors encode stable contributors; controls reuse TASK's existing chrome. */
+.performance-composition {
+  /* A brighter, more chromatic mineral palette keeps small stack bands
+     distinct on white without turning each process into a saturated alarm. */
+  --composition-series-1: #efa6bb;
+  --composition-series-2: #78d1c0;
+  --composition-series-3: #d4bc79;
+  --composition-series-4: #a7bbf9;
+  --composition-series-5: #f2a89b;
+  --composition-series-6: #72cede;
+  --composition-series-7: #b6c784;
+  --composition-series-8: #c6b1f0;
+  --composition-series-9: #e9b082;
+  --composition-series-10: #87c6f2;
+  --composition-series-11: #94cf9f;
+  --composition-series-12: #dfa9da;
+  --composition-other: #a9b5c5;
+  --composition-unattributed: #d7dee8;
+  --composition-partial-fill: rgba(125,142,164,.10);
+  --composition-partial-hatch: rgba(65,81,104,.34);
+  min-width: 0;
+  --performance-plot-height: clamp(176px,37vh,396px);
+}
+:root[data-theme="dark"] .performance-composition {
+  /* The same hue slots are used in both themes so neighbor-aware color
+     allocation remains truthful; dark mode uses a lower matched lightness. */
+  --composition-series-1: #bd8696;
+  --composition-series-2: #66a79a;
+  --composition-series-3: #a99766;
+  --composition-series-4: #8797c4;
+  --composition-series-5: #c0887f;
+  --composition-series-6: #62a4b0;
+  --composition-series-7: #929f6e;
+  --composition-series-8: #9f8fbe;
+  --composition-series-9: #b98e6c;
+  --composition-series-10: #709fbf;
+  --composition-series-11: #79a582;
+  --composition-series-12: #b189ad;
+  --composition-other: #696f7d;
+  --composition-unattributed: #404751;
+  --composition-partial-fill: rgba(235,241,250,.08);
+  --composition-partial-hatch: rgba(220,230,243,.34);
+}
+/* Toolbar, source line, plot and contributors — workbench grammar.
+   (The series palette above is data identity and stays as-is.) */
+.performance-composition > .performance-graph-head { margin: 0 0 6px; }
+.performance-composition-source {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:2px 12px;
+  margin:0 0 4px;
+  color:var(--wb-fg-muted);
+  font-size:var(--wb-fs-meta);
+  line-height:14px;
+  font-variant-numeric:tabular-nums;
+}
+.performance-composition-plot {
+  position:relative;
+  height:var(--performance-plot-height);
+  min-width:0;
+  border:1px solid var(--wb-line);
+  border-radius:var(--performance-radius-pane);
+  background:var(--wb-surface);
+  overflow:hidden;
+}
+.performance-composition-canvas {
+  display:block;
+  width:100%;
+  height:100%;
+  outline:none;
+  touch-action:pan-y;
+}
+.performance-composition-canvas:focus-visible {
+  outline:2px solid var(--wb-focus);
+  outline-offset:-3px;
+}
+.performance-composition-status {
+  padding:6px 0 0;
+  color:var(--wb-fg-muted);
+  font-size:var(--wb-fs-meta);
+  line-height:15px;
+}
+.performance-composition-interval {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 8px;
+  min-height:var(--wb-strip);
+  margin-top:8px;
+  border-bottom:1px solid var(--wb-line-soft);
+  color:var(--wb-fg-muted);
+  font-size:var(--wb-fs-meta);
+  font-variant-numeric:tabular-nums;
+}
+.performance-composition-contributors-head {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  min-height:var(--wb-strip);
+  margin-top:12px;
+  padding:2px 0;
+  border-top:1px solid var(--wb-line-soft);
+}
+.performance-composition-group {
+  margin-left:auto;
+  flex:none;
+}
+.performance-composition-rank { flex:none; }
+.performance-composition-group.compact-select,
+.performance-composition-rank.compact-select { min-width:0; width:auto; }
+.performance-composition-group .compact-select-trigger,
+.performance-composition-rank .compact-select-trigger {
+  gap:5px;
+  min-width:0;
+  width:auto;
+  height:var(--wb-control);
+  padding:0 7px;
+  font-size:var(--wb-fs-body);
+  color:var(--wb-fg-muted);
+  background:var(--wb-inset);
+  border:1px solid var(--wb-line);
+  border-radius:var(--wb-radius-control);
+}
+.performance-composition-group .compact-select-trigger:hover,
+.performance-composition-group .compact-select-trigger.active,
+.performance-composition-rank .compact-select-trigger:hover,
+.performance-composition-rank .compact-select-trigger.active {
+  color:var(--wb-fg);
+  background:var(--wb-hover);
+}
+.performance-composition-group .compact-select-trigger:focus-visible,
+.performance-composition-rank .compact-select-trigger:focus-visible { outline:2px solid var(--wb-focus);outline-offset:1px; }
+.performance-composition-group .compact-select-trigger svg,
+.performance-composition-rank .compact-select-trigger svg { width:12px;height:12px; }
+/* "Contributors N" is a 22px disclosure group header. */
+.performance-composition-collapse {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:var(--wb-group);
+  padding:0 6px 0 0;
+  border-radius:var(--wb-radius-chip);
+  color:var(--wb-fg);
+  font-size:var(--wb-fs-meta);
+  font-weight:560;
+  cursor:default;
+}
+.performance-composition-collapse::before {
+  content:"";
+  flex:none;
+  width:5px;
+  height:5px;
+  margin:0 3px 0 2px;
+  border-right:1.5px solid var(--wb-fg-muted);
+  border-bottom:1.5px solid var(--wb-fg-muted);
+  transform:rotate(-45deg);
+}
+.performance-composition-collapse[aria-expanded="true"]::before { transform:rotate(45deg); }
+.performance-composition-collapse:hover { background:var(--wb-hover); }
+.performance-composition-collapse span {
+  color:var(--wb-fg-muted);
+  font-size:var(--wb-fs-meta);
+  font-variant-numeric:tabular-nums;
+  font-weight:400;
+}
+.performance-composition-search { width:min(300px,100%); flex:1 1 220px; max-width:300px; }
+.performance-composition-table-wrap {
+  min-width:0;
+  margin-inline:-10px;
+  overflow-x:auto;
+  max-height:264px;
+  overflow-y:auto;
+}
+.performance-composition-table {
+  border-collapse:separate;
+  border-spacing:0;
+  width:100%;
+  min-width:480px;
+  table-layout:fixed;
+  font-size:var(--wb-fs-body);
+  font-variant-numeric:tabular-nums;
+}
+.performance-composition-table th {
+  position:sticky;
+  top:0;
+  z-index:1;
+  height:var(--wb-row-data);
+  padding:0 5px;
+  background:var(--wb-layer);
+  border-bottom:1px solid var(--wb-line);
+  color:var(--wb-fg-muted);
+  text-align:right;
+  font-size:var(--wb-fs-meta);
+  font-weight:560;
+  white-space:nowrap;
+}
+.performance-composition-table th:first-child {text-align:left;width:38%;padding-left:var(--wb-pad);}
+.performance-composition-table th:last-child {width:76px;padding-right:var(--wb-pad);}
+.performance-composition-table td {
+  position:relative;
+  height:var(--wb-row);
+  padding:0 5px;
+  text-align:right;
+  white-space:nowrap;
+  border-bottom:1px solid var(--wb-line-soft);
+}
+.performance-composition-table td:first-child {text-align:left;min-width:0;padding-left:var(--wb-pad);}
+.performance-composition-table td:last-child {padding-right:var(--wb-pad);}
+.performance-composition-table tbody tr:hover {background:var(--wb-hover);}
+.performance-composition-table tbody tr[data-selected] {background:var(--wb-selected);}
+.performance-composition-table tbody tr[data-selected]:hover {background:var(--wb-selected-hover);}
+/* Windows 11 selection pill on the first cell of the selected contributor. */
+.performance-composition-table tbody tr[data-selected] td:first-child::before {
+  content:"";
+  position:absolute;
+  left:0;
+  top:50%;
+  width:3px;
+  height:16px;
+  transform:translateY(-50%);
+  border-radius:2px;
+  background:var(--wb-accent);
+}
+.performance-composition-contributor {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  width:100%;
+  height:100%;
+  text-align:left;
+  color:var(--wb-fg);
+  cursor:default;
+}
+.performance-composition-contributor span:last-child {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.performance-composition-member-count {
+  font-size:var(--wb-fs-meta);
+  font-weight:400;
+  color:var(--wb-fg-muted);
+}
+.performance-composition-table .performance-composition-members-row td {
+  height:auto;
+  padding:6px var(--wb-pad) 8px 22px;
+  text-align:left;
+  white-space:normal;
+  background:var(--wb-layer);
+}
+.performance-composition-members {
+  color:var(--wb-fg-muted);
+  font-size:var(--wb-fs-meta);
+  line-height:15px;
+}
+.performance-composition-members p { margin:2px 0 6px; }
+.performance-composition-members ul {
+  list-style:none;
+  padding:0;
+  margin:0;
+  max-height:160px;
+  overflow-y:auto;
+}
+.performance-composition-members li {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:var(--wb-row-data);
+  gap:10px;
+  border-bottom:1px solid var(--wb-line-soft);
+}
+.performance-composition-members li span {
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--wb-fg);
+}
+.performance-composition-members li button {
+  flex:none;
+  height:var(--wb-control-sm);
+  padding:0 6px;
+  border-radius:var(--wb-radius-chip);
+  color:var(--wb-fg);
+  font-size:var(--wb-fs-meta);
+}
+.performance-composition-members li button:hover:not(:disabled) { background:var(--wb-hover); }
+.performance-composition-members li button:disabled { opacity:.45; }
+.performance-composition-members li button:focus-visible {
+  outline:2px solid var(--wb-focus);
+  outline-offset:1px;
+}
+.performance-composition-swatch {
+  display:block;
+  flex:0 0 8px;
+  width:8px;
+  height:8px;
+  border-radius:2px;
+}
+.performance-composition-contributor:focus-visible,
+.performance-composition-collapse:focus-visible {
+  outline:2px solid var(--wb-focus);
+  outline-offset:-2px;
+  box-shadow:none;
+}
+.performance-composition-row-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:0;
+}
+.performance-composition-live { gap:4px; }
+.performance-composition-footnote {
+  margin:8px 0 0;
+  color:var(--wb-fg-muted);
+  font-size:var(--wb-fs-meta);
+  line-height:15px;
+}
+@container perf-detail (max-width: 620px) {
+  .performance-composition-group { margin-left:0; }
+  .performance-composition-search { width:100%; max-width:none; }
+}

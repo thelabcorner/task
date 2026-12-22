@@ -1,0 +1,693 @@
+/*
+ * Task Workbench v2 — the one shared design grammar for Processes, Performance
+ * and Hardware (and anything that adopts it later).
+ *
+ * Direction (docs/ui-workbench-v2.md): shadcn zinc, New York dense, JetBrains
+ * tool-window grammar, Windows 11 restraint. Neutral chrome, meaningful colour,
+ * hairline borders, 26px rows, 22px group headers, 24px footers, 24px controls.
+ *
+ * Every colour below is DERIVED from the theme tokens in styles.css/desktop.css
+ * (and theme-system.ts), so all built-in and user themes inherit this layer.
+ * Components never use raw hex. Imported last in main.tsx so it wins ties.
+ */
+:root {
+  /* Geometry */
+  --wb-row: 26px;
+  --wb-row-data: 24px;
+  --wb-group: 22px;
+  --wb-strip: 28px;
+  --wb-header: 32px;
+  --wb-footer: 24px;
+  --wb-control: 24px;
+  --wb-control-sm: 20px;
+  --wb-pad: 10px;
+  --wb-radius-pane: 8px;
+  --wb-radius-row: 6px;
+  --wb-radius-control: 5px;
+  --wb-radius-chip: 4px;
+
+  /* Type */
+  --wb-mono: "Cascadia Mono","Cascadia Code","JetBrains Mono",Consolas,"SF Mono",ui-monospace,monospace;
+  --wb-fs-meta: 11px;
+  --wb-fs-body: 12px;
+  --wb-fs-label: 12.5px;
+  --wb-fs-title: 13px;
+  --wb-fs-display: 20px;
+
+  /* Colour — derived, never literal */
+  --wb-surface: var(--card);
+  --wb-layer: color-mix(in oklab, var(--foreground) 3%, var(--card));
+  --wb-inset: var(--inset);
+  --wb-hover: color-mix(in oklab, var(--foreground) 5.5%, transparent);
+  --wb-pressed: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --wb-selected: color-mix(in oklab, var(--task-accent) 14%, transparent);
+  --wb-selected-hover: color-mix(in oklab, var(--task-accent) 19%, transparent);
+  --wb-line: var(--border);
+  --wb-line-soft: color-mix(in oklab, var(--border) 60%, transparent);
+  --wb-fg: var(--foreground);
+  --wb-fg-muted: var(--muted-foreground);
+  /* Decoration only (chevrons, separators, directory part of a path). Never
+     informational text: faint fails WCAG AA at 11-12px. */
+  --wb-fg-faint: color-mix(in oklab, var(--muted-foreground) 70%, var(--card));
+  --wb-accent: var(--task-accent);
+  --wb-focus: var(--task-accent);
+  --wb-ok: var(--success);
+  --wb-warn: var(--warning);
+  --wb-danger: var(--destructive);
+
+  /* Resource identity ink (kind colour, never decoration) */
+  --wb-tone-cpu: var(--chart-cpu);
+  --wb-tone-memory: var(--chart-memory);
+  --wb-tone-disk: var(--theme-perf-disk, #56b0a4);
+  --wb-tone-network: var(--theme-perf-network, #ce88ab);
+  --wb-tone-gpu: var(--theme-perf-gpu, #a287ce);
+  /* Canvas sparklines read --perf-<tone>; make them resolve outside the
+     Performance scope too (inspector vitals, hardware watchlist). */
+  --perf-cpu: var(--wb-tone-cpu);
+  --perf-memory: var(--wb-tone-memory);
+  --perf-disk: var(--wb-tone-disk);
+  --perf-network: var(--wb-tone-network);
+  --perf-gpu: var(--wb-tone-gpu);
+
+  /* Motion — one vocabulary for every loading state (docs/ui-workbench-v2.md §9). */
+  --wb-ease-out: cubic-bezier(.16, 1, .3, 1);        /* arrivals, reveals */
+  --wb-ease-standard: cubic-bezier(.4, 0, .2, 1);    /* loops, progress */
+  --wb-dur-fast: 120ms;
+  --wb-dur: 180ms;
+  --wb-reveal-delay: 150ms;                          /* sub-150ms work never flashes a loader */
+  --wb-skel-base: color-mix(in oklab, var(--foreground) 6.5%, transparent);
+  --wb-skel-hi: color-mix(in oklab, var(--foreground) 12%, transparent);
+  /* One elevation, floating surfaces only. Rows never get shadows. */
+  --wb-shadow-float: 0 12px 32px -12px rgb(0 0 0 / .34), 0 2px 6px -2px rgb(0 0 0 / .12);
+}
+
+/* ---------- Text helpers ---------- */
+.wb-num { font-variant-numeric: tabular-nums; }
+.wb-muted { color: var(--wb-fg-muted); }
+.wb-mono { font-family: var(--wb-mono); font-size: 11px; letter-spacing: 0; }
+.wb-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.wb-ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Pane chrome ---------- */
+.wb-pane-header {
+  display: flex; align-items: center; flex: none;
+  min-width: 0; height: var(--wb-header); min-height: var(--wb-header);
+  gap: 6px; padding: 0 var(--wb-pad);
+  background: var(--wb-surface);
+  border-bottom: 1px solid var(--wb-line);
+}
+.wb-pane-title {
+  display: flex; align-items: baseline; gap: 6px; min-width: 0;
+  margin: 0; font-size: var(--wb-fs-label); line-height: 16px; font-weight: 600;
+  color: var(--wb-fg); white-space: nowrap;
+}
+.wb-pane-title > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wb-count {
+  font-size: var(--wb-fs-meta); font-weight: 450; line-height: 14px;
+  color: var(--wb-fg-muted); font-variant-numeric: tabular-nums;
+}
+.wb-spacer { flex: 1 1 auto; min-width: 0; }
+.wb-pane-footer {
+  display: flex; align-items: center; flex: none;
+  min-width: 0; height: var(--wb-footer); min-height: var(--wb-footer);
+  gap: 10px; padding: 0 var(--wb-pad);
+  background: var(--wb-layer);
+  border-top: 1px solid var(--wb-line);
+  color: var(--wb-fg-muted);
+  font-size: var(--wb-fs-meta); line-height: 14px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.wb-pane-footer > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wb-pane-footer .wb-footer-end { margin-left: auto; }
+.wb-dot-sep::before { content: "·"; margin: 0 6px; color: var(--wb-fg-faint); }
+.wb-toolbar { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.wb-sep { flex: none; width: 1px; height: 16px; margin: 0 4px; background: var(--wb-line); }
+
+/* ---------- Group header (22px, grouped runs with counts) ---------- */
+.wb-group {
+  display: flex; align-items: center; gap: 6px;
+  min-width: 0; height: var(--wb-group); min-height: var(--wb-group);
+  padding: 0 var(--wb-pad);
+  color: var(--wb-fg-muted);
+  font-size: var(--wb-fs-meta); line-height: 14px; font-weight: 560;
+  border-top: 1px solid var(--wb-line-soft);
+  user-select: none;
+}
+.wb-group:first-child, .wb-group.is-flush { border-top: 0; }
+.wb-group-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--wb-fg); font-weight: 560; }
+/* Descriptive counts (e.g. "Wait chain · GPU · Minidump") shrink before the label does. */
+.wb-group .wb-count { flex: 0 1000 auto; min-width: 0; margin-left: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wb-group-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.wb-group-toggle {
+  display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0;
+  height: 100%; margin: 0 calc(var(--wb-pad) * -1); padding: 0 var(--wb-pad);
+  border: 0; background: transparent; color: inherit; font: inherit; text-align: left;
+  cursor: default;
+}
+.wb-group-toggle:hover { background: var(--wb-hover); }
+.wb-group-toggle:focus-visible { outline: 2px solid var(--wb-focus); outline-offset: -2px; box-shadow: none; }
+.wb-group-toggle .wb-chevron { flex: none; width: 12px; height: 12px; color: var(--wb-fg-muted); }
+.wb-group-toggle[aria-expanded="true"] .wb-chevron { transform: rotate(90deg); }
+.wb-group:has(.wb-group-toggle) { padding-right: var(--wb-pad); }
+.wb-group:has(.wb-group-toggle) .wb-group-actions { margin-left: 0; }
+
+/* ---------- Property rows (label | value | action lane) ---------- */
+.wb-props { display: grid; min-width: 0; padding: 2px 0 6px; }
+.wb-prop {
+  display: grid;
+  grid-template-columns: minmax(72px, var(--wb-prop-label, 38%)) minmax(0, 1fr) auto;
+  align-items: start; column-gap: 8px;
+  min-width: 0; min-height: var(--wb-row);
+  padding: 5px var(--wb-pad);
+  font-size: var(--wb-fs-body); line-height: 16px;
+}
+.wb-prop:hover { background: var(--wb-hover); }
+.wb-prop-label { min-width: 0; color: var(--wb-fg-muted); overflow-wrap: anywhere; }
+.wb-prop-value {
+  min-width: 0; color: var(--wb-fg); font-weight: 450;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  user-select: text;
+}
+.wb-prop-meta { display: block; margin-top: 1px; color: var(--wb-fg-muted); font-size: var(--wb-fs-meta); line-height: 14px; font-weight: 400; }
+.wb-prop-action { display: flex; align-items: center; gap: 2px; margin: -2px -4px -2px 0; }
+.wb-prop-action .wb-icon-btn { opacity: 0; }
+.wb-prop:hover .wb-prop-action .wb-icon-btn,
+.wb-prop:focus-within .wb-prop-action .wb-icon-btn,
+.wb-prop-action .wb-icon-btn:focus-visible { opacity: 1; }
+.wb-prop.is-stacked { grid-template-columns: minmax(0, 1fr) auto; row-gap: 3px; }
+.wb-prop.is-stacked .wb-prop-label { grid-column: 1 / -1; }
+.wb-prop.is-stacked .wb-prop-value { grid-column: 1; }
+.wb-prop.is-stacked .wb-prop-action { grid-column: 2; grid-row: 2; }
+.wb-link {
+  display: inline; padding: 0; border: 0; background: none; font: inherit;
+  color: var(--wb-fg); text-decoration: underline; text-decoration-color: var(--wb-line);
+  text-underline-offset: 2px; cursor: pointer;
+}
+.wb-link:hover { color: var(--wb-accent); text-decoration-color: currentColor; }
+.wb-link:focus-visible { outline: 2px solid var(--wb-focus); outline-offset: 1px; border-radius: 2px; box-shadow: none; }
+
+/* Paths: mono, directory decoration-faint, basename in base ink, break only
+   after separators (PathValue inserts <wbr>). */
+.wb-path { font-family: var(--wb-mono); font-size: 11px; line-height: 16px; font-weight: 400; overflow-wrap: normal; word-break: normal; }
+.wb-path-dir { color: var(--wb-fg-muted); }
+.wb-path-base { color: var(--wb-fg); font-weight: 500; }
+
+/* ---------- Stat strip (one surface, hairline-divided cells) ---------- */
+.wb-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--wb-stat-min, 96px), 1fr));
+  min-width: 0; overflow: hidden;
+  border: 1px solid var(--wb-line); border-radius: var(--wb-radius-pane);
+  background: var(--wb-surface);
+}
+.wb-stat {
+  display: grid; align-content: start; gap: 2px; min-width: 0;
+  padding: 7px 10px 8px;
+  box-shadow: -1px 0 0 var(--wb-line-soft);
+}
+.wb-stat-label { display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--wb-fg-muted); font-size: var(--wb-fs-meta); line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb-stat-value { min-width: 0; color: var(--wb-fg); font-size: var(--wb-fs-title); line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb-stat-meta { min-width: 0; color: var(--wb-fg-muted); font-size: var(--wb-fs-meta); line-height: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb-stats.is-plain { border: 0; border-radius: 0; background: transparent; }
+
+/* ---------- Tone swatch / dot ---------- */
+.wb-swatch { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--wb-swatch, var(--wb-fg-muted)); }
+.wb-swatch[data-tone="cpu"] { --wb-swatch: var(--wb-tone-cpu); }
+.wb-swatch[data-tone="memory"] { --wb-swatch: var(--wb-tone-memory); }
+.wb-swatch[data-tone="disk"] { --wb-swatch: var(--wb-tone-disk); }
+.wb-swatch[data-tone="network"] { --wb-swatch: var(--wb-tone-network); }
+.wb-swatch[data-tone="gpu"] { --wb-swatch: var(--wb-tone-gpu); }
+.wb-live-dot { flex: none; width: 6px; height: 6px; border-radius: 999px; background: var(--wb-ok); }
+.wb-live-dot.is-idle { background: var(--wb-warn); }
+.wb-live-dot.is-off { background: var(--wb-fg-faint); }
+/* Sampler warming (needs a second sample): breathing accent, never a spinner. */
+.wb-live-dot.is-warming { background: var(--wb-accent); animation: wb-breathe 1.4s var(--wb-ease-standard) infinite; }
+/* Warming label: dot + text, inherits size and colour from its slot. */
+.wb-warming { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; vertical-align: middle; }
+.wb-warming > .wb-live-dot { flex: none; }
+.wb-warming > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Segmented control (Windows 11 pivot, zinc) ----------
+   .gpu-layout-segment is the established class across Performance; it is
+   aliased so every segmented control in the app shares one look. */
+.wb-seg, .gpu-layout-segment {
+  display: inline-flex; align-items: center; flex: none;
+  height: var(--wb-control); gap: 1px; padding: 2px;
+  background: var(--wb-inset);
+  border: 1px solid var(--wb-line); border-radius: var(--wb-radius-row);
+}
+.wb-seg > button, .gpu-layout-segment > button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 18px; min-width: 0; padding: 0 8px;
+  border: 0; border-radius: 4px; background: transparent;
+  color: var(--wb-fg-muted); font: inherit; font-size: 11.5px; font-weight: 500; line-height: 1;
+  white-space: nowrap; cursor: default;
+}
+.wb-seg > button:hover:not(:disabled), .gpu-layout-segment > button:hover:not(:disabled) { color: var(--wb-fg); background: var(--wb-hover); }
+.wb-seg > button[aria-pressed="true"], .wb-seg > button[aria-checked="true"],
+.gpu-layout-segment > button[aria-pressed="true"] {
+  color: var(--wb-fg); font-weight: 600;
+  background: var(--wb-surface);
+  box-shadow: 0 0 0 1px var(--wb-line), 0 1px 2px rgb(0 0 0 / .08);
+}
+.wb-seg > button:disabled, .gpu-layout-segment > button:disabled { opacity: .45; cursor: not-allowed; }
+.wb-seg > button:focus-visible, .gpu-layout-segment > button:focus-visible { outline: 2px solid var(--wb-focus); outline-offset: 0; box-shadow: none; }
+
+/* ---------- Buttons ---------- */
+.wb-icon-btn {
+  display: inline-grid; place-items: center; flex: none;
+  width: var(--wb-control); height: var(--wb-control); padding: 0;
+  border: 0; border-radius: var(--wb-radius-control);
+  background: transparent; color: var(--wb-fg-muted);
+  cursor: default;
+}
+.wb-icon-btn svg { width: 14px; height: 14px; }
+.wb-icon-btn:hover:not(:disabled) { background: var(--wb-hover); color: var(--wb-fg); }
+.wb-icon-btn:active:not(:disabled) { background: var(--wb-pressed); }
+.wb-icon-btn[aria-pressed="true"], .wb-icon-btn[aria-expanded="true"] { background: var(--wb-pressed); color: var(--wb-fg); }
+.wb-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+.wb-icon-btn:focus-visible { outline: 2px solid var(--wb-focus); outline-offset: -1px; box-shadow: none; }
+.wb-icon-btn.is-sm { width: var(--wb-control-sm); height: var(--wb-control-sm); border-radius: 4px; }
+.wb-icon-btn.is-sm svg { width: 12px; height: 12px; }
+
+.wb-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  gap: 6px; height: var(--wb-control); min-width: 0; padding: 0 8px;
+  border: 1px solid transparent; border-radius: var(--wb-radius-control);
+  background: transparent; color: var(--wb-fg);
+  font: inherit; font-size: var(--wb-fs-body); font-weight: 500; line-height: 1;
+  white-space: nowrap; cursor: default;
+}
+.wb-btn svg { flex: none; width: 14px; height: 14px; color: var(--wb-fg-muted); }
+.wb-btn:hover:not(:disabled) { background: var(--wb-hover); }
+.wb-btn:hover:not(:disabled) svg { color: var(--wb-fg); }
+.wb-btn:active:not(:disabled) { background: var(--wb-pressed); }
+.wb-btn:disabled { opacity: .42; cursor: not-allowed; }
+.wb-btn:focus-visible { outline: 2px solid var(--wb-focus); outline-offset: 1px; box-shadow: none; }
+.wb-btn.is-outline { border-color: var(--wb-line); background: var(--wb-surface); }
+.wb-btn.is-outline:hover:not(:disabled) { background: color-mix(in oklab, var(--foreground) 5%, var(--wb-surface)); }
+.wb-btn.is-primary { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+.wb-btn.is-primary svg { color: currentColor; }
+.wb-btn.is-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 88%, var(--card)); }
+.wb-btn.is-danger { color: var(--wb-danger); }
+.wb-btn.is-danger svg { color: currentColor; }
+.wb-btn.is-danger:hover:not(:disabled) { background: color-mix(in oklab, var(--wb-danger) 11%, transparent); }
+.wb-btn.is-danger:hover:not(:disabled) svg { color: currentColor; }
+.wb-btn.is-sm { height: var(--wb-control-sm); padding: 0 6px; font-size: var(--wb-fs-meta); gap: 4px; }
+.wb-btn.is-sm svg { width: 12px; height: 12px; }
+
+/* ---------- Chips ---------- */
+.wb-chip {
+  display: inline-flex; align-items: center; flex: none; gap: 4px;
+  height: 18px; max-width: 100%; padding: 0 6px;
+  border: 1px solid var(--wb-line-soft); border-radius: var(--wb-radius-chip);
+  background: var(--wb-inset); color: var(--wb-fg-muted);
+  font-size: var(--wb-fs-meta); font-weight: 500; line-height: 1;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.wb-chip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wb-chip svg { flex: none; width: 11px; height: 11px; }
+.wb-chip[data-tone="ok"] { --wb-chip: var(--wb-ok); }
+.wb-chip[data-tone="warn"] { --wb-chip: var(--wb-warn); }
+.wb-chip[data-tone="danger"] { --wb-chip: var(--wb-danger); }
+.wb-chip[data-tone="info"] { --wb-chip: var(--wb-accent); }
+.wb-chip[data-tone]:not([data-tone="neutral"]) {
+  color: var(--wb-chip);
+  background: color-mix(in oklab, var(--wb-chip) 11%, transparent);
+  border-color: color-mix(in oklab, var(--wb-chip) 26%, transparent);
+}
+
+/* ---------- Keyboard hint ---------- */
+.wb-kbd {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: 16px; height: 16px; padding: 0 4px;
+  border: 1px solid var(--wb-line); border-bottom-width: 1.5px; border-radius: 3px;
+  background: var(--wb-layer); color: var(--wb-fg-muted);
+  font-family: inherit; font-size: 10.5px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Meter (inline 4px bar; numbers stay authoritative) ---------- */
+.wb-meter {
+  position: relative; display: block; flex: none;
+  width: var(--wb-meter-width, 100%); height: 4px; overflow: hidden;
+  border-radius: 2px; background: var(--wb-hover);
+}
+.wb-meter > i {
+  position: absolute; inset: 0 auto 0 0;
+  width: var(--wb-meter, 0%); max-width: 100%;
+  border-radius: inherit; background: var(--wb-meter-ink, var(--wb-fg-muted));
+}
+.wb-meter[data-tone="cpu"] { --wb-meter-ink: var(--wb-tone-cpu); }
+.wb-meter[data-tone="memory"] { --wb-meter-ink: var(--wb-tone-memory); }
+.wb-meter[data-tone="disk"] { --wb-meter-ink: var(--wb-tone-disk); }
+.wb-meter[data-tone="network"] { --wb-meter-ink: var(--wb-tone-network); }
+.wb-meter[data-tone="gpu"] { --wb-meter-ink: var(--wb-tone-gpu); }
+.wb-meter[data-tone="warn"] { --wb-meter-ink: var(--wb-warn); }
+.wb-meter[data-tone="danger"] { --wb-meter-ink: var(--wb-danger); }
+
+/* ---------- Shared search treatment; page-owned sizing ---------- */
+:root {
+  --wb-search-border: color-mix(in oklab, var(--wb-line) 35%, var(--wb-fg-muted));
+  --wb-search-hover: color-mix(in oklab, var(--wb-line) 10%, var(--wb-fg-muted));
+  --wb-search-placeholder: color-mix(in oklab, var(--wb-fg-muted) 85%, var(--wb-fg));
+}
+.wb-search {
+  display: flex; align-items: center; gap: 6px;
+  min-width: 0; padding: 0 4px 0 8px;
+  border: 1px solid var(--wb-search-border);
+  border-radius: calc(var(--radius) - 4px);
+  background: var(--wb-inset); color: var(--wb-fg-muted); cursor: text;
+}
+:where(.wb-search) { height: var(--wb-control); }
+.wb-search > svg { flex: none; width: 14px; height: 14px; color: var(--wb-search-placeholder); }
+.wb-search:hover { border-color: var(--wb-search-hover); }
+.wb-search:focus-within { border-color: var(--wb-focus); outline: 1px solid var(--wb-focus); outline-offset: 0; box-shadow: none; }
+.wb-search input {
+  flex: 1 1 auto; min-width: 0; width: 100%; height: 100%; padding: 0;
+  border: 0; outline: 0; background: transparent; box-shadow: none !important;
+  color: var(--wb-fg); font: inherit; font-size: var(--wb-fs-body);
+}
+.wb-search input::placeholder { color: var(--wb-search-placeholder); opacity: 1; }
+.wb-search > button { flex: none; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--wb-fg-muted); }
+.wb-search > button:hover { background: var(--wb-hover); color: var(--wb-fg); }
+.wb-search > button:focus-visible { outline: 1px solid var(--wb-focus); outline-offset: -1px; }
+/* The field owns focus, including under high-specificity custom theme rules.
+   Keep the independent keyboard indicator on each action. */
+:is(.wb-search, .task-palette-search) > input:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  caret-color: var(--wb-focus);
+}
+.wb-search input::-webkit-search-cancel-button { appearance: none; }
+.wb-search input { text-overflow: ellipsis; }
+.wb-search input:focus { text-overflow: clip; }
+.processes-search, .fr-recorded-search { container-type: inline-size; container-name: search; }
+.wb-search:focus-within > svg, .task-palette-search:focus-within > svg { color: var(--wb-focus); }
+.wb-search:has(input[aria-invalid="true"]) { border-color: var(--destructive); }
+.wb-search:has(input[aria-invalid="true"]) > svg { color: var(--destructive); }
+.wb-search > button[aria-expanded="true"] { color: var(--wb-fg); background: var(--wb-hover); }
+.wb-search-count {
+  flex: none; font-size: 11px; font-variant-numeric: tabular-nums;
+  color: var(--wb-fg-muted); line-height: 14px; padding-right: 7px;
+  border-right: 1px solid var(--wb-line); user-select: none;
+}
+.wb-search:focus-within .wb-kbd { display: none; }
+@container search (max-width: 215px) {
+  .wb-search-count, .wb-search .wb-kbd { display: none; }
+}
+.task-palette-search:has(input:focus) { border-bottom-color: var(--wb-focus); }
+.task-palette-search:has(input:focus) kbd { color: var(--wb-fg-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .wb-search { transition: border-color 100ms ease-out; }
+  .wb-search > svg, .wb-search > button { transition: color 100ms ease-out, background-color 100ms ease-out; }
+}
+@media (forced-colors: active) {
+  .wb-search:focus-within, .task-palette-search:focus-within { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+.wb-search .wb-kbd { flex: none; margin-right: 2px; }
+.wb-search .wb-icon-btn { width: 20px; height: 20px; border-radius: 4px; }
+.wb-search .wb-icon-btn svg { width: 12px; height: 12px; }
+
+/* ---------- List rows (rails, lists) — Windows 11 selection pill ---------- */
+.wb-list-row {
+  position: relative; display: flex; align-items: center; gap: 8px;
+  min-width: 0; min-height: var(--wb-row);
+  padding: 0 6px; border: 0; border-radius: var(--wb-radius-row);
+  background: transparent; color: var(--wb-fg);
+  font: inherit; font-size: var(--wb-fs-body); text-align: left;
+  cursor: default;
+}
+.wb-list-row:hover { background: var(--wb-hover); }
+.wb-list-row.is-selected, .wb-list-row[aria-selected="true"], .wb-list-row[aria-pressed="true"], .wb-list-row[aria-current="true"] {
+  background: var(--wb-selected);
+}
+.wb-list-row.is-selected:hover, .wb-list-row[aria-selected="true"]:hover, .wb-list-row[aria-pressed="true"]:hover { background: var(--wb-selected-hover); }
+.wb-list-row.is-selected::before, .wb-list-row[aria-selected="true"]::before,
+.wb-list-row[aria-pressed="true"]::before, .wb-list-row[aria-current="true"]::before {
+  content: ""; position: absolute; left: 0; top: 50%;
+  width: 3px; height: min(16px, 50%); transform: translateY(-50%);
+  border-radius: 2px; background: var(--wb-accent);
+}
+.wb-list-row:focus-visible { outline: 2px solid var(--wb-focus); outline-offset: -2px; box-shadow: none; }
+
+/* ---------- Data table (dense, sticky header) ---------- */
+.wb-table { display: grid; min-width: 0; font-size: var(--wb-fs-body); }
+.wb-table-head, .wb-table-row {
+  display: grid; grid-template-columns: var(--wb-cols, minmax(0,1fr) auto);
+  align-items: center; column-gap: 10px;
+  min-width: 0; padding: 0 var(--wb-pad);
+}
+.wb-table-head {
+  position: sticky; top: 0; z-index: 1;
+  height: var(--wb-row-data);
+  background: var(--wb-layer); color: var(--wb-fg-muted);
+  border-bottom: 1px solid var(--wb-line);
+  font-size: var(--wb-fs-meta); font-weight: 560; line-height: 14px;
+}
+.wb-table-row {
+  min-height: var(--wb-row-data);
+  border-bottom: 1px solid var(--wb-line-soft);
+  color: var(--wb-fg);
+  line-height: 16px;
+}
+.wb-table-row:hover { background: var(--wb-hover); }
+.wb-table-row.is-selected, .wb-table-row[aria-selected="true"] { background: var(--wb-selected); }
+.wb-table-row > *, .wb-table-head > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wb-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.wb-sort {
+  display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 100%;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: default;
+}
+.wb-sort:hover, .wb-sort[aria-sort]:not([aria-sort="none"]) { color: var(--wb-fg); }
+.wb-sort svg { flex: none; width: 11px; height: 11px; }
+.wb-sort:focus-visible { outline: 2px solid var(--wb-focus); outline-offset: 1px; border-radius: 2px; box-shadow: none; }
+
+/* ---------- Empty states ---------- */
+.wb-empty-row {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  height: 28px; padding: 0 var(--wb-pad);
+  color: var(--wb-fg-muted); font-size: var(--wb-fs-body);
+}
+.wb-empty-row svg { flex: none; width: 14px; height: 14px; }
+.wb-empty {
+  display: grid; justify-items: start; align-content: start; gap: 6px;
+  min-width: 0; padding: 18px var(--wb-pad) 14px;
+  color: var(--wb-fg-muted); font-size: var(--wb-fs-body); line-height: 17px;
+}
+.wb-empty > svg { width: 16px; height: 16px; color: var(--wb-fg-muted); }
+.wb-empty-title { color: var(--wb-fg); font-size: var(--wb-fs-label); font-weight: 560; line-height: 16px; }
+.wb-empty p { margin: 0; max-width: 40ch; }
+.wb-keys {
+  display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center;
+  gap: 5px 10px; margin-top: 6px; font-size: var(--wb-fs-meta); line-height: 14px;
+}
+.wb-keys > span:nth-child(odd) { display: flex; gap: 3px; }
+
+/* ---------- Disclosure note (secondary explanatory copy) ---------- */
+.wb-note {
+  margin: 0; padding: 4px var(--wb-pad) 8px;
+  color: var(--wb-fg-muted); font-size: var(--wb-fs-meta); line-height: 15px;
+  overflow-wrap: anywhere;
+}
+.wb-alert {
+  display: flex; align-items: flex-start; gap: 6px; min-width: 0;
+  margin: 4px var(--wb-pad); padding: 6px 8px;
+  border: 1px solid color-mix(in oklab, var(--wb-danger) 30%, transparent);
+  border-radius: var(--wb-radius-control);
+  background: color-mix(in oklab, var(--wb-danger) 8%, transparent);
+  color: var(--wb-fg); font-size: var(--wb-fs-meta); line-height: 15px; overflow-wrap: anywhere;
+}
+.wb-alert svg { flex: none; width: 12px; height: 12px; margin-top: 1.5px; color: var(--wb-danger); }
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-group-toggle .wb-chevron { transition: none; }
+}
+
+/* ==========================================================================
+   Loading grammar (§9). Four primitives, one tempo:
+     .wb-spinner   — inline, short work at the point of action (Fluent ring)
+     .wb-skel      — first load of content whose shape is known (one shared sheen)
+     .wb-progress  — background refresh of a surface that already shows data
+     .wb-loading   — Suspense / first-load placeholder for a whole surface
+   Every loading surface reveals after --wb-reveal-delay so fast work never
+   flashes, and every animation has a prefers-reduced-motion fallback.
+   ========================================================================== */
+@keyframes wb-spin { to { transform: rotate(360deg); } }
+@keyframes wb-spinner-arc {
+  0%   { stroke-dasharray: 8 100;  stroke-dashoffset: 0; }
+  50%  { stroke-dasharray: 58 100; stroke-dashoffset: -14; }
+  100% { stroke-dasharray: 8 100;  stroke-dashoffset: -92; }
+}
+@keyframes wb-sheen { from { background-position-x: -100vw; } to { background-position-x: 100vw; } }
+@keyframes wb-progress-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes wb-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wb-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .38; } }
+
+/* Spinner: 14px default, currentColor, faint track + breathing arc. */
+.wb-spinner {
+  flex: none; display: inline-block; vertical-align: -2px;
+  width: var(--wb-spinner-size, 14px); height: var(--wb-spinner-size, 14px);
+  animation: wb-spin 1s linear infinite;
+}
+.wb-spinner circle { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.wb-spinner .wb-spinner-track { opacity: .16; }
+.wb-spinner .wb-spinner-arc {
+  stroke-linecap: round; stroke-dasharray: 30 100;
+  animation: wb-spinner-arc 1.5s var(--wb-ease-standard) infinite;
+}
+/* Busy label: spinner + verb phrase, muted, inline. */
+.wb-busy {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+  color: var(--wb-fg-muted); font-size: var(--wb-fs-meta); line-height: 14px; white-space: nowrap;
+}
+.wb-busy > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wb-btn[aria-busy="true"], .wb-icon-btn[aria-busy="true"] { cursor: progress; }
+.wb-btn > .wb-spinner { --wb-spinner-size: 12px; }
+
+/* Skeleton: one light sweeps the whole window (fixed attachment), so every
+   placeholder block shimmers in phase regardless of its width. */
+.wb-skel {
+  display: block; flex: none;
+  width: var(--wb-skel-w, 100%); height: var(--wb-skel-h, 8px);
+  border-radius: 3px;
+  background: linear-gradient(100deg, var(--wb-skel-base) 42%, var(--wb-skel-hi) 50%, var(--wb-skel-base) 58%) 0 0 / 200vw 100% fixed;
+  animation: wb-sheen 2.2s linear infinite;
+}
+.wb-skel.is-round { border-radius: 999px; }
+.wb-skel-rows {
+  display: grid; align-content: start; min-width: 0; overflow: hidden;
+  /* Rows fade toward the bottom: a placeholder, not a promise of N rows. */
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+.wb-skel-row {
+  display: grid; grid-template-columns: var(--wb-skel-cols); align-items: center;
+  gap: 12px; height: var(--wb-skel-row, var(--wb-row-data)); padding: 0 var(--wb-pad);
+  border-bottom: 1px solid var(--wb-line-soft);
+}
+.wb-skel-row > .wb-skel:not(:first-child) { justify-self: end; }
+.wb-skel-row.is-left > .wb-skel { justify-self: start; }
+
+/* Indeterminate progress hairline (Windows 11 ProgressBar). Determinate when
+   --wb-progress-value is set. Overlay variant pins to a pane's bottom edge. */
+.wb-progress {
+  position: relative; display: block; flex: none; height: 2px; overflow: hidden;
+  border-radius: 1px; pointer-events: none;
+}
+.wb-progress::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 40%;
+  border-radius: inherit; background: var(--wb-accent);
+  animation: wb-progress-slide 1.6s var(--wb-ease-standard) infinite;
+}
+.wb-progress.is-determinate { background: color-mix(in oklab, var(--wb-accent) 16%, transparent); }
+.wb-progress.is-determinate::before {
+  width: var(--wb-progress-value, 0%); animation: none;
+  transition: width var(--wb-dur) var(--wb-ease-out);
+}
+.wb-progress.is-overlay { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 2; }
+
+/* Surface placeholder (Suspense / first load). Top-aligned like content, not
+   centred in a void; reveals after the shared delay. */
+.wb-loading {
+  display: grid; justify-items: start; align-content: start; gap: 4px;
+  min-width: 0; padding: 18px var(--wb-pad) 14px;
+  color: var(--wb-fg-muted); font-size: var(--wb-fs-body); line-height: 17px;
+}
+.wb-loading.is-center { justify-items: center; align-content: center; text-align: center; height: 100%; min-height: 160px; }
+.wb-loading-title {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--wb-fg); font-size: var(--wb-fs-label); font-weight: 560; line-height: 16px;
+}
+.wb-loading p { margin: 0; max-width: 46ch; }
+.wb-reveal { animation: wb-reveal var(--wb-dur) var(--wb-ease-out) var(--wb-reveal-delay) both; }
+.wb-arrive { animation: wb-reveal var(--wb-dur) var(--wb-ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-spinner { animation-duration: 2.4s; }
+  .wb-spinner .wb-spinner-arc { animation: none; stroke-dasharray: 30 100; }
+  .wb-skel { animation: none; background: var(--wb-skel-base); }
+  .wb-progress::before { animation: none; width: 100%; opacity: .45; }
+  .wb-reveal { animation-duration: 1ms; }
+  .wb-arrive { animation: none; }
+  .wb-live-dot.is-warming { animation: none; opacity: .7; }
+}
+
+/* Search completion floats outside clipped, virtualized workspaces. */
+.wb-completions {
+  position: fixed; z-index: 10000; box-sizing: border-box; display: flex; flex-direction: column;
+  padding: 3px; border: 1px solid var(--wb-search-border); border-radius: 7px;
+  background: var(--wb-surface); color: var(--wb-fg); font-size: 12px;
+  box-shadow: 0 5px 16px rgb(0 0 0 / 18%); user-select: none;
+}
+.wb-completion-list { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.wb-completion-list [role="option"] {
+  display: grid; grid-template-columns: 15px minmax(0,1fr) auto 14px; align-items: center;
+  gap: 8px; height: 29px; border-radius: 4px; padding: 0 7px; cursor: pointer;
+}
+.wb-completion-list [role="option"]:hover { background: var(--wb-hover); }
+.wb-completion-list [role="option"][aria-selected="true"] {
+  background: color-mix(in oklab, var(--wb-focus) 14%, var(--wb-surface));
+  box-shadow: inset 2px 0 var(--wb-focus);
+}
+.wb-completion-list :is(span,small) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wb-completion-list small { max-width: 120px; font-size: 11px; color: var(--wb-fg-muted); }
+.wb-completion-list mark { background: none; color: inherit; font-weight: 700; text-decoration: underline var(--wb-focus); text-underline-offset: 3px; }
+.wb-completion-list svg { width: 14px; height: 14px; color: var(--wb-fg-muted); }
+.wb-completion-list [role="option"] > svg:last-child { visibility: hidden; }
+.wb-completion-list :is([aria-selected="true"],[role="option"]:hover) > svg:last-child { visibility: visible; }
+.wb-completion-keys {
+  display: flex; align-items: center; gap: 5px; border-top: 1px solid var(--wb-line);
+  margin-top: 3px; padding: 5px 6px 2px; font-size: 10.5px; color: var(--wb-fg-muted);
+}
+.wb-completion-keys kbd { font: inherit; color: var(--wb-fg); background: var(--wb-inset); padding: 1px 4px; border: 1px solid var(--wb-line); border-radius: 3px; }
+.wb-completion-keys kbd + kbd { margin-left: 7px; }
+@media (prefers-reduced-motion: no-preference) {
+  .wb-completions { animation: wb-suggest-in 85ms ease-out; }
+  @keyframes wb-suggest-in { from { opacity: 0; transform: translateY(-2px); } }
+}
+@media (forced-colors: active) {
+  .wb-completion-list [aria-selected="true"] { outline: 1px solid Highlight; outline-offset: -1px; }
+}
+
+.wb-completions { container: completions / inline-size; font-variant-numeric: tabular-nums; }
+.wb-completion-list [role="option"] { grid-template-columns: 20px minmax(0,1fr) auto 14px; }
+.wb-completion-list [role="option"] > svg:first-child { justify-self: center; }
+.wb-completion-list .process-app-icon { justify-self: center; width: 20px; height: 20px; }
+.wb-completion-list .process-app-icon > svg { width: 16px; height: 16px; }
+.wb-completion-list [data-process], .wb-result-head {
+  display: grid; grid-template-columns: 20px minmax(0,1fr) 76px 62px 84px;
+  align-items: center; gap: 6px; padding: 0 8px; height: 31px;
+}
+.wb-result-head {
+  flex: none; height: 24px; margin-bottom: 2px;
+  font-size: 10.5px; font-weight: 500; color: var(--wb-fg-muted); border-bottom: 1px solid var(--wb-line);
+}
+.wb-result-head span { display: flex; gap: 4px; align-items: center; justify-content: end; }
+.wb-result-head span:first-child { grid-column: span 2; justify-content: start; }
+.wb-result-head svg, .wb-result-id svg { width: 12px; height: 12px; }
+.wb-result-identity { min-width: 0; font-weight: 500; }
+.wb-result-identity > :is(strong,.wb-match), .wb-result-path .wb-match {
+  display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.wb-completion-list [data-process]:has(.wb-result-path) { height: 43px; }
+.wb-result-path { color: var(--wb-fg-muted); font-size: 10.5px; font-weight: 400; }
+.wb-result-id { display: flex; justify-content: end; align-items: center; gap: 4px; }
+.wb-result-id b { font-weight: 400; }
+.wb-result-cpu, .wb-result-memory { font-size: 11.5px; text-align: right; white-space: nowrap; }
+.wb-result-cpu { position: relative; isolation: isolate; line-height: 20px; }
+.wb-result-cpu i { position: absolute; right: -3px; inset-block: 0; z-index: -1;
+  background: color-mix(in oklab, var(--wb-focus) 16%, transparent); border-radius: 3px; }
+.wb-result-detail { flex: none; padding: 5px 7px; font-size: 11px; color: var(--wb-fg-muted);
+  border-top: 1px solid var(--wb-line); margin-top: 3px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.wb-result-detail + .wb-completion-keys { margin-top: 0; background: var(--wb-inset); padding-block: 4px; }
+@container completions (width < 424px) {
+  .wb-completion-list [data-process], .wb-result-head { grid-template-columns: 20px minmax(0,1fr) 72px 84px; }
+  .wb-result-head span:nth-child(3), .wb-result-cpu { display: none; }
+}
+@container completions (width < 340px) {
+  .wb-completion-list [data-process], .wb-result-head { grid-template-columns: 20px minmax(0,1fr) 72px; }
+  .wb-result-head span:last-child, .wb-result-memory, .wb-completion-keys { display: none; }
+}
+@media (max-height: 410px) { .wb-result-detail, .wb-completion-keys { display: none; } }

@@ -1,0 +1,107 @@
+/* Process tree: one measured SVG rail per virtual row.
+ * Matches dense Processes grid: restrained zinc, quiet strokes, no heavy cards.
+ * Individual paths meet at exact row coordinates, including parent stems.
+ */
+.process-tree-indent {
+  position:relative;
+  display:inline-block;
+  height:100%;
+  align-self:stretch;
+  flex:none;
+  min-width:0;
+  isolation:isolate;
+}
+.process-tree-svg {
+  display:block;
+  position:absolute;
+  top:0;
+  left:0;
+  pointer-events:none;
+  overflow:visible;
+   color:var(--task-tree-line);
+}
+.process-tree-svg path {
+  stroke:currentColor;
+  stroke-width:1px;
+  stroke-linejoin:miter;
+  stroke-linecap:butt;
+}
+.process-tree-toggle {
+   position:absolute;
+   top:50%;
+   transform:translateY(-50%);
+    /* Permanently visible, solid-zinc 14px disclosure box.
+       Matches the SVG coordinate lane; no opacity or alpha-mixed colors. */
+    width:14px;
+    height:14px;
+    min-width:14px;
+    min-height:14px;
+   display:flex;
+   align-items:center;
+   justify-content:center;
+   padding:0;
+   margin:0;
+   background:var(--inset);
+   color:var(--muted-foreground);
+   border:1px solid var(--border);
+   border-radius:3px;
+   box-shadow:none;
+   z-index:2;
+   cursor:pointer;
+   line-height:0;
+   -webkit-tap-highlight-color:transparent;
+   transition:background-color 100ms ease,color 100ms ease;
+}
+.process-tree-toggle svg {
+    width:10px;
+    height:10px;
+  flex:none;
+  pointer-events:none;
+  transform:rotate(0deg);
+   transition:transform 100ms ease;
+}
+.process-tree-toggle[data-state="open"] svg {
+  transform:rotate(90deg);
+}
+.process-tree-toggle[data-state="open"] {
+   color:var(--foreground);
+}
+.process-tree-toggle:hover {
+    background:var(--accent);
+    color:var(--foreground);
+    border-color:var(--ring);
+}
+.process-tree-toggle:active {
+    background:var(--secondary);
+    border-color:var(--border);
+}
+.process-tree-toggle:focus-visible {
+   outline:1px solid var(--ring);
+   outline-offset:1px;
+   box-shadow:none;
+    background:var(--accent);
+    color:var(--foreground);
+    border-color:var(--ring);
+}
+.process-tree-deep {
+  position:absolute;
+  left:0;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:11px;
+  color:var(--muted-foreground);
+  letter-spacing:-1px;
+  pointer-events:none;
+}
+.process-cell-name:has(> .process-tree-indent) {
+  gap:3px;
+}
+.process-cell-name > .process-tree-indent + .process-app-icon {
+   flex:none;
+   /* In addition to the row's 3px flex gap, leave 5px breathing room
+      between the compact disclosure and the actual process identity icon. */
+   margin-left:5px;
+}
+@media (prefers-reduced-motion: reduce) {
+   .process-tree-indent * {transition:none!important;}
+}

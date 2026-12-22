@@ -1,0 +1,20 @@
+.workspace-selection-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;flex:0 0 auto;min-width:0;padding:8px 12px;background:var(--inset,var(--card));border-top:1px solid var(--border);color:var(--foreground)}
+.workspace-selection-identity,.workspace-selection-actions{display:flex;align-items:center;gap:7px;min-width:0}
+.workspace-selection-identity>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.workspace-selection-identity strong{font-size:11.5px;font-weight:600}
+.workspace-selection-identity small{font-size:10px;color:var(--muted-foreground);overflow-wrap:anywhere}
+.workspace-selection-mark{width:30px;height:30px;display:grid;place-items:center;flex:none;border-radius:5px;background:var(--secondary);color:var(--task-accent)}
+.workspace-selection-actions{justify-content:flex-end;flex-wrap:wrap;max-width:100%;margin-inline-start:auto}
+.services-table-root:focus-visible .workspace-row-focused{outline:1px solid var(--task-accent);outline-offset:-1px}
+.task-port-row:focus-visible{outline:1px solid var(--task-accent);outline-offset:-1px}
+.workspace-selection-check:focus-visible{outline:1px solid var(--task-accent);outline-offset:2px;opacity:1}
+.workspace-selection-check{display:grid;place-items:center;flex:none;width:14px;height:14px;padding:0;border:1px solid var(--border);border-radius:3px;background:transparent;color:var(--foreground);opacity:.55;cursor:pointer}
+.workspace-selection-check[aria-checked=true]{border-color:var(--task-accent);background:color-mix(in srgb,var(--task-accent) 25%,transparent);opacity:1}
+.workspace-selection-check:hover{border-color:var(--task-accent);opacity:1}
+.workspace-multi-selected{background:var(--row-selected)!important;box-shadow:inset 2px 0 0 var(--task-accent)}
+.workspace-batch-targets{max-height:240px;overflow:auto;border:1px solid var(--border);border-radius:5px;margin:8px 0}
+.workspace-batch-targets>div{padding:7px 10px;display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.workspace-batch-targets>div:last-child{border-bottom:0}
+.workspace-batch-targets small{color:var(--muted-foreground)}
+.wireless-selection-heading{display:flex;align-items:center;gap:8px;cursor:default}
+.wireless-selection-heading>.wb-group-header{flex:1;min-width:0}

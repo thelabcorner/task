@@ -1,0 +1,163 @@
+/*
+ * Task ScrollView — adapted from OpenFork @opencode-ai/ui/scroll-view.
+ * Native compositor-scrolled viewport + independent overlay thumb.
+ * Absolutely no native Chromium scrollbar chrome, no JS wheel emulation,
+ * no animated content transforms or layout updates on every scroll.
+ */
+.task-scroll-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.task-scroll-viewport {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+}
+/* Axis is a component contract, not a requirement on each consumer.
+ * Zero specificity permits specialized/nested viewports to override it. */
+:where(.task-scroll-view[data-axis="vertical"] > .task-scroll-viewport) {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+:where(.task-scroll-view[data-axis="horizontal"] > .task-scroll-viewport) {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.task-scroll-viewport::-webkit-scrollbar,
+.task-scroll-viewport::-webkit-scrollbar-thumb,
+.task-scroll-viewport::-webkit-scrollbar-track {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.task-scroll-view.table-hscroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--card);
+}
+.task-scroll-viewport.table-horizontal-viewport {
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.task-scroll-viewport.table-horizontal-viewport > .table-minwidth {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+.task-scroll-view.table-vertical-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+.task-scroll-viewport.process-table-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  contain: layout style;
+  scrollbar-width: none !important;
+}
+/* Each virtual row is independently paint-contained; a changing heat cell
+ * cannot invalidate painting across the full 20,000-row scroll surface. */
+.task-scroll-viewport.process-table-scroll .process-row {
+  contain: layout paint style;
+}
+/* Track receives pointer events only when the owning viewport overflows AND
+ * the user's pointer is in this ScrollView (or keyboard/drag is active).
+ * Hidden tracks never steal row or column-header interactions. */
+.task-scroll-track {
+  position: absolute;
+  z-index: 25;
+  pointer-events: none;
+  user-select: none;
+  touch-action: none;
+}
+.task-scroll-view[data-axis="vertical"] > .task-scroll-track {
+  top: 0;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: 12px;
+}
+.task-scroll-view[data-axis="horizontal"] > .task-scroll-track {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+}
+.task-scroll-view[data-overflow="true"]:hover > .task-scroll-track,
+.task-scroll-view[data-overflow="true"]:focus-within > .task-scroll-track {
+  pointer-events: auto;
+}
+.task-scroll-thumb {
+  position: absolute;
+  z-index: 1;
+  opacity: 0;
+  cursor: default;
+  outline: none;
+  border-radius: 4px;
+  transition: opacity 160ms ease;
+  will-change: transform;
+}
+.task-scroll-view[data-axis="vertical"] > .task-scroll-track > .task-scroll-thumb {
+  left: 0;
+  right: 0;
+  height: 32px;
+}
+.task-scroll-view[data-axis="horizontal"] > .task-scroll-track > .task-scroll-thumb {
+  top: 0;
+  bottom: 0;
+  width: 32px;
+}
+.task-scroll-thumb::before {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--foreground) 23%, transparent);
+  transition: background-color 120ms ease, width 120ms ease, height 120ms ease;
+}
+.task-scroll-view[data-axis="vertical"] > .task-scroll-track > .task-scroll-thumb::before {
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 4px;
+}
+.task-scroll-view[data-axis="horizontal"] > .task-scroll-track > .task-scroll-thumb::before {
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 4px;
+}
+.task-scroll-thumb[data-visible="true"] {
+  opacity: 1;
+}
+.task-scroll-thumb[data-dragging="true"]::before,
+.task-scroll-thumb:hover::before,
+.task-scroll-thumb:focus-visible::before {
+  background: color-mix(in srgb, var(--foreground) 52%, transparent);
+}
+.task-scroll-view[data-axis="vertical"] > .task-scroll-track > .task-scroll-thumb:is(:hover, :focus-visible)[data-visible="true"]::before,
+.task-scroll-view[data-axis="vertical"] > .task-scroll-track > .task-scroll-thumb[data-dragging="true"]::before {
+  left: 3px;
+  width: 6px;
+}
+.task-scroll-view[data-axis="horizontal"] > .task-scroll-track > .task-scroll-thumb:is(:hover, :focus-visible)[data-visible="true"]::before,
+.task-scroll-view[data-axis="horizontal"] > .task-scroll-track > .task-scroll-thumb[data-dragging="true"]::before {
+  top: 3px;
+  height: 6px;
+}
+.task-scroll-thumb:focus-visible {
+  outline: 1px solid var(--task-accent);
+  outline-offset: -1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .task-scroll-thumb, .task-scroll-thumb::before { transition: none; }
+}

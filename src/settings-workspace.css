@@ -1,0 +1,64 @@
+/* Docked settings workspace. Shared Task tokens, 4px rhythm, no nested cards. */
+.task-settings-split{display:grid;grid-template-columns:224px minmax(0,1fr);flex:1;min-height:0;min-width:0;width:100%;overflow:hidden;container-type:inline-size}
+.task-settings-rail{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--inset);border-right:1px solid var(--border)}
+.task-settings-rail-head{display:flex;align-items:center;gap:8px;height:36px;flex:none;padding:0 14px;border-bottom:1px solid var(--border);font-size:11px;font-weight:550;color:var(--muted-foreground)}
+.task-settings-rail-head>svg{flex:none}
+.task-settings-search-wrap{flex:none;min-width:0;padding:12px 10px 6px}
+.task-settings-search-wrap .task-settings-search{width:100%;min-width:0;max-width:none;height:28px}
+.task-settings-search-summary{display:block;padding:7px 2px 0;font-size:10.5px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.task-settings-search-summary:empty{display:none}
+.task-settings-nav-scroll{flex:1;min-height:0;min-width:0}
+.task-settings-nav{display:flex;flex-direction:column;gap:6px;padding:4px 8px 14px}
+.task-settings-nav-group{display:flex;flex-direction:column;gap:2px;min-width:0}
+.task-settings-category{display:flex;align-items:center;gap:2px;min-width:0}
+.task-settings-nav :is(.task-settings-nav-parent,.task-settings-nav-child){position:relative;display:flex;align-items:center;gap:8px;width:100%;min-width:0;min-height:28px;padding:4px 8px;border:1px solid transparent;border-radius:calc(var(--radius) - 4px);background:none;color:var(--muted-foreground);font-size:11.5px;text-align:left;cursor:pointer;line-height:1.4}
+.task-settings-nav :is(.task-settings-nav-parent,.task-settings-nav-child)>svg{flex:none;color:inherit}
+.task-settings-nav :is(.task-settings-nav-parent,.task-settings-nav-child)>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task-settings-nav :is(.task-settings-nav-parent,.task-settings-nav-child):hover{background:var(--row-hover);color:var(--foreground)}
+.task-settings-nav .task-settings-nav-parent{font-weight:550;color:var(--foreground);min-height:30px}
+.task-settings-category>.task-settings-nav-parent{flex:1}
+.task-settings-category[data-active=true]>.task-settings-nav-parent{font-weight:600}
+.task-settings-category .task-settings-disclosure{flex:none;width:24px;height:24px;color:var(--muted-foreground)}
+.task-settings-category .task-settings-disclosure[aria-expanded=true]:not(:hover){background:transparent;color:var(--muted-foreground)}
+.task-settings-disclosure[aria-expanded=false]>svg{transform:rotate(-90deg)}
+.task-settings-disclosure:disabled{opacity:.45}
+.task-settings-children{position:relative;display:flex;flex-direction:column;gap:1px;padding-left:12px}
+.task-settings-children[hidden]{display:none}
+.task-settings-children:before{content:"";position:absolute;left:14px;top:3px;bottom:3px;width:1px;background:var(--border);pointer-events:none}
+.task-settings-nav .task-settings-nav-child{padding-left:13px;font-weight:450}
+.task-settings-nav :is(.task-settings-nav-parent,.task-settings-nav-child)[aria-current=page]{background:var(--row-selected);color:var(--foreground);font-weight:550}
+.task-settings-nav :is(.task-settings-nav-parent,.task-settings-nav-child)[aria-current=page]:before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;border-radius:1px;background:var(--task-accent);pointer-events:none}
+.task-settings-nav button:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.task-settings-nav-empty{padding:14px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--muted-foreground);font-size:11px;line-height:1.5}
+.task-settings-nav-empty button{background:none;border:0;padding:0;color:var(--foreground);font:inherit;text-decoration:underline;cursor:pointer}
+.task-settings-view>.task-customize,.task-settings-view>.task-agent-settings,.task-settings-view>.task-general-settings{min-width:0;min-height:0}
+.task-settings-viewport{overflow-y:auto;overflow-x:hidden}
+.task-general-settings{background:var(--card)}
+.task-general-toolbar{display:flex;align-items:center;gap:8px;min-height:36px;flex:none;padding:0 14px;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted-foreground);background:var(--card);font-weight:400}
+.task-general-toolbar>svg{flex:none}
+.task-general-scroll{flex:1;min-height:0;min-width:0}
+.task-general-workspace{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.task-general-toolbar strong{font-size:11.5px;font-weight:600;color:var(--foreground)}
+.task-general-content{width:100%;max-width:1080px;padding:18px 22px 28px;min-width:0}
+.task-general-content>.detail-panel{border:0;border-radius:0;background:transparent;overflow:visible}
+.task-general-content .settings-panel-head{padding:0 0 16px}
+.task-general-content .settings-panel-head h2{font-size:16px;line-height:1.45;font-weight:600;letter-spacing:-.025em}
+.task-general-content .settings-panel-head p{line-height:1.55;margin-top:4px}
+.task-general-content .setting-row{padding:10px 0;min-height:52px}
+.task-general-content .setting-row>div:first-child{flex:1;min-width:0}
+.task-general-content .setting-row .compact-select{flex:none;max-width:48%}
+.task-general-content .task-replacement-reason{overflow-wrap:anywhere}
+.task-replacement-feedback{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:6px 8px;border:1px solid var(--border);border-radius:4px;font-size:11px;line-height:1.5;color:var(--foreground)}
+.task-replacement-feedback>span{min-width:0;overflow-wrap:anywhere}
+.task-replacement-feedback.is-error{color:var(--destructive)}
+.task-general-content .shortcut-grid{border-top:1px solid var(--border);padding:10px 0}
+.task-general-content .provenance-actions{padding-inline:0}
+/* Settings selectors share the Processes context menu. Only the trigger is scoped here. */
+.task-settings-view .task-settings-select{min-width:0;width:max-content;max-width:48%;flex:0 1 auto}
+.task-settings-view .task-settings-select .compact-select-trigger{height:28px;min-width:0;gap:12px;padding:0 8px;border-radius:calc(var(--radius) - 4px);font-size:11.5px;background:var(--inset);border-color:var(--border)}
+.task-settings-view .task-settings-select .compact-select-trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task-settings-view .task-settings-select .compact-select-trigger:hover:not(:disabled),.task-settings-view .task-settings-select .compact-select-trigger.active{background:var(--row-hover)}
+.task-settings-view .task-settings-select .compact-select-trigger:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.task-settings-view .task-settings-select .compact-select-trigger:disabled{opacity:.5;cursor:default}
+@media(max-width:850px){.task-settings-split{grid-template-columns:184px minmax(0,1fr)}.task-general-content{padding:16px 15px 24px}.task-settings-nav{padding-inline:6px}.task-settings-children{padding-left:8px}.task-settings-children:before{left:10px}.task-settings-nav .task-settings-nav-child{padding-left:12px}}
+@media(max-width:640px){.task-settings-split{grid-template-columns:152px minmax(0,1fr)}.task-settings-search-wrap{padding:8px 6px 4px}.task-settings-rail-head{padding-inline:8px}.task-settings-nav :is(.task-settings-nav-parent,.task-settings-nav-child){gap:6px;padding-inline:5px}.task-settings-nav .task-settings-nav-child{padding-left:10px}.task-settings-category .task-settings-disclosure{width:20px}.task-general-content{padding:14px 10px 20px}.task-general-content .setting-row{gap:8px}}

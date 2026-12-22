@@ -1,0 +1,128 @@
+/* CPU Performance inspector — workbench stat grammar.
+ * Stat grids (topology, distribution summary, sensors) share the
+ * `wb-candidate: stat-grid` rules in performance.css. This file only adds
+ * the CPU-specific core tiles, process list and notes. */
+.cpu-diagnostics {min-width:0;}
+.cpu-diagnostics > * + * {margin-top:12px;}
+.cpu-diagnostics section {min-width:0;}
+.cpu-diagnostics > section,
+.cpu-diagnostics > .cpu-source-note {border-top:1px solid var(--wb-line-soft);}
+.cpu-diagnostics section > .wb-group {border-top:0;}
+.cpu-diagnostics section > .wb-group + * {margin-top:0;}
+
+/* Optional hardware sensors */
+.cpu-hardware-stat > small {font-size:10.5px;}
+.cpu-sensor-note,.cpu-sensor-source {
+  margin:0;padding:6px 0 0;
+  color:var(--wb-fg-muted);font-size:var(--wb-fs-meta);line-height:15px;
+}
+.cpu-sensor-source {display:flex;align-items:center;gap:6px;padding-bottom:0;}
+.cpu-sensor-source svg {flex:none;width:12px;height:12px;}
+
+/* Logical processors */
+.cpu-core-actions {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:6px;flex-wrap:wrap;margin:8px 0;
+}
+.cpu-core-actions-right {display:flex;align-items:center;flex-wrap:wrap;gap:4px;}
+.cpu-core-grid {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));
+  gap:4px;
+}
+.cpu-core-grid > button {
+  position:relative;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  column-gap:6px;row-gap:5px;min-width:0;
+  padding:6px 8px 7px;border:1px solid var(--wb-line);
+  border-radius:var(--wb-radius-row);
+  background:var(--wb-surface);color:var(--wb-fg);font:inherit;text-align:left;
+  font-variant-numeric:tabular-nums;cursor:default;
+}
+.cpu-core-grid > button > span:first-child {font-size:var(--wb-fs-meta);line-height:14px;color:var(--wb-fg-muted);}
+.cpu-core-grid > button > strong {font-size:var(--wb-fs-body);font-weight:600;line-height:16px;white-space:nowrap;}
+.cpu-core-grid > button:hover {background:var(--wb-hover);}
+.cpu-core-grid > button[aria-pressed="true"] {
+  background:var(--wb-selected);border-color:var(--wb-accent);
+}
+.cpu-core-grid > button[aria-pressed="true"]:hover {background:var(--wb-selected-hover);}
+.cpu-core-track {
+  display:block;grid-column:1/-1;height:4px;border-radius:2px;
+  overflow:hidden;background:var(--wb-hover);
+}
+.cpu-core-track > span {
+  display:block;height:100%;background:var(--wb-tone-cpu);
+  max-width:100%;min-width:0;
+}
+.cpu-core-grid > button:focus-visible,
+.cpu-process-row:focus-visible {
+  outline:2px solid var(--wb-focus);outline-offset:-2px;box-shadow:none;
+}
+.cpu-core-foot,.cpu-process-foot {
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:4px 12px;margin-top:6px;
+  color:var(--wb-fg-muted);font-size:var(--wb-fs-meta);line-height:14px;
+}
+
+/* Highest CPU processes: 24px head, 26px rows. */
+.cpu-process-head,.cpu-process-row {
+  display:grid;grid-template-columns:minmax(120px,1fr) 80px 104px;
+  column-gap:12px;align-items:center;
+}
+.cpu-process-head {
+  height:var(--wb-row-data);padding:0 var(--wb-pad);
+  background:var(--wb-layer);border-bottom:1px solid var(--wb-line);
+  color:var(--wb-fg-muted);font-size:var(--wb-fs-meta);font-weight:560;line-height:14px;
+}
+.cpu-process-head span:not(:first-child) {text-align:right;}
+.cpu-process-row {
+  width:100%;min-height:var(--wb-row);padding:0 var(--wb-pad);
+  border:0;border-bottom:1px solid var(--wb-line-soft);
+  background:transparent;color:var(--wb-fg);font:inherit;font-size:var(--wb-fs-body);text-align:left;
+  cursor:default;
+}
+.cpu-process-row > span:first-child {display:flex;align-items:baseline;gap:8px;min-width:0;}
+.cpu-process-row > span:first-child strong {
+  display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  font-size:var(--wb-fs-body);font-weight:560;
+}
+.cpu-process-row small {font-size:var(--wb-fs-meta);color:var(--wb-fg-muted);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.cpu-process-row > strong {
+  text-align:right;font-size:var(--wb-fs-body);font-weight:600;font-variant-numeric:tabular-nums;
+}
+.cpu-process-row > span:last-child {
+  display:flex;align-items:center;justify-content:flex-end;gap:6px;
+  font-variant-numeric:tabular-nums;
+}
+.cpu-process-row > span:last-child svg {width:12px;height:12px;color:var(--wb-fg-muted);opacity:0;}
+.cpu-process-row:hover {background:var(--wb-hover);}
+.cpu-process-row:hover > span:last-child svg,
+.cpu-process-row:focus-visible > span:last-child svg {opacity:1;}
+.cpu-empty {
+  height:28px;display:flex;align-items:center;padding:0 var(--wb-pad);
+  color:var(--wb-fg-muted);font-size:var(--wb-fs-body);
+}
+.cpu-source-note {
+  display:flex;align-items:flex-start;gap:6px;margin:0;
+  padding:8px 0 0;
+  font-size:var(--wb-fs-meta);color:var(--wb-fg-muted);line-height:15px;
+}
+.cpu-source-note svg {flex:none;width:12px;height:12px;margin-top:1.5px;}
+
+@container perf-detail (max-width: 560px) {
+  .cpu-process-head,.cpu-process-row {grid-template-columns:minmax(90px,1fr) 64px;}
+  .cpu-process-head span:last-child,.cpu-process-row > span:last-child {display:none;}
+  .cpu-process-row > span:first-child {flex-wrap:wrap;gap:0 8px;}
+}
+@container perf-detail (max-width: 420px) {
+  .cpu-core-grid {grid-template-columns:repeat(auto-fill,minmax(82px,1fr));}
+}
+
+/* Warming: per-logical tiles mirror the final grid (same padding/border/track). */
+.cpu-core-grid.is-placeholder { mask-image:linear-gradient(to bottom,#000 40%,transparent); }
+.cpu-core-tile-skel {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  column-gap:6px;row-gap:5px;min-width:0;
+  padding:6px 8px 7px;border:1px solid var(--wb-line);
+  border-radius:var(--wb-radius-row);background:var(--wb-surface);
+}
+.cpu-core-tile-skel > .wb-skel:nth-child(2) { justify-self:end; }
