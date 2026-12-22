@@ -1,445 +1,440 @@
-# Task
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/task-hero-mobile-still.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/task-hero-still.svg">
+    <source media="(max-width: 600px)" srcset="assets/task-hero-mobile.svg">
+    <img src="assets/task-hero.svg" width="100%" alt="Task. Task Manager for developers. The Task boot mark — an activity pulse on a rounded tile running its canonical signal-chase — beside its name, above three telemetry traces with packets of light travelling along them and an oscilloscope scan beam sweeping across.">
+  </picture>
+</p>
 
-**Task Manager for developers.** Tauri 2 + Rust + WebView2 + React 19 + TanStack Virtual.
+<p align="center">
+  <a href="https://github.com/thelabcorner/task/actions/workflows/ui.yml"><img src="https://github.com/thelabcorner/task/actions/workflows/ui.yml/badge.svg" alt="Task UX validation" /></a>
+  <a href="https://github.com/thelabcorner/task/actions/workflows/native-transport.yml"><img src="https://github.com/thelabcorner/task/actions/workflows/native-transport.yml/badge.svg" alt="Task native transport certification preflight" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-27272a?style=flat-square&amp;labelColor=18181b" alt="MIT license" /></a>
+  <img src="https://img.shields.io/badge/version-0.1.0-27272a?style=flat-square&amp;labelColor=18181b" alt="Version 0.1.0" />
+  <img src="https://img.shields.io/badge/platform-Windows-27272a?style=flat-square&amp;labelColor=18181b&amp;logo=windows11&amp;logoColor=53bbda" alt="Windows" />
+  <img src="https://img.shields.io/badge/tauri-2-27272a?style=flat-square&amp;labelColor=18181b&amp;logo=tauri&amp;logoColor=53bbda" alt="Tauri 2" />
+  <img src="https://img.shields.io/badge/react-19-27272a?style=flat-square&amp;labelColor=18181b&amp;logo=react&amp;logoColor=53bbda" alt="React 19" />
+  <img src="https://img.shields.io/badge/rust-stable-27272a?style=flat-square&amp;labelColor=18181b&amp;logo=rust&amp;logoColor=53bbda" alt="Rust" />
+</p>
 
-Product inspiration: Windows Task Manager × Sysinternals Process Explorer × Microsoft PowerToys × JetBrains IDE × macOS polish. New York dense, shadcn zinc, light and dark, no glassmorphism.
+<p align="center">
+  <strong>A task manager with a developer's bias — and an evidence habit.</strong><br/>
+  Native Windows sampling, deep process inspection, and a forensic timeline in a dense Tauri + Rust + React shell.
+</p>
 
-## Latest agent integration (2026-10-31)
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#why-task">Why Task</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#flight-recorder">Flight Recorder</a> ·
+  <a href="#agent-access">Agent MCP</a> ·
+  <a href="#validation">Validation</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#documentation">Documentation</a>
+</p>
 
-The opt-in, local-only, session-scoped MCP companion now exposes seven tools:
-`task_status`, `task_find_processes`, `task_inspect_process`,
-`task_recent_history`, `task_open_view`, `task_ui_status`, and
-`task_focus_process`. The new focus operation opens the existing Processes
-inspector by *exact PID and decimal Windows creationTicks*, verifies the
-native sampler generation, and reports pending/confirmed/not-found/expired
-receipts. It performs **no process or service mutation**. Native, protocol,
-and pure renderer-resolution tests are present; live WebView2 focus acceptance
-and release packaging remain outstanding.
+---
 
-Agent process pagination also avoids a full roster sort for large, unordered
-shallow queries while keeping exact ordering and generation-bound cursors.
-See [October 31 implementation and verification](docs/agent-mcp-process-focus-2026-10-31.md)
-and the [original MCP security prototype](docs/agent-mcp-readonly-prototype-2026-10-14.md).
+> **Status:** pre-1.0 (`0.1.0`), Windows-first, and **source-distributed** —
+> no installer release has been published yet. Build from source to run it.
+> The hosted Windows workflows run the frontend suite and the native
+> transport preflight on GitHub Actions; neither is a release certification.
 
-## Implemented
+## Why Task
 
-- **Startup apps native backend (Dec 2026):** Enumerates Windows Run/RunOnce
-  registrations, Startup folders, packaged startup entries, and supplemental
-  WMI records without executing their registered commands. Task Scheduler
-  logon/boot tasks are now enumerated and toggled through **native Task
-  Scheduler COM**, not `powershell.exe`, `schtasks.exe`, or `cmd.exe`.
-  Opening and refreshing this tab launches **zero console subprocesses**.
-  Mutations revalidate registered task path, trigger type, action command and
-  enabled state; bulk operations reuse one COM connection. Frontend and native
-  refresh requests coalesce in-flight work without creating new samplers.
-  Source completeness and read-only handling of protected Windows tasks are
-  preserved. The native integration census covers registry, folders, 63
-  scheduled tasks and 9 supplemental WMI entries on the tested machine.
-- Independent Rust sampler thread, approximately 900 ms cadence, with short-lock immutable snapshot publication.
-- Adaptive minimized mode: when the main Task HWND is minimized, process
-  snapshots slow to an 8-second cadence; optional GPU, disk, hardware, CPU
-  Utility, and system-counter workers also reduce their sampling rates.
-  Native workers share an event-driven wake gate and resume immediately when
-  the window is restored; no global timer-resolution or process-priority tweaks,
-  no forced memory trimming, and no foreground polling slowdown. The frontend
-  fully suspends recurring snapshot/history IPC and rendering-state updates
-  while minimized, then fetches the latest immutable native generation on
-  restore. Essential process sampling wakes immediately while optional GPU,
-  disk, hardware and device samplers use a bounded 110–400 ms restore stagger
-  to avoid competing with the first WebView paint. Canvas/RAF work also uses
-  native activity state, not just browser visibility. VirusTotal auto-lookup
-  pauses new work while minimized.
-  **Settings → Monitoring → Reduce work while minimized** is enabled by
-  default. Disable it to preserve foreground-rate native collection and finer
-  history while minimized; React/UI polling still pauses until restore.
-- Process rows published as shared immutable slices (Arc<[ProcessRow]>); cloning a snapshot is O(1) rather than cloning all names/paths. PID-and-start-time metadata cache avoids unnecessary repeat string allocation and is pruned each sampling generation.
-- Sequence-aware native polling skips repeat transport when no new snapshot is available; frontend structurally shares unchanged row objects between samples.
-- Stable process ordering, optional 5-second and live re-ranking, plus pointer-aware hold so CPU spikes do not constantly move a selected row.
-- Process Explorer-style optional ancestry tree (iterative, guarded against cycles and invalid parents), with collapse/expand and bounded search syntax including CPU/memory conditions.
-- Fixed-capacity native forensic history of leading CPU and I/O processes, without on-disk writes.
-- **Flight Recorder V4** is a separate, lazily loaded primary navigation tab
-  (sidebar, command menu, context navigation, Ctrl+9). It uses the existing
-  nonblocking single-slot native recording worker and 360-frame RAM ring,
-  transferring only strictly newer generations while the tab is open.
-  Session-cached history, dual three-lane timestamped SVG timeline views
-  (CPU/memory/process-I/O or physical disk/network/GPU), accessible keyboard
-  scrubber, 1m/3m/full-window inspection, detected threshold crossings
-  and real acquisition gaps, detailed native metric breakdown, three historical
-  top-eight CPU/private-memory/I/O leaderboards, full-precision PID+FILETIME verification before
-  opening a running process, and per-process recorded-appearance trajectory.
-  A session-retained **Pin selected sample** reference enables before/after
-  inspection across time or tab switches, with percentage-point differences
-  for CPU/memory and signed rate/count/sampler deltas. Only an explicit pinned
-  frame is retained independently of the rolling buffer (no extra telemetry
-  sampling or permanent process archive).
-  The Process toolbar's Trace action carries the selected **exact** process
-  identity into Flight Recorder. Explicit local JSON export supports an
-  incident (±30s) or the visible window, including provenance and process
-  names, without requiring disk recording to be enabled. No automatic ETW,
-  network traffic, persisted recording or extra CPU sampler is introduced by
-  merely opening the tab. Persistent history is strictly opt-in.
-  The same optional native history worker captures a fixed **24-evidence cap**
-  per process frame from preexisting immutable physical disk PDH, network,
-  OpenHardwareMonitor WMI, NVIDIA NVML and Windows WDDM snapshots. This
-  preserves independent source timestamps and measurements across tab
-  navigation even when their short frontend graph histories disappear.
-  A fair per-source budget reserves slots for up to 3 busiest physical disks
-  (active time and bytes/s), 4 busiest network interfaces, 6 CPU sensors,
-  2 NVIDIA GPUs (load + temperature), and 4 WDDM GPU engine readings.
-  All readings are bounded to ±3.5 seconds of their process frame and annotated
-  with their actual timestamp/source; missing values stay unavailable.
-  Temporary chart histories can supplement absent native sources but never
-  override authoritative recorded ones. Disk/GPU/CPU thermal thresholds are
-  signals, not automatic fault diagnoses. Deliberate 8-second minimized
-  cadence is distinguished from unexplained collection gaps.
-  Expired pinned selection is never silently replaced by a newer frame.
-  Temporal proximity never asserts causality, and process I/O is never
-  called physical disk throughput.
-  V4 adds a process-local **monotonic `Instant` clock domain** to the
-  primary sampler and each native disk, network, OHM, NVML and WDDM provider.
-  Every native cross-domain reading includes its own source generation and
-  monotonic acquisition tick, preserving source identity when multiple
-  process frames reuse one slower device sample. The timeline, 1/3/full-window
-  filter, ±30s incident export, source comparisons and source alignment
-  prefer monotonic time when both observations support it; old V3 records
-  remain readable using wall-time fallback. A detectable wall/monotonic
-  offset discrepancy is shown rather than inventing temporal proximity
-  from a manually adjusted system clock. Untrusted browser-only history
-  fallback is suppressed during such discrepancies.
-  Native recorder integrity now exposes exact nonblocking one-slot
-  backpressure drops, total successful captures, ring-buffer overwrite count,
-  worker disconnect state and oldest/newest retained generations. These
-  counters distinguish lost optional forensic frames from expected rollover
-  without blocking the primary Windows process sampler. The historical
-  memory leaderboard additionally retains top-eight private resident
-  working-set leaders and makes them traceable by exact process identity.
-  It also detects measured increases of at least 256 MiB in the same
-  process's private working set across top-eight memory appearances up to
-  60 seconds apart. These are evidence-based growth signals—not a claim
-  that the process leaked memory.
-- **Historical Flight Recorder V5 Zstd archive prototype (test-only baseline):**
-   This pre-Pcodec writer is no longer part of the app runtime; it remains in Rust
-   test builds for same-trace comparison. Existing archive files are left untouched,
-   with no migration or compatibility work in this sprint. The original prototype
-   behavior was:
-   The native archive is **disabled by default**. Once enabled through Flight
-  Recorder, an independent worker batches native frames into short FULL-sync
-  SQLite WAL recovery transactions and seals independently readable 60-frame
-  Zstd-1 chunks with SHA-256 checksums. Indexed, bounded time-range queries
-  let users open historical timestamps across application restarts without
-  pushing days of raw data into React. Live recording is independent of
-   inspecting the archive. The prototype pruned exact blocks older than
-   seven days or above a 512 MiB compressed-payload budget; that was not a
-   guaranteed duration or a full database-file hard cap.
-  The archive is hardened for minimal idle overhead: no archive writer thread
-  or channel before initial opt-in; after activation a bounded **8-frame**
-  queue and 8-frame retry buffer, one reused SQLite writer handle instead
-  of opening/reinitializing the database each batch, SQLite cache caps (512
-  KiB writer, 256 KiB reader), 512 KiB thread stack reservation, and explicit
-  connection release when disk history is disabled. Chunk sealing concatenates
-  already-serialized native JSON rather than parsing 60 nested frames into
-  large temporary trees and serializing them again. The worker does not own
-  the object that owns its channel, eliminating a reference cycle; the final
-  archive handle joins and closes the worker and its Windows file handles.
-  The archive failure modes and limits are documented in
-  `docs/flight-recorder-v5-history-design.md`. Saved durable cases,
-  seven-day min/max overview rollups, cross-workspace historical deep links
-  and full-recording codec selection are **not yet implemented**.
-  **Compression research:** `scripts/research/gorilla-hybrid.cpp`
-  prototypes bit-exact Gorilla XOR, plus eight independently seeded lanes
-  inspired by the upstream middle-out design; upstream middle-out is kept
-  only in `scripts/research/` and is not linked into the production binary.
-  Synthetic same-column benchmarks compare original middle-out, Gorilla,
-  middle-out-shaped Gorilla, Zstd/Brotli, and cascaded variants. Initial
-  wins vary by metric; no single codec is yet a universal choice.
-  `node scripts/benchmark-flight-recorder-codecs.mjs 1200` runs a deterministic
-  synthetic whole-frame and seekable-chunk baseline. All numerical codec tests
-  require bit-exact roundtrips and are not production throughput guarantees.
-  A pinned before/after reference now includes an exact-identity cross-domain
-  comparison for CPU hardware sensors, physical disks, network interfaces
-  and GPU counters. Each row uses the same source, ID, metric and units at
-  both independent source timestamps, with observed values and signed
-  difference. Missing sides remain unavailable rather than becoming zero;
-  selecting a different provider with the same friendly name is never
-  considered the same measurement.
-  See `docs/flight-recorder-v2-2026-10-13.md` for the provenance matrix,
-  failure modes, research seeds, and future ETW integration boundary.
-- **Flight Recorder Pcodec two-tier history:** one unified timeline reads a
-  bounded ready-frame tail, lossless Pcodec-compressed RAM blocks, and optional
-  local SQLite history. Independently readable blocks usually contain about 60
-  frames and preserve exact sample timestamps/sequences, process generations
-  and ranks, source evidence, and missing-versus-zero semantics. Background
-  spill keeps the RAM block available until disk commit; range queries combine
-  the tiers and show actual retained bounds and gaps without an archive picker.
-  Disk recording is opt-in, defaults to a requested 24-hour retention (with
-  shorter choices and a seven-day option), and has its own byte cap; RAM has
-  a separate hard budget. The caps can shorten actual coverage. The former
-  Zstd path is test-only; existing archive files are left untouched. See
-  docs/FLIGHT_RECORDER_PCODEC_SPEC.md for format, measurements and open proof
-  boundaries.
-- **Flight Recorder V6 power-user workbench UI:** replaces the original
-  scroll-heavy dashboard layout with a Hardware/JetBrains-style docked shell:
-  a searchable Signal Explorer, dominant timestamped Timeline, and contextual
-  Summary / Processes / Devices / Compare inspector tabs. Compact New York
-  zinc toolbar, status ribbon and bottom statusbar reuse the existing app's
-  light/dark variables and typography; no card wall, gradients, glass or
-  duplicate application navigation. Main-window controls expose Live, a
-  disclosed historical jump, Refresh, incident export and overflow actions.
-  Archive settings, diagnostic counters and privacy details are on-demand
-  rather than permanent full-width rows. Source-specific metrics, leader
-  tables, exact-identity comparisons, case export and the optional historical
-  overview are retained behind intent-based controls. Ctrl+F searches signals,
-  keyboard arrows traverse signal rows and inspector tabs, and the timeline
-  retains its sample scrub shortcuts. Compact layouts automatically collapse
-  Signal Explorer into an on-demand overlay, then vertically dock the
-  Inspector at narrower widths. See
-  `docs/flight-recorder-ui-v6-workbench.md` for the product and UX contract.
-  Native collector and compressed archive behavior remain unchanged.
-- Performance charts and Flight Recorder's inspector are independently
-  lazy-loaded, reducing the Processes screen's initial JavaScript payload.
-- Performance history continuity: after the first Performance visit, one
-  lazily mounted renderless telemetry keeper retains bounded (90 actual
-  observations per metric) disk, Ethernet/network, NVIDIA, and Windows WDDM
-  histories for the current desktop session. Leaving Performance fully releases
-  its Canvas charts, virtualized resource rail, tooltip/animation observers and
-  DOM without clearing history. Re-entry uses the retained samples and current
-  native snapshots immediately. Frontend reads slow to roughly 4.5s while
-  another tab is selected, return to their normal 1.5–2s cadence on re-entry,
-  and stop while Task itself is minimized. The main process table never
-  subscribes to this telemetry cache. Performance rail/detail scroll positions
-  are preserved for the session, without localStorage writes per scroll.
-  Charts label only actual finite readings within their visible timestamp
-  window—not a fabricated number based on sample buffer length.
-- Hardware history continuity: the first Hardware visit (or first Devices →
-  GPU visit) lazily installs a renderless OpenHardwareMonitor WMI history keeper. It retains at
-  most 128 **actually observed** timestamped readings per physical sensor
-  identity, including explicit null gaps and bounded device-removal eviction.
-  Selecting another Task tab unmounts every Hardware chart, rail Canvas, UI
-  observer and tooltip but does **not** reset readings or selected device,
-  sensor, filter, graph span, grid layout, or session-only rail/detail scroll.
-  WMI frontend reads are normally 3 seconds on Hardware and about 6 seconds
-  in other views. Native minimized state suspends these reads completely.
-- One shared, lazily mounted NVIDIA NVML frontend poller now supplies the
-  Performance, Hardware, and Devices views instead of independent duplicated
-  NVML requests. It uses a 1.5-second active / 4.5-second off-view cadence
-  and suspends with the minimized window. GPU UUID-derived sensor identities
-  survive NVML index changes; different physical devices never share history.
-- Performance detail inspection follows Hardware's dense, native-oriented
-  hierarchy: device/type heading, measured chart and five observed-window
-  statistics (current, min, max, mean, actual sample count), followed by
-  CPU/memory/disk properties. Network interfaces also have an independent
-  measured receive/send SVG graph (no extra Canvas or polling thread) and a
-  structured property table of locally observed IPv4/IPv6 CIDR addresses,
-  default gateways, DNS resolvers/suffix, DHCPv4 server, physical address,
-  interface ID/index, operational state, link rates, MTU and route metrics.
-  The Windows IP Helper inventory refreshes only every 30 seconds in the
-  existing native device collector; throughput still refreshes at its normal
-  interval. Adapters match their exact OS alias/ID or a **unique** matching
-  physical MAC address, never a fuzzy name match or ambiguous MAC between
-  VPN/virtual adapters. Disconnected/unbound NDIS interfaces are included
-  when Windows enumerates them. Missing OS data is shown as unavailable.
-- CPU Performance overhaul: a native-metric-aware diagnostics inspector now
-  separates CPU time from Windows PDH processor utility, and groups topology
-  (sockets, physical cores, logical CPUs, NUMA, cache, virtualization) from
-  live OS activity counters. The logical CPU inspector includes independently
-  sampled per-processor utilization, hottest/coolest logical CPU, average,
-  measured spread and count at/above 80%. Missing/nonfinite readings remain
-  missing; no false CPU=0. A compact indexed grid allows focus on an individual
-  logical processor's full-size existing 60/90-second Canvas trace, either by
-  keyboard-accessible button or direct click on the logical Canvas matrix.
-  Focus persists across tab unmount/remount as a validated workspace preference,
-  and all panes reuse **one Canvas**, not N canvases for N cores.
-  The top-five measured processes are selected with an O(processes·5) pass,
-  without sorting/mutating the large process snapshot; first-observation CPU
-  deltas are excluded. Each row navigates to an explicit PID search in Processes.
-  The UI does not attribute a process to a specific logical core.
-- Optional CPU hardware sensor overlay: disabled by default, and while disabled
-  does not subscribe to Hardware telemetry or increase its polling cadence.
-  Opting in activates the existing Hardware keeper only when CPU is selected,
-  reusing OpenHardwareMonitor WMI readouts for identified CPU temperatures,
-  clocks, power, fan speeds, and voltages. GPU/mainboard sensors are filtered
-  out, invalid sensor values are rejected, and a 15-second one-shot timer
-  prevents stalled CPU temperatures appearing live indefinitely.
-  Native CPU collection and the main performance graph never depend on OHM.
-  Performance disk/network/WDDM/NVML frontend polling uses fast 1.5–2-second
-  cadence only for the selected resource family; unrelated rail mini-graphs
-  refresh at roughly 4.5-second cadence with no new background workers.
-  Browser stress suite `pnpm test:cpu:stress` covers 24, 64, 128 and 256
-  logical CPUs with 20,000 simulated processes and verifies single-Canvas
-  fidelity, layout overflow, focus persistence and per-draw timing.
-  Network detail has a compact sticky section navigator (traffic, IP & DNS,
-  adapter, packets, public egress). Local IPv4 CIDR prefixes are accompanied
-  by their correctly derived dotted-decimal subnet masks. The **Refresh local** action sets a one-shot flag
-  consumed by the existing background sampler, not a second polling thread;
-  the last configuration acquisition time is surfaced in the UI.
-  A separate on-demand GetIfEntry2 snapshot reports Windows NDIS
-  unicast/non-unicast packet totals, errors, discards, unknown protocols and
-  egress queue length. It polls at most once per five seconds **only while
-  a network inspector is mounted**, via the bounded native worker pool, and
-  is suspended when Task is minimized. The core device sampler never performs
-  NDIS inspection. The native API verifies interface index **and** GUID to
-  protect against interface reuse; a bounded 32-interface session cache
-  restores readings on tab changes. All 64-bit packet totals cross the
-  JS boundary as strings without precision loss.
-  Disk and network dual-direction SVG graphs now separate actual consecutive
-  readings from clock gaps using faint dashed spans. Missing counter values
-  are never bridged or treated as zero; combined traffic requires BOTH
-  direction counters to be available. A temporarily removed adapter falls
-  back visually to CPU without destroying the remembered selection, which
-  is restored if the same adapter reappears.
-- Public internet egress IP is **never** retrieved automatically. Its
-  deliberately separate Look up control performs two concurrent timeout-limited
-  HTTPS requests to api.ipify.org (IPv4) and api6.ipify.org (IPv6) on explicit
-  click, validates each protocol family, handles systems without public IPv6,
-  and caches successful results for at most five minutes in renderer memory.
-  The UI explicitly warns that public egress may identify a NAT/VPN/proxy,
-  not the local selected interface. No new telemetry or tracking service
-  is contacted by simply opening Performance.
-- The Tauri command surface accepts sequence-aware snapshots and history only; unused unconditional full-roster/whole-history endpoints are deliberately not registered.
-- Standalone native `task-rescue` executable works without WebView2: enumerate processes, inspect a full-resolution creation token, and request termination using that exact token.
-- GUI termination also uses string-encoded 64-bit Windows FILETIME tokens verified twice: when presenting the confirmation and on the same process handle used for termination.
-- CPU, memory, virtual memory, all-process I/O counters and stable process IDs.
-- TanStack-virtualized process table, searchable by name, path, PID, sortable columns, standard/Power view and right-side inspector.
-- Click-to-arm Windows crosshair targeting (`Ctrl Shift W`). Hover desktop windows for an outlined native preview and live process-grid reveal; click to select without activating the target, or press Esc/right-click to cancel. The mode never switches tabs or steals foreground focus. When Task is minimized, expensive live scrolling is skipped; a committed selection is revealed on restore. The 120-second bounded worker uses a temporary, immediately removed mouse hook only for non-activating selection clicks, while sampling and window hit-testing happen outside its O(1) callback. Only HWND transitions cross the native/WebView boundary; identity lookups are O(1) against an index built only while targeting. The normal sampler is unchanged.
-- GUI termination first obtains a Windows FILETIME creation token as a decimal string (avoiding JavaScript's 53-bit integer limit). Termination then checks that exact token on the same Windows process HANDLE used to request termination.
-- Standalone `task-rescue.exe` CLI: lightweight list, inspect full Windows FILETIME identity, and explicitly confirmed exact-token process termination without any WebView.
-- Responsive light/dark layout, compact density, CPU/memory history, shortcuts, persisted preferences and explicit sample freshness.
-- Desktop-first visual shell: bundled local Inter Variable, Windows-style command bar, Task Manager-inspired process header totals and activity heat, lightweight tool-pane sidebar, full-height process grid, dedicated Details view and a navigable CPU/Memory performance surface (not metric dashboard cards).
-- Browser-only preview uses visibly labeled simulated process data; native execution reads the actual machine.
+Windows Task Manager tells you *that* a process is busy. Process Explorer
+shows you *who* it belongs to. Neither is built for the questions a
+developer actually asks — *what spawned this, what changed while I wasn't
+looking, what exactly will be terminated, and can I prove any of it
+afterwards?* Task is built around those questions.
 
-## Run
+Product inspiration: **Windows Task Manager × Sysinternals Process
+Explorer × Microsoft PowerToys × JetBrains IDE × macOS polish** — compact
+New York density, shadcn-zinc theming, light and dark, no glassmorphism.
 
-### VirusTotal column · opt-in automatic checks
+| Concern | Task's approach |
+|:--|:--|
+| Sampling | A dedicated Rust sampler thread (~900 ms cadence) publishes short-lock immutable snapshots (`Arc<[ProcessRow]>`), so cloning a roster is O(1) in the shared storage and the UI never sorts or mutates native state. |
+| Transport | Sequence-aware polling skips repeat IPC when no new generation exists, and the frontend structurally shares unchanged rows between samples. |
+| Identity | Termination and inspection use full-resolution Windows FILETIME creation tokens verified on the same process handle — PID alone is never sufficient, including in the standalone `task-rescue` CLI. |
+| History | Flight Recorder keeps a bounded forensic timeline in RAM and, only on explicit opt-in, in local SQLite history — independent of whether the tab is open. |
+| Footprint discipline | Adaptive minimized mode slows essential sampling to an 8 s cadence and suspends optional workers behind a shared wake gate; lazy tabs install no pollers until first visited; the Startup tab launches zero console subprocesses. |
+| Safety defaults | The MCP companion is local-only, session-scoped, and read-oriented (no process or service mutation). VirusTotal reputation is opt-in, hash-only, and stores no API key. |
+| Evidence | Benchmarks, parity audits, and failed controls are checked into [`docs/`](docs/). Claims are scoped to the operation actually measured — Task does not claim to outperform Task Manager until controlled p99 latency, memory, CPU, and reliability measurements prove it. |
 
-The VirusTotal process column can automatically query Microsoft Sysinternals
-Sigcheck for reputation results **only after explicit opt-in** in Settings →
-VirusTotal · Automatic reputation. Both the service-terms acceptance and the
-automatic-check toggle must be enabled; the column must also be visible on
-Processes. All defaults are **off**. A separate settings action exposes the
-column. No API key is stored. Turning off automatic checks, hiding the column,
-or leaving Processes immediately stops **new** queries; a request already
-running in the native worker may finish.
+## Features
 
-- The UI maintains batches of 8 process identities, but **only one Sigcheck
-  process executes at a time**. Active virtualized rows take priority over
-  the remaining roster. The ordinary sampler is never blocked by lookups.
-- The frontend schedules requests at least 22 seconds apart. The Rust
-  automatic lookup entry point independently enforces a 22-second spacing and
-  a 400-attempt safety budget per running application instance/UTC day.
-  Native cache hits do not consume that budget. API/license restrictions can
-  be tighter or differ by account/provider; these guards are conservative.
-- Sigcheck uses `-vt -v -h` (hash-only query), **not `-vs`**: unknown files
-  are **not uploaded**. Executable SHA-256 values are transmitted to
-  VirusTotal. Task verifies Microsoft Authenticode on Sigcheck and compares
-  its reported SHA-256 against a pinned, locally hashed executable.
-- Every automatic request includes the full Windows creation FILETIME token;
-  PID recycling, including within a single second, fails closed. Unsupported
-  or inaccessible images are not assigned made-up verdicts.
-- Visible cells distinguish queued, checking (spinner), unknown, completed
-  detection counts, and failures. Provider throttling/failure pauses the
-  batch until explicitly retried. Results are ephemeral, bounded and shared
-  with manual inspector results.
-- VirusTotal's Public API is restricted to noncommercial workflows; observe
-  the service terms and use appropriate licensing for commercial deployments.
-  Integration tests do **not** send real file hashes or executable contents.
+### Processes & inspection
 
-On Windows with Rust/MSVC, WebView2 Runtime, Node 24 and pnpm installed:
+- TanStack-virtualized process table: searchable by name, path, and PID;
+  structured queries (including CPU/memory conditions); sortable columns;
+  Standard and Power views; multi-selection; Process Explorer-style
+  ancestry tree with collapse/expand and cycle guards.
+- Right-side inspector with provenance, reputation, wait chains, dump
+  controls, affinity and eco-QoS actions, and exact PID + FILETIME identity
+  verification before any destructive action.
+- Click-to-arm crosshair window targeting (`Ctrl+Shift+W`): hover desktop
+  windows for a native outline preview, click to select a process by its
+  window without activating the target or switching tabs.
+- Optional VirusTotal reputation column, **off by default**: when the user
+  accepts the terms and enables it, Sigcheck runs hash-only queries
+  (`-vt -v -h`, never `-vs` — files are not uploaded), one at a time, with
+  native-side spacing and budget guards. No API key is stored.
 
-    pnpm install
-    pnpm tauri dev
+### Performance, hardware & devices
 
-`pnpm tauri` uses a small launcher that resolves a real `cargo.exe` on Windows, including this workstation's redirected W: Rust toolchain. It avoids Tauri CLI startup failures caused by environments exposing only `cargo.cmd`. It does not alter system-wide PATH.
+- A navigable CPU/Memory/Disk/Network/GPU performance surface following
+  the same dense hierarchy as Hardware: device/type headings, measured
+  charts, and observed-window statistics (current/min/max/mean/sample
+  count) — missing readings stay missing, never invented zeroes.
+- CPU diagnostics that separate CPU time from Windows PDH processor
+  utility; per-logical-processor utilization with hottest/coolest/spread;
+  one shared Canvas for focus traces. Network detail includes adapter
+  inventory (addressing, gateways, DNS, DHCP, MTU, routes) and packet
+  counters via IP Helper. Public egress IP is **never** fetched
+  automatically — it requires an explicit, warned lookup.
+- Hardware telemetry (OpenHardwareMonitor WMI), NVIDIA NVML GPU sensors,
+  and WDDM GPU engines with per-device history keepers: leaving a tab
+  unmounts its charts but retains bounded, actually-observed readings, and
+  every poller suspends while the window is minimized.
+- Dedicated Devices, Ports, Services, and Startup workspaces. Startup
+  enumerates Run/RunOnce registrations, Startup folders, packaged entries,
+  supplemental WMI records, and Task Scheduler logon/boot tasks through
+  native COM — **zero console subprocesses** on open or refresh.
 
-Browser-only HTML development, with simulated data:
+### Flight Recorder
 
-    pnpm dev
+[**Flight Recorder**](#flight-recorder) is a separate primary tab
+(`Ctrl+9`, command menu, sidebar) with a Signal Explorer, a dominant
+timestamped timeline, and contextual inspectors. It captures a bounded
+forensic window (360-frame RAM ring, ~60-frame independently readable
+blocks) with per-source evidence timestamps, and can persist an opt-in
+two-tier history to local SQLite. See the
+[Pcodec specification](docs/FLIGHT_RECORDER_PCODEC_SPEC.md).
 
-Independent rescue binary (Windows, useful when WebView2 is unresponsive):
+### Agent access (MCP companion)
 
-    cd src-tauri
-    cargo build --bin task-rescue
-    .\target\debug\task-rescue.exe list 40
-    .\target\debug\task-rescue.exe inspect PID
+An opt-in, local-only, session-scoped MCP companion (`agent-mcp/`) exposes
+seven read-oriented tools so coding agents can inspect the live machine
+through Task instead of shelling out. See
+[Agent access](#agent-access) for the tool list and safety model.
 
-The CLI prints the exact creation-time token and a command to terminate that exact process using `--yes`. It refuses PID-only termination. Do not attempt to terminate system-critical processes.
+## Quick start
 
-## Validate
+### Prerequisites
 
-To verify tab-switch continuity and resource cleanup with a headless
-20,000-process browser fixture, run `pnpm test:performance:cache`. The fixture
-injects real-shaped timestamped disk/Ethernet snapshots without touching
-Windows drivers or external services, then performs repeated tab navigation.
-It verifies history growth across unmounts, Canvas cleanup while off-tab,
-resource selection and virtualized resource-rail scroll restoration. The
-measurements are headless browser navigation timings, **not** native WebView2
-window-restoration latency.
+On Windows:
 
-To check minimized WebView behavior without touching the native desktop, run
-`node scripts/ui-minimized.mjs`. This uses a headless, simulated 20,000-process
-view. It verifies that the process grid remains unchanged for 2.3 seconds of
-simulated page inactivity, resumes updating after restoration, and survives six
-alternating compact/maximized viewport resizes while keeping the process table
-virtualized. It emits per-resize latency measurements. This is a frontend
-regression test—not a native HWND restore-latency or CPU-usage benchmark.
+- Rust with the MSVC toolchain
+- WebView2 Runtime
+- Node.js 24
+- pnpm
 
-    pnpm test
-    pnpm build
-    cd src-tauri
-    cargo test --all-targets
-    cargo clippy --all-targets -- -D warnings
+### Run the desktop app
 
-For a standalone rescue CLI, from `src-tauri`:
+```powershell
+pnpm install
+pnpm tauri dev
+```
 
-    cargo run --bin task-rescue -- list 40
-    cargo run --bin task-rescue -- inspect <PID>
+`pnpm tauri` uses a small launcher (`scripts/tauri.mjs`) that resolves a
+real `cargo.exe` on Windows, including workstations with a redirected Rust
+toolchain. It does not alter your system PATH.
 
-The deliberately explicit `kill PID CREATION_TICKS --yes` operation requires a current full-resolution identity token; PID alone is insufficient. Never try a destructive command simply to test the tool.
+### Browser-only preview
 
-To compare 20,000-process order reconciliation approaches on your workstation:
+```powershell
+pnpm dev
+```
 
-    node scripts/bench-index.mjs 20000 80
+The browser build uses visibly labeled simulated process data; only the
+native build reads the actual machine.
 
-The browser smoke command (`pnpm test:ui`) is configured in `.github/workflows/ui.yml` to run on hosted Windows GitHub Actions, **not on this workstation**. It exercises virtualization, search, themes, custom controls, Power view, inspector, charts and scroll; screenshots are retained as workflow artifacts.
+### Rescue CLI (no WebView2)
 
-## Code map
+For a lightweight, independent recovery utility:
 
-- src-tauri/src/monitor.rs: native process sampling and verified Windows termination.
-- src-tauri/src/lib.rs: minimal Tauri commands.
-- src-tauri/src/window_picker.rs: bounded crosshair targeting, native hover outline and click interception.
-- src/lib/window-target.ts: exact-process identity resolution and temporary PID lookup index.
-- src-tauri/src/monitor_history.rs: bounded native CPU/I/O leaderboard history.
-- src-tauri/src/process_control.rs and src/bin/task-rescue.rs: full-resolution Windows process identity / independent rescue.
-- src/hooks/use-monitor.ts: bounded async browser polling and chart history.
-- src/lib/snapshot-index.ts: O(n) structural sharing of unchanged process rows.
-- src/lib/process-view.ts and process-query.ts: stable order and structured process filtering.
-- docs/performance-campaign-2026-10-10.md: benchmark evidence, algorithmic complexity map, known failure boundaries and next certification gates.
-- src/lib/process-tree.ts: iterative ancestry map and collapsed-subtree suppression.
-- src/lib/layout-preferences.ts: validated resizable-pane preferences with persistence bounds.
-- src/components/compact-select.tsx, compact-switch.tsx, process-context-menu.tsx, inspector-resize-handle.tsx: IDE-style keyboard-accessible controls.
-- docs/ux-campaign-2026-10-10.md: design rationale, anti-patterns, interaction contracts, evidence and remaining browser gates.
-- src/components/process-table.tsx: TanStack Virtual table and keyboard navigation.
-- src/components/metric-strip.tsx and performance-chart.tsx: lightweight trend primitives and on-demand large Canvas resource charts.
-- src/styles.css, src/desktop.css and src/components/ui/: shadcn-zinc tokens, native-workbench visual layer and shared controls.
-- docs/desktop-shell-campaign-2026-10-10.md: Task Manager / JetBrains desktop redesign, UI contracts, implementation evidence and visual-validation limitations.
-- STYLE_GUIDE.md: product decisions, UX and performance contract.
+```powershell
+cd src-tauri
+cargo build --bin task-rescue
+.\target\debug\task-rescue.exe list 40
+.\target\debug\task-rescue.exe inspect PID
+```
 
-## Evidence and limitations
+The CLI prints the exact creation-time token and a confirmed command
+(`kill PID CREATION_TICKS --yes`) that terminates only that exact process
+instance. PID-only termination is refused. Do not attempt to terminate
+system-critical processes, and do not test termination against live
+targets.
 
-One headless Chrome test at 1440 × 900 with 240 simulated processes mounted 19 process rows; after scrolling it still mounted 19. UI smoke reported no exceptions or horizontal document overflow at 1050px.
-One representative 20,000-row sort plus filtered sort completed in approximately 23 ms in Node 24 on this workstation. Neither number establishes real Windows Task Manager performance superiority.
-In a corrected 80-pass warmed and alternating-snapshot comparison, the numeric PID + creation-time ordering index had ~2.99 ms median versus ~12.08 ms for the string-key baseline (~4.03× on this specific reconciliation operation, not end-to-end performance).
-The Rust unit suite validates bounded native telemetry history and incremental cursor retrieval. The no-bundle Windows Tauri debug build also succeeded; browser-only smoke tests are not native WebView2 stress tests.
+### Release sidecar
 
-An interleaved 55-run A/B benchmark of the original string-keyed snapshot reconciliation and the optimized PID-indexed reconciliation recorded **15.840 ms vs 1.993 ms median** for 20,000 processes (**7.95× improvement in that specific algorithm**). Full results, methodology and limitations: `docs/performance-campaign-2026-10-10.md`. Reproduce with `pnpm bench:reconcile` and inspect other data-plane operations using `pnpm bench:data`.
+The Tauri release bundle expects the MCP sidecar at
+`src-tauri/binaries/task-mcp-<target>.exe`. Stage it (and verify the
+source-bound build) with:
 
-A separate 20,000-process stable-order view-index comparison measured **14.537 ms string-keyed versus 3.682 ms numeric-keyed** median (**3.95×** for that operation). Reproduce with `node scripts/bench-index.mjs`. These independent algorithmic wins cannot be multiplied into a whole-app speedup claim.
+```powershell
+node scripts/build-windows-mcp-release.mjs
+```
 
-Not yet implemented: ETW lifecycle sampling, independent crash-rescue broker, thread/handle/DLL inspection, native-side sorting/filtering, dedicated network/GPU providers, adaptive sampling, native WebView2 stress certification, and release signing.
+## Validation
 
-The rescue CLI is an independent recovery utility, **not yet a persistent privilege-separated broker**. GUI and CLI termination compare exact FILETIME identities on the final kernel object, but the GUI's initial acquisition of that token still associates the selected snapshot process by second-resolution creation time. A same-second PID reuse before token acquisition remains a release-blocking edge case. No termination was exercised on a live target during development.
+| Check | Command | Runs |
+|:--|:--|:--|
+| Frontend unit & regression suite (200+ tests) | `pnpm test` | local + CI |
+| TypeScript + production bundle | `pnpm build` | local + CI |
+| Browser UX smoke (virtualization, search, themes, inspector, charts) | `pnpm test:ui` | hosted Windows CI |
+| Native transport preflight (feature OFF/ON, AgentAccess lifecycle, fault matrix) | `.github/workflows/native-transport.yml` | hosted Windows CI |
+| Rust test suite | `cargo test --all-targets` (in `src-tauri/`) | local + CI |
+| Rust clippy, warnings denied | `cargo clippy --all-targets -- -D warnings` | local |
+| README hero playback (image-mode animation, stillness, budgets) | `node scripts/verify-readme-hero.mjs` | local |
+| Boot animation contract (canonical mark, chase timing, reduced motion) | `node --test tests/task-boot-animation.test.mjs` | local + CI |
 
-Performance caveat: native snapshot cloning has O(1) shared-storage cost, but serialization to WebView2 is still O(process count). The metadata cache reduces allocation churn but still consumes memory for live-process metadata. The in-memory history is fixed-capacity, not a durable recording service. Browser microbenchmarks are not evidence of worst-case native UI latency.
+### Evidence, scoped honestly
 
-Sampling freshness is relative to the configured frontend refresh rate (1/2/5 seconds); intentionally choosing a slower refresh must not produce a false "Sample delayed" warning.
+Representative measurements from the checked-in campaigns
+([`docs/performance-campaign-2026-10-10.md`](docs/performance-campaign-2026-10-10.md)):
 
-**Do not claim Task outperforms Task Manager until controlled p99 latency, memory, CPU and reliability measurements prove it.**
+| Operation (this workstation, Node 24) | Result | Scope |
+|:--|:--|:--|
+| 20,000-row sort + filtered sort | ~23 ms | One representative run; not a Task-vs-Task-Manager claim |
+| Snapshot reconciliation, string-keyed vs PID-indexed | 15.840 ms vs 1.993 ms median (7.95×) | 55-run A/B of that algorithm only |
+| Stable-order view index, string vs numeric | 14.537 ms vs 3.682 ms median (3.95×) | That comparison only |
+
+Headless evidence is not native evidence: a 240-process simulated table at
+1440 × 900 mounted 19 rows before and after scrolling, and no browser
+microbenchmark here establishes whole-application latency, memory, or CPU
+superiority over Task Manager. Native serialization to WebView2 remains
+O(process count) by design; the wins above are in reconciliation and
+view-index operations, and they do not multiply into an end-to-end claim.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Native["Rust native host (src-tauri)"]
+        S["Sampler thread<br/>~900 ms cadence"] --> SNAP["Immutable snapshots<br/>Arc&lt;ProcessRow&gt;"]
+        W["GPU · disk · network<br/>OHM · NVML · WDDM workers"] --> SNAP
+        REC["Flight Recorder worker<br/>RAM ring · opt-in SQLite"] --> SNAP
+    end
+    SNAP --> CMD["Tauri commands<br/>sequence-aware, generation-bound"]
+    CMD --> UI["React 19 frontend<br/>TanStack Virtual process table"]
+    UI --> MCP["agent-mcp companion<br/>local-only, read-oriented"]
+    REC -->|"bounded frames"| UI
+```
+
+Key properties of the pipeline:
+
+- Process snapshots are shared immutable slices; only metadata caches
+  allocate per generation, and they are pruned each sample.
+- Optional workers (GPU, disk, hardware, CPU Utility, system counters)
+  run on independent cadences behind a shared wake gate. When the main
+  window minimizes, essential sampling slows to ~8 s, optional workers
+  pause, and the frontend suspends recurring IPC until restore — then
+  fetches the newest immutable generation immediately.
+- Flight Recorder captures frames on a separate monotonic `Instant` clock
+  domain per provider, so cross-domain readings carry their own source
+  generation and acquisition tick and can be attributed honestly.
+- VectorIPC (`crates/`, vendored from
+  [thelabcorner/vector-ipc](https://github.com/thelabcorner/vector-ipc))
+  is an opt-in transport behind a feature flag; shipping defaults do not
+  require it. The full wire contract lives in
+  [`crates/task-ipc-contract/CONTRACT.md`](crates/task-ipc-contract/CONTRACT.md).
+
+### Code map
+
+| Path | Responsibility |
+|:--|:--|
+| `src-tauri/src/monitor.rs` | Native process sampling and verified Windows termination |
+| `src-tauri/src/lib.rs` | Minimal Tauri command surface |
+| `src-tauri/src/window_picker.rs` | Bounded crosshair targeting, native hover outline, click interception |
+| `src-tauri/src/monitor_history.rs` | Bounded native CPU/I/O leaderboard history |
+| `src-tauri/src/flight_recorder.rs` | Forensic recording worker, RAM blocks, SQLite history |
+| `src-tauri/src/process_control.rs`, `src-tauri/src/bin/task-rescue.rs` | Exact FILETIME identity; standalone rescue CLI |
+| `src-tauri/src/agent_bridge.rs` | Generation-bound AgentAccess bridge for the MCP companion |
+| `src/hooks/use-monitor.ts` | Bounded async browser polling and chart history |
+| `src/lib/snapshot-index.ts` | O(n) structural sharing of unchanged process rows |
+| `src/lib/process-view.ts`, `src/lib/process-query.ts` | Stable ordering and structured filtering |
+| `src/lib/process-tree.ts` | Iterative ancestry map and collapsed-subtree suppression |
+| `src/lib/window-target.ts` | Exact-process identity resolution for window targeting |
+| `src/components/` | Process table, inspectors, performance/hardware/devices workspaces, Flight Recorder UI |
+| `src/styles.css`, `src/desktop.css`, `src/components/ui/` | shadcn-zinc tokens, native-workbench layer, shared controls |
+| `crates/task-ipc-contract/` | Versioned IPC wire contract and golden fixtures |
+| `crates/vectoripc/`, `crates/vectoripc-sys/` | Vendored VectorIPC transport (feature-gated) |
+| `agent-mcp/src/main.rs` | Local MCP companion (seven tools, see below) |
+| `scripts/` | Benchmarks, probes, audits, packaging, and research tooling |
+| `tests/` | Frontend regression suites and native fixture crates |
+
+## Flight Recorder
+
+Flight Recorder is Task's forensic timeline: a lazily loaded primary tab
+(`Ctrl+9`) with a searchable Signal Explorer, a dominant timestamped
+timeline, and Summary / Processes / Devices / Compare inspectors.
+
+- **Bounded by design.** A 360-frame RAM ring holds ~60-frame
+  independently readable blocks; disk recording is opt-in (default 24 h
+  retention, shorter choices and a seven-day option, with its own byte
+  cap). The former Zstd archive path is test-only; existing archive files
+  are left untouched.
+- **Evidence-tagged.** Each process frame carries up to a 24-evidence cap
+  from preexisting physical-disk PDH, network, OHM WMI, NVML, and WDDM
+  snapshots, each with its own source timestamp and generation. Missing
+  readings stay unavailable; temporal proximity never asserts causality,
+  and process I/O is never called physical-disk throughput.
+- **Actionable.** 1m/3m/full-window inspection, detected threshold
+  crossings, explicit acquisition gaps (including the deliberate
+  minimized-mode cadence), a session-retained pinned-sample comparison,
+  and ±30 s incident JSON export with provenance.
+
+Formats, budgets, and open proof boundaries are specified in
+[`docs/FLIGHT_RECORDER_PCODEC_SPEC.md`](docs/FLIGHT_RECORDER_PCODEC_SPEC.md);
+the V6 workbench contract is in
+[`docs/flight-recorder-ui-v6-workbench.md`](docs/flight-recorder-ui-v6-workbench.md).
+
+## Agent access
+
+The opt-in MCP companion (`agent-mcp/`) is local-only and session-scoped.
+It performs **no process or service mutation**. Its seven tools are:
+
+| Tool | Purpose |
+|:--|:--|
+| `task_status` | Sampler generation and bridge health |
+| `task_find_processes` | Process lookup with generation-bound, paginated results |
+| `task_inspect_process` | Full-resolution exact-identity inspection |
+| `task_recent_history` | Recent bounded native history |
+| `task_open_view` | Open a Task view in the running UI |
+| `task_ui_status` | Renderer/UI state |
+| `task_focus_process` | Focus the Processes inspector by exact PID + decimal FILETIME; reports pending/confirmed/not-found/expired receipts |
+
+Large unordered shallow queries avoid a full-roster sort while keeping
+exact ordering and generation-bound cursors. Design and security notes:
+[`docs/agent-mcp-readonly-prototype-2026-10-14.md`](docs/agent-mcp-readonly-prototype-2026-10-14.md),
+[`docs/agent-mcp-process-focus-2026-10-31.md`](docs/agent-mcp-process-focus-2026-10-31.md),
+and [`docs/agent-mcp-management-architecture-2026-12-13.md`](docs/agent-mcp-management-architecture-2026-12-13.md).
+
+## Motion identity
+
+This README's hero is not decoration invented for GitHub: it is Task's
+**boot mark, widened**. The production boot screen (`index.html`) shows
+the Lucide `Activity` pulse on a rounded tile with a bright packet chasing
+along it every 1.45 s — text-free and `prefers-reduced-motion` safe, with
+the contract pinned by `tests/task-boot-animation.test.mjs`. The hero
+extends that signal-chase into telemetry traces and adds the oscilloscope
+scan beam from the motion studies, as scriptless SMIL animation (no
+playback JavaScript), with static variants for reduced motion and a
+stacked mobile composition. Regenerate and verify with
+`node scripts/generate-readme-hero.mjs` and
+`node scripts/verify-readme-hero.mjs`; provenance is documented in
+[`assets/README.md`](assets/README.md).
+
+<p align="center">
+  <a href="docs/task-loader-motion-studies/index.html"><img src="docs/task-loader-motion-studies/signal-chase.svg" width="84" alt="Signal chase motion study" /></a>
+  <a href="docs/task-loader-motion-studies/index.html"><img src="docs/task-loader-motion-studies/oscilloscope.svg" width="84" alt="Oscilloscope motion study" /></a>
+  <a href="docs/task-loader-motion-studies/index.html"><img src="docs/task-loader-motion-studies/heartbeat.svg" width="84" alt="Heartbeat motion study" /></a>
+  <a href="docs/task-loader-motion-studies/index.html"><img src="docs/task-loader-motion-studies/convergence.svg" width="84" alt="Convergence motion study" /></a>
+</p>
+
+<p align="center"><sub>Motion studies 01–04 · <a href="docs/task-loader-motion-studies/index.html">open the studies</a></sub></p>
+
+## Repository layout
+
+```text
+task/
+├── src/                 React 19 frontend (views, hooks, lib, components, styles)
+├── src-tauri/           Rust native host, Tauri config, icons, installer hooks
+│   ├── src/             sampler, commands, window picker, flight recorder, agent bridge
+│   └── src/bin/         task-rescue CLI and native diagnostic binaries
+├── crates/              task-ipc-contract, vectoripc, vectoripc-sys (vendored)
+├── agent-mcp/           Local MCP companion (task-mcp sidecar source)
+├── tests/               Frontend regression suites (node --test) + native fixtures
+├── scripts/             Validation, benchmark, probe, packaging, and research tooling
+├── prototypes/          Isolated experiments (streaming latest-value)
+├── docs/                Design contracts, campaigns, parity audits, evidence archive
+├── assets/              README hero variants (generated; see assets/README.md)
+├── public/              Boot theme script (pre-React, CSP-safe)
+└── .github/workflows/   Hosted Windows UX smoke + native transport preflight
+```
+
+## Documentation
+
+Start here, then follow the campaign trails:
+
+- **Product & design contracts** — [`STYLE_GUIDE.md`](STYLE_GUIDE.md),
+  [`docs/ux-campaign-2026-10-10.md`](docs/ux-campaign-2026-10-10.md),
+  [`docs/desktop-shell-campaign-2026-10-10.md`](docs/desktop-shell-campaign-2026-10-10.md),
+  [`docs/ui-workbench-v2.md`](docs/ui-workbench-v2.md)
+- **Architecture & persistence** —
+  [`docs/architecture-campaign-2026-10-10.md`](docs/architecture-campaign-2026-10-10.md),
+  [`docs/persistence.md`](docs/persistence.md),
+  [`docs/device-management-architecture.md`](docs/device-management-architecture.md)
+- **Flight Recorder** —
+  [`docs/FLIGHT_RECORDER_PCODEC_SPEC.md`](docs/FLIGHT_RECORDER_PCODEC_SPEC.md),
+  [`docs/flight-recorder-v5-history-design.md`](docs/flight-recorder-v5-history-design.md),
+  [`docs/flight-recorder-ui-v6-workbench.md`](docs/flight-recorder-ui-v6-workbench.md)
+- **Performance & parity evidence** —
+  [`docs/performance-campaign-2026-10-10.md`](docs/performance-campaign-2026-10-10.md),
+  [`docs/task-manager-parity-audit-2026-10-31.md`](docs/task-manager-parity-audit-2026-10-31.md),
+  [`docs/minimum-footprint-audit-2026-10-14.md`](docs/minimum-footprint-audit-2026-10-14.md)
+- **Agent MCP** —
+  [`docs/agent-mcp-readonly-prototype-2026-10-14.md`](docs/agent-mcp-readonly-prototype-2026-10-14.md),
+  [`docs/agent-mcp-process-focus-2026-10-31.md`](docs/agent-mcp-process-focus-2026-10-31.md),
+  [`docs/agent-mcp-management-architecture-2026-12-13.md`](docs/agent-mcp-management-architecture-2026-12-13.md)
+- **VectorIPC coordination & release evidence** —
+  [`docs/coordination/vectoripc/`](docs/coordination/vectoripc/)
+- **Windows reverse-engineering research** —
+  [`docs/research/taskmgr-re/`](docs/research/taskmgr-re/),
+  [`docs/sigcheck-interoperability-bridge-2026-10-11.md`](docs/sigcheck-interoperability-bridge-2026-10-11.md)
+- **Motion identity** —
+  [`docs/task-loader-motion-studies/index.html`](docs/task-loader-motion-studies/index.html),
+  [`assets/README.md`](assets/README.md)
+
+## Known limitations
+
+- **Not yet implemented:** ETW lifecycle sampling, a privilege-separated
+  crash-rescue broker (the rescue CLI is a recovery utility, not a
+  broker), thread/handle/DLL inspection, native-side sorting/filtering,
+  release signing, and certified installer packaging.
+- **One release-blocking edge case:** GUI termination verifies the exact
+  FILETIME token on the final handle, but the GUI's initial token
+  acquisition still associates the selected snapshot row by
+  second-resolution creation time; a same-second PID reuse inside that
+  window remains possible in theory. No termination was exercised on a
+  live target during development.
+- **Windows-first.** The native sampler, window targeting, and installer
+  flows target Windows; the browser preview is simulated data.
+- **Serialization is still O(process count)** to WebView2 — snapshot
+  sharing makes cloning cheap, not transporting.
+- Research and benchmark scripts under `scripts/` are evidence tooling
+  for this workstation class; reproduce their claims by running them, not
+  by citing this README.
+
+## Contributing
+
+Contributions are welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md) for
+setup, validation commands, and the safety rules around process
+termination. Follow [`STYLE_GUIDE.md`](STYLE_GUIDE.md), keep changes
+focused, and say how you verified them.
+
+Security-sensitive reports go through
+[`SECURITY.md`](SECURITY.md) (private GitHub vulnerability reporting),
+never a public issue.
+
+## License
+
+MIT — see [`LICENSE`](LICENSE). Copyright © 2026 TheDabCorner LLC and
+Jackson Cummings.
+
+## Credits
+
+Built with [Tauri](https://tauri.app),
+[React](https://react.dev), [TanStack Virtual](https://tanstack.com/virtual),
+and [Lucide](https://lucide.dev) (the `Activity` boot mark). The
+feature-gated VectorIPC transport is vendored under `crates/` from
+[thelabcorner/vector-ipc](https://github.com/thelabcorner/vector-ipc);
+its wire contract is pinned locally in
+[`crates/task-ipc-contract/CONTRACT.md`](crates/task-ipc-contract/CONTRACT.md).
+The README hero follows the scriptless-SMIL approach of the sibling
+[Phasor](https://github.com/thelabcorner/Phasor) and
+[Decarboxulator](https://github.com/thelabcorner/decarboxulator) headers,
+composed from Task's own boot animation.
