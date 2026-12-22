@@ -1,0 +1,23 @@
+[package]
+name = "task-mcp"
+version = "0.1.0"
+edition = "2024"
+description = "Local MCP adapter for Task diagnostics and authorized process management"
+
+[features]
+default = ["vectoripc"]
+vectoripc = ["dep:vectoripc"]
+
+[dependencies]
+vectoripc = { version = "0.1.4", path = "../crates/vectoripc", optional = true }
+rmcp = { version = "3.5.1", default-features = false, features = ["server", "macros", "schemars", "transport-io"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
