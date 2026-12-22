@@ -1,0 +1,125 @@
+[package]
+name = "task"
+default-run = "task"
+version = "0.1.0"
+description = "An overload-resistant Windows process monitor"
+authors = ["The Lab Corner"]
+edition = "2024"
+# Bin targets are declared explicitly below. Without this, Cargo auto-discovers
+# every file in `src/bin`, Tauri's NSIS bundler emits a `File /a` line for every
+# binary in the release directory, and the developer tools ship inside the
+# user-facing installer - which fails the repo's own executable allowlist.
+autobins = false
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "task_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "task"
+path = "src/main.rs"
+
+# Developer and recovery binaries. They are real, working tools but they are not
+# part of the shipped surface: the release installer is allowlisted to exactly
+# `task.exe` plus the staged `task-mcp.exe` sidecar. Build them on demand with
+# `cargo build --features diagnostics`. `task-rescue` is a genuine no-webview
+# recovery tool rather than a diagnostic; whether it should ship in the installer
+# is an open product decision, so it is kept buildable and excluded by default
+# rather than deleted.
+[[bin]]
+name = "task-bench-sampler"
+path = "src/bin/task-bench-sampler.rs"
+required-features = ["diagnostics"]
+
+[[bin]]
+name = "task-metric-parity"
+path = "src/bin/task-metric-parity.rs"
+required-features = ["diagnostics"]
+
+[[bin]]
+name = "task-rescue"
+path = "src/bin/task-rescue.rs"
+required-features = ["diagnostics"]
+
+[[bin]]
+name = "TaskManagerBridge"
+path = "src/bin/task_manager_bridge.rs"
+
+[[bin]]
+name = "task-system-cpu-parity"
+path = "src/bin/task-system-cpu-parity.rs"
+required-features = ["diagnostics"]
+
+[[bin]]
+name = "task-system-memory-parity"
+path = "src/bin/task-system-memory-parity.rs"
+required-features = ["diagnostics"]
+
+[[bin]]
+name = "task-composition-probe"
+path = "src/bin/task-composition-probe.rs"
+required-features = ["diagnostics"]
+
+# Headless production-dispatcher parity fixture (performance B6): hosts
+# the real Monitor + AgentAccess in legacy or VectorIPC mode. Excluded
+# from default/shipping builds by the default-OFF vectoripc feature.
+[[bin]]
+name = "task-vectoripc-fixture"
+path = "src/bin/task_vectoripc_fixture.rs"
+required-features = ["vectoripc", "diagnostics"]
+
+[features]
+default = ["vectoripc"]
+diagnostics = []
+vectoripc = ["dep:vectoripc", "dep:task-ipc-contract"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-window-state = "2.5"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+sysinfo = "0.39"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock", "Win32_Networking_WinHttp", "Win32_System_Diagnostics_Etw", "Win32_System_Time", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_System_JobObjects", "Win32_System_Com", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Diagnostics_Debug", "Win32_System_LibraryLoader", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Storage_FileSystem", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging", "Win32_System_Services", "Win32_System_Performance", "Win32_System_Registry", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Cryptography", "Win32_Security_Cryptography_Catalog", "Win32_Security_Cryptography_Sip", "Win32_Security_WinTrust", "Win32_NetworkManagement_WiFi", "Win32_Devices_Bluetooth", "Win32_Devices_DeviceAndDriverInstallation", "Win32_Devices_Properties"] }
+tokio = { version = "1", features = ["sync", "net", "io-util", "time", "macros"] }
+png = "0.17"
+base64 = "0.22"
+libloading = "0.8"
+sha2 = "0.10"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+zip = { version = "2.4", default-features = false, features = ["deflate"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+pco = "=1.1.0"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+vectoripc = { version = "0.1.4", path = "../crates/vectoripc", optional = true }
+task-ipc-contract = { version = "0.1.0", path = "../crates/task-ipc-contract", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+wmi = "0.18"
+windows = { version = "0.62.2", features = ["Devices_Bluetooth_Advertisement", "Devices_Enumeration", "Devices_Radios", "Foundation", "Foundation_Collections", "Win32_System_WinRT", "Win32_Foundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Ole", "Win32_System_TaskScheduler", "Win32_System_Variant", "Win32_Storage_FileSystem", "Win32_UI_Shell", "Win32_UI_Shell_PropertiesSystem"] }
+windows-collections = "0.3.2"
+
+[dev-dependencies]
+zstd = "0.13"
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+# SHA-256 is a hot path for explicit process-reputation checks. Unoptimized
+# dependency builds measured ~150 ms to hash Windows Explorer (5.62 MiB).
+# Optimize only sha2 in dev/test builds; keep the rest of the Tauri debug
+# workflow fast to compile. Release is already opt-level=3.
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "dev.thelabcorner.task.isolated.build20261103",
+  "bundle": {
+    "active": false
+  },
+  "build": {
+    "beforeBuildCommand": ""
+  }
+}

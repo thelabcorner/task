@@ -1,0 +1,15 @@
+# Deterministic linking for Task's Windows builds.
+#
+# The PE COFF header embeds a wall-clock TimeDateStamp by default, so two builds
+# from byte-identical inputs produced different `task.exe` SHA-256 values
+# (observed: 31626A2B... then 0DFA5302... from the same source/dist/native
+# digests). `/Brepro` makes the linker emit a content-derived timestamp and a
+# deterministic PDB identity, so artifact identity can be the exe hash itself and
+# not only the input-digest binding.
+#
+# Scoped to the Windows MSVC target so it cannot affect any other platform build.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "link-arg=/Brepro"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "link-arg=/Brepro"]
