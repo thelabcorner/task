@@ -200,9 +200,9 @@ test("Wave12: release installer manifest stages sidecar, host WebView2 bootstrap
 
 test("vectoripc stays feature-OFF by default in both native manifests", () => {
   assert.ok(cargoTauri.includes('vectoripc = ["dep:vectoripc", "dep:task-ipc-contract"]'));
-  assert.ok(cargoTauri.includes('vectoripc = { version = "0.1.3", path = "../crates/vectoripc", optional = true }'));
+  assert.ok(cargoTauri.includes('vectoripc = { version = "0.1.4", path = "../crates/vectoripc", optional = true }'));
   assert.ok(!cargoTauri.includes('default = ["vectoripc"]'));
   assert.ok(cargoMcp.includes('vectoripc = ["dep:vectoripc"]'));
-  assert.ok(cargoMcp.includes('vectoripc = { version = "0.1.3", path = "../crates/vectoripc", optional = true }'));
-  assert.ok(!cargoMcp.includes("default ="));
+  assert.ok(cargoMcp.includes('vectoripc = { version = "0.1.4", path = "../crates/vectoripc", optional = true }'));
+  assert.ok(!cargoMcp.includes('default = ["vectoripc"]'));
 });

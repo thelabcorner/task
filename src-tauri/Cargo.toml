@@ -74,7 +74,7 @@ path = "src/bin/task_vectoripc_fixture.rs"
 required-features = ["vectoripc", "diagnostics"]
 
 [features]
-default = ["vectoripc"]
+default = []
 diagnostics = []
 vectoripc = ["dep:vectoripc", "dep:task-ipc-contract"]
 

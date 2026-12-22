@@ -5,7 +5,7 @@ edition = "2024"
 description = "Local MCP adapter for Task diagnostics and authorized process management"
 
 [features]
-default = ["vectoripc"]
+default = []
 vectoripc = ["dep:vectoripc"]
 
 [dependencies]
