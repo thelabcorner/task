@@ -1,0 +1,708 @@
+{
+    "mode":  "Measure",
+    "identifier":  "dev.thelabcorner.task.isolatedtest",
+    "identifierSource":  "C:\\Users\\slooshied\\WebstormProjects\\task\\src-tauri\\tauri.isolated-test.conf.json",
+    "configSha256":  "2AC1E16174B311513F6C393E3F83981D3FA139A0ACA4D09B8ED399EE43817FEA",
+    "realProfile":  {
+                        "localUnchanged":  true,
+                        "roamingUnchanged":  true,
+                        "dumpsUnchanged":  true,
+                        "newWebViewFallbackDirs":  [
+
+                                                   ],
+                        "unchanged":  true,
+                        "beforeHash":  "EF9D5BC2C57FC93219FB66EF804A79E4E776C1B0019C7A66753A75154382297B",
+                        "afterHash":  "EF9D5BC2C57FC93219FB66EF804A79E4E776C1B0019C7A66753A75154382297B",
+                        "before":  {
+                                       "local":  {
+                                                     "exists":  true,
+                                                     "fileCount":  10578,
+                                                     "totalLength":  693907568,
+                                                     "newestWriteUtc":  "2026-11-01T20:42:31.2148516Z",
+                                                     "manifestSha256":  "C292CA328B2AC89DB9920129DCBB5F5A249ED6F9F06498477DCC83D4B2C0F2CA",
+                                                     "sqlite":  [
+                                                                    {
+                                                                        "relative":  "flight-recorder.sqlite",
+                                                                        "length":  53215232,
+                                                                        "lastWriteUtc":  "2026-10-15T15:09:01.9594259Z",
+                                                                        "sha256":  "BB1B0006649DE36E05CC0AD788CA6460D0576E35F09DD9A2F5DA2F0DEC7D787E"
+                                                                    }
+                                                                ]
+                                                 },
+                                       "roaming":  {
+                                                       "exists":  false,
+                                                       "fileCount":  0,
+                                                       "totalLength":  0,
+                                                       "newestWriteUtc":  null,
+                                                       "manifestSha256":  null,
+                                                       "sqlite":  [
+
+                                                                  ]
+                                                   },
+                                       "dumps":  {
+                                                     "exists":  true,
+                                                     "fileCount":  1,
+                                                     "totalLength":  527160,
+                                                     "newestWriteUtc":  "2026-10-11T16:19:29.3256406Z",
+                                                     "manifestSha256":  "A1DAB4B07EE9460A3ED08CF4FC06B60844F1FFE4074472AB5738371E5D3C453F",
+                                                     "sqlite":  [
+
+                                                                ]
+                                                 },
+                                       "webViewDirs":  [
+
+                                                       ]
+                                   },
+                        "after":  {
+                                      "local":  {
+                                                    "exists":  true,
+                                                    "fileCount":  10578,
+                                                    "totalLength":  693907568,
+                                                    "newestWriteUtc":  "2026-11-01T20:42:31.2148516Z",
+                                                    "manifestSha256":  "C292CA328B2AC89DB9920129DCBB5F5A249ED6F9F06498477DCC83D4B2C0F2CA",
+                                                    "sqlite":  [
+                                                                   {
+                                                                       "relative":  "flight-recorder.sqlite",
+                                                                       "length":  53215232,
+                                                                       "lastWriteUtc":  "2026-10-15T15:09:01.9594259Z",
+                                                                       "sha256":  "BB1B0006649DE36E05CC0AD788CA6460D0576E35F09DD9A2F5DA2F0DEC7D787E"
+                                                                   }
+                                                               ]
+                                                },
+                                      "roaming":  {
+                                                      "exists":  false,
+                                                      "fileCount":  0,
+                                                      "totalLength":  0,
+                                                      "newestWriteUtc":  null,
+                                                      "manifestSha256":  null,
+                                                      "sqlite":  [
+
+                                                                 ]
+                                                  },
+                                      "dumps":  {
+                                                    "exists":  true,
+                                                    "fileCount":  1,
+                                                    "totalLength":  527160,
+                                                    "newestWriteUtc":  "2026-10-11T16:19:29.3256406Z",
+                                                    "manifestSha256":  "A1DAB4B07EE9460A3ED08CF4FC06B60844F1FFE4074472AB5738371E5D3C453F",
+                                                    "sqlite":  [
+
+                                                               ]
+                                                },
+                                      "webViewDirs":  [
+
+                                                      ]
+                                  }
+                    },
+    "isolatedProfile":  {
+                            "local":  "C:\\Users\\slooshied\\AppData\\Local\\dev.thelabcorner.task.isolatedtest",
+                            "roaming":  "C:\\Users\\slooshied\\AppData\\Roaming\\dev.thelabcorner.task.isolatedtest"
+                        },
+    "targetDir":  "C:\\Users\\slooshied\\WebstormProjects\\task\\src-tauri\\target\\a-isolated-test",
+    "testExe":  "C:\\Users\\slooshied\\WebstormProjects\\task\\src-tauri\\target\\a-isolated-test\\release\\task.exe",
+    "sourceHash":  "76FEA1ED8A991EB3AA7C7D2E7B9FCA17EE8F4C1BB8D1964F69EAEF68828F0D25",
+    "frontendDistPresent":  true,
+    "startedAt":  "2026-11-01T15:59:46.2755185-06:00",
+    "finishedAt":  "2026-11-01T16:02:23.4923803-06:00",
+    "testExeSha256":  "A610410EDAA08B82E310F8226C7E3F7AABECF56BE9911A3197A490E3B848D664",
+    "warmupSeconds":  120,
+    "samplesRequested":  10,
+    "sampleIntervalMs":  1000,
+    "measurements":  [
+                         {
+                             "at":  "2026-11-01T16:01:50.2453726-06:00",
+                             "processCount":  7,
+                             "totalCpuPercentOfMachine":  4.818,
+                             "totalPrivateBytes":  1053802496,
+                             "totalWorkingSetBytes":  655896576,
+                             "processes":  [
+                                               {
+                                                   "pid":  99776,
+                                                   "name":  "task",
+                                                   "cpuPercentOfMachine":  0.521,
+                                                   "privateBytes":  45268992,
+                                                   "workingSetBytes":  70471680
+                                               },
+                                               {
+                                                   "pid":  128800,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  2.018,
+                                                   "privateBytes":  43520000,
+                                                   "workingSetBytes":  126709760
+                                               },
+                                               {
+                                                   "pid":  125216,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  3121152,
+                                                   "workingSetBytes":  11395072
+                                               },
+                                               {
+                                                   "pid":  98920,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  1.172,
+                                                   "privateBytes":  805650432,
+                                                   "workingSetBytes":  196034560
+                                               },
+                                               {
+                                                   "pid":  43988,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  15233024,
+                                                   "workingSetBytes":  42565632
+                                               },
+                                               {
+                                                   "pid":  105592,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  7462912,
+                                                   "workingSetBytes":  19140608
+                                               },
+                                               {
+                                                   "pid":  130836,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  1.107,
+                                                   "privateBytes":  133545984,
+                                                   "workingSetBytes":  189579264
+                                               }
+                                           ]
+                         },
+                         {
+                             "at":  "2026-11-01T16:01:53.7154885-06:00",
+                             "processCount":  7,
+                             "totalCpuPercentOfMachine":  5.599,
+                             "totalPrivateBytes":  900153344,
+                             "totalWorkingSetBytes":  653627392,
+                             "processes":  [
+                                               {
+                                                   "pid":  99776,
+                                                   "name":  "task",
+                                                   "cpuPercentOfMachine":  0.456,
+                                                   "privateBytes":  45518848,
+                                                   "workingSetBytes":  70750208
+                                               },
+                                               {
+                                                   "pid":  128800,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  1.172,
+                                                   "privateBytes":  43347968,
+                                                   "workingSetBytes":  126537728
+                                               },
+                                               {
+                                                   "pid":  125216,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  3121152,
+                                                   "workingSetBytes":  11395072
+                                               },
+                                               {
+                                                   "pid":  98920,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  3.06,
+                                                   "privateBytes":  649510912,
+                                                   "workingSetBytes":  191234048
+                                               },
+                                               {
+                                                   "pid":  43988,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  15233024,
+                                                   "workingSetBytes":  42565632
+                                               },
+                                               {
+                                                   "pid":  105592,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  7462912,
+                                                   "workingSetBytes":  19140608
+                                               },
+                                               {
+                                                   "pid":  130836,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.911,
+                                                   "privateBytes":  135958528,
+                                                   "workingSetBytes":  192004096
+                                               }
+                                           ]
+                         },
+                         {
+                             "at":  "2026-11-01T16:01:57.2589448-06:00",
+                             "processCount":  7,
+                             "totalCpuPercentOfMachine":  4.688,
+                             "totalPrivateBytes":  917729280,
+                             "totalWorkingSetBytes":  669667328,
+                             "processes":  [
+                                               {
+                                                   "pid":  99776,
+                                                   "name":  "task",
+                                                   "cpuPercentOfMachine":  0.26,
+                                                   "privateBytes":  45199360,
+                                                   "workingSetBytes":  70332416
+                                               },
+                                               {
+                                                   "pid":  128800,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.521,
+                                                   "privateBytes":  43257856,
+                                                   "workingSetBytes":  126472192
+                                               },
+                                               {
+                                                   "pid":  125216,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  3121152,
+                                                   "workingSetBytes":  11395072
+                                               },
+                                               {
+                                                   "pid":  98920,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  1.888,
+                                                   "privateBytes":  670547968,
+                                                   "workingSetBytes":  209969152
+                                               },
+                                               {
+                                                   "pid":  43988,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.065,
+                                                   "privateBytes":  15233024,
+                                                   "workingSetBytes":  42565632
+                                               },
+                                               {
+                                                   "pid":  105592,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  7462912,
+                                                   "workingSetBytes":  19140608
+                                               },
+                                               {
+                                                   "pid":  130836,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  1.953,
+                                                   "privateBytes":  132907008,
+                                                   "workingSetBytes":  189792256
+                                               }
+                                           ]
+                         },
+                         {
+                             "at":  "2026-11-01T16:02:00.9744892-06:00",
+                             "processCount":  7,
+                             "totalCpuPercentOfMachine":  4.232,
+                             "totalPrivateBytes":  1073397760,
+                             "totalWorkingSetBytes":  707563520,
+                             "processes":  [
+                                               {
+                                                   "pid":  99776,
+                                                   "name":  "task",
+                                                   "cpuPercentOfMachine":  0.456,
+                                                   "privateBytes":  45387776,
+                                                   "workingSetBytes":  70598656
+                                               },
+                                               {
+                                                   "pid":  128800,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  1.172,
+                                                   "privateBytes":  43405312,
+                                                   "workingSetBytes":  126652416
+                                               },
+                                               {
+                                                   "pid":  125216,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  3059712,
+                                                   "workingSetBytes":  11366400
+                                               },
+                                               {
+                                                   "pid":  98920,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  1.823,
+                                                   "privateBytes":  822108160,
+                                                   "workingSetBytes":  243396608
+                                               },
+                                               {
+                                                   "pid":  43988,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.065,
+                                                   "privateBytes":  15470592,
+                                                   "workingSetBytes":  42885120
+                                               },
+                                               {
+                                                   "pid":  105592,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  7462912,
+                                                   "workingSetBytes":  19140608
+                                               },
+                                               {
+                                                   "pid":  130836,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.716,
+                                                   "privateBytes":  136503296,
+                                                   "workingSetBytes":  193523712
+                                               }
+                                           ]
+                         },
+                         {
+                             "at":  "2026-11-01T16:02:04.6737278-06:00",
+                             "processCount":  7,
+                             "totalCpuPercentOfMachine":  2.995,
+                             "totalPrivateBytes":  812412928,
+                             "totalWorkingSetBytes":  679469056,
+                             "processes":  [
+                                               {
+                                                   "pid":  99776,
+                                                   "name":  "task",
+                                                   "cpuPercentOfMachine":  0.521,
+                                                   "privateBytes":  45293568,
+                                                   "workingSetBytes":  70512640
+                                               },
+                                               {
+                                                   "pid":  128800,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.716,
+                                                   "privateBytes":  43393024,
+                                                   "workingSetBytes":  128643072
+                                               },
+                                               {
+                                                   "pid":  125216,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  3059712,
+                                                   "workingSetBytes":  11366400
+                                               },
+                                               {
+                                                   "pid":  98920,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  1.107,
+                                                   "privateBytes":  566427648,
+                                                   "workingSetBytes":  217407488
+                                               },
+                                               {
+                                                   "pid":  43988,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  15470592,
+                                                   "workingSetBytes":  42885120
+                                               },
+                                               {
+                                                   "pid":  105592,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  7462912,
+                                                   "workingSetBytes":  19140608
+                                               },
+                                               {
+                                                   "pid":  130836,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.651,
+                                                   "privateBytes":  131305472,
+                                                   "workingSetBytes":  189513728
+                                               }
+                                           ]
+                         },
+                         {
+                             "at":  "2026-11-01T16:02:07.9984753-06:00",
+                             "processCount":  7,
+                             "totalCpuPercentOfMachine":  2.93,
+                             "totalPrivateBytes":  723673088,
+                             "totalWorkingSetBytes":  620765184,
+                             "processes":  [
+                                               {
+                                                   "pid":  99776,
+                                                   "name":  "task",
+                                                   "cpuPercentOfMachine":  0.456,
+                                                   "privateBytes":  45531136,
+                                                   "workingSetBytes":  70631424
+                                               },
+                                               {
+                                                   "pid":  128800,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.911,
+                                                   "privateBytes":  40857600,
+                                                   "workingSetBytes":  126373888
+                                               },
+                                               {
+                                                   "pid":  125216,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  3059712,
+                                                   "workingSetBytes":  11366400
+                                               },
+                                               {
+                                                   "pid":  98920,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.846,
+                                                   "privateBytes":  478818304,
+                                                   "workingSetBytes":  159723520
+                                               },
+                                               {
+                                                   "pid":  43988,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  15470592,
+                                                   "workingSetBytes":  42885120
+                                               },
+                                               {
+                                                   "pid":  105592,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  7462912,
+                                                   "workingSetBytes":  19140608
+                                               },
+                                               {
+                                                   "pid":  130836,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.716,
+                                                   "privateBytes":  132472832,
+                                                   "workingSetBytes":  190644224
+                                               }
+                                           ]
+                         },
+                         {
+                             "at":  "2026-11-01T16:02:11.3451212-06:00",
+                             "processCount":  7,
+                             "totalCpuPercentOfMachine":  5.534,
+                             "totalPrivateBytes":  742518784,
+                             "totalWorkingSetBytes":  642953216,
+                             "processes":  [
+                                               {
+                                                   "pid":  99776,
+                                                   "name":  "task",
+                                                   "cpuPercentOfMachine":  0.456,
+                                                   "privateBytes":  46227456,
+                                                   "workingSetBytes":  71077888
+                                               },
+                                               {
+                                                   "pid":  128800,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.586,
+                                                   "privateBytes":  40783872,
+                                                   "workingSetBytes":  126308352
+                                               },
+                                               {
+                                                   "pid":  125216,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  3059712,
+                                                   "workingSetBytes":  11366400
+                                               },
+                                               {
+                                                   "pid":  98920,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.716,
+                                                   "privateBytes":  486526976,
+                                                   "workingSetBytes":  171143168
+                                               },
+                                               {
+                                                   "pid":  43988,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.065,
+                                                   "privateBytes":  15474688,
+                                                   "workingSetBytes":  42889216
+                                               },
+                                               {
+                                                   "pid":  105592,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  7462912,
+                                                   "workingSetBytes":  19140608
+                                               },
+                                               {
+                                                   "pid":  130836,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  3.711,
+                                                   "privateBytes":  142983168,
+                                                   "workingSetBytes":  201027584
+                                               }
+                                           ]
+                         },
+                         {
+                             "at":  "2026-11-01T16:02:14.6244255-06:00",
+                             "processCount":  7,
+                             "totalCpuPercentOfMachine":  4.688,
+                             "totalPrivateBytes":  741564416,
+                             "totalWorkingSetBytes":  691372032,
+                             "processes":  [
+                                               {
+                                                   "pid":  99776,
+                                                   "name":  "task",
+                                                   "cpuPercentOfMachine":  0.326,
+                                                   "privateBytes":  44916736,
+                                                   "workingSetBytes":  70238208
+                                               },
+                                               {
+                                                   "pid":  128800,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.846,
+                                                   "privateBytes":  43683840,
+                                                   "workingSetBytes":  129179648
+                                               },
+                                               {
+                                                   "pid":  125216,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  3059712,
+                                                   "workingSetBytes":  11366400
+                                               },
+                                               {
+                                                   "pid":  98920,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  1.107,
+                                                   "privateBytes":  426033152,
+                                                   "workingSetBytes":  161710080
+                                               },
+                                               {
+                                                   "pid":  43988,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  15474688,
+                                                   "workingSetBytes":  42889216
+                                               },
+                                               {
+                                                   "pid":  105592,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  7462912,
+                                                   "workingSetBytes":  19140608
+                                               },
+                                               {
+                                                   "pid":  130836,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  2.409,
+                                                   "privateBytes":  200933376,
+                                                   "workingSetBytes":  256847872
+                                               }
+                                           ]
+                         },
+                         {
+                             "at":  "2026-11-01T16:02:17.9272890-06:00",
+                             "processCount":  7,
+                             "totalCpuPercentOfMachine":  2.474,
+                             "totalPrivateBytes":  741130240,
+                             "totalWorkingSetBytes":  680845312,
+                             "processes":  [
+                                               {
+                                                   "pid":  99776,
+                                                   "name":  "task",
+                                                   "cpuPercentOfMachine":  0.456,
+                                                   "privateBytes":  46149632,
+                                                   "workingSetBytes":  71352320
+                                               },
+                                               {
+                                                   "pid":  128800,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  1.432,
+                                                   "privateBytes":  43409408,
+                                                   "workingSetBytes":  128847872
+                                               },
+                                               {
+                                                   "pid":  125216,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  3059712,
+                                                   "workingSetBytes":  11366400
+                                               },
+                                               {
+                                                   "pid":  98920,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.13,
+                                                   "privateBytes":  431882240,
+                                                   "workingSetBytes":  156975104
+                                               },
+                                               {
+                                                   "pid":  43988,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  15441920,
+                                                   "workingSetBytes":  42872832
+                                               },
+                                               {
+                                                   "pid":  105592,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  7462912,
+                                                   "workingSetBytes":  19140608
+                                               },
+                                               {
+                                                   "pid":  130836,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.456,
+                                                   "privateBytes":  193724416,
+                                                   "workingSetBytes":  250290176
+                                               }
+                                           ]
+                         },
+                         {
+                             "at":  "2026-11-01T16:02:21.2523475-06:00",
+                             "processCount":  7,
+                             "totalCpuPercentOfMachine":  2.409,
+                             "totalPrivateBytes":  752406528,
+                             "totalWorkingSetBytes":  672149504,
+                             "processes":  [
+                                               {
+                                                   "pid":  99776,
+                                                   "name":  "task",
+                                                   "cpuPercentOfMachine":  0.651,
+                                                   "privateBytes":  46104576,
+                                                   "workingSetBytes":  71376896
+                                               },
+                                               {
+                                                   "pid":  128800,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.391,
+                                                   "privateBytes":  43466752,
+                                                   "workingSetBytes":  128958464
+                                               },
+                                               {
+                                                   "pid":  125216,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  3026944,
+                                                   "workingSetBytes":  11358208
+                                               },
+                                               {
+                                                   "pid":  98920,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.391,
+                                                   "privateBytes":  441073664,
+                                                   "workingSetBytes":  145924096
+                                               },
+                                               {
+                                                   "pid":  43988,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  15441920,
+                                                   "workingSetBytes":  42872832
+                                               },
+                                               {
+                                                   "pid":  105592,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0,
+                                                   "privateBytes":  7462912,
+                                                   "workingSetBytes":  19140608
+                                               },
+                                               {
+                                                   "pid":  130836,
+                                                   "name":  "msedgewebview2",
+                                                   "cpuPercentOfMachine":  0.977,
+                                                   "privateBytes":  195829760,
+                                                   "workingSetBytes":  252518400
+                                               }
+                                           ]
+                         }
+                     ],
+    "isolatedProfileCreated":  true,
+    "isolatedWebViewPresent":  true,
+    "realProfileUnchanged":  true,
+    "isolatedIdentifier":  "dev.thelabcorner.task.isolatedtest",
+    "binaryIdentifierProbe":  {
+                                  "isolatedIdentifierPresent":  true,
+                                  "probeMethod":  "UTF-8 byte scan of built task.exe for the exact isolated identifier"
+                              },
+    "expectedExeSha256":  "A610410EDAA08B82E310F8226C7E3F7AABECF56BE9911A3197A490E3B848D664",
+    "isolatedAppDataPathObserved":  "C:\\Users\\slooshied\\AppData\\Local\\dev.thelabcorner.task.isolatedtest",
+    "isolatedProfilePresentAfterRun":  true,
+    "isolatedProfileCreatedAt":  "2026-11-01T15:59:46.5073293-06:00",
+    "isolatedAppDataPathSanityCheck":  true,
+    "verdict":  "PASS",
+    "note":  "Identifier-isolated release test build. Real profile, fixed dump folder and *.WebView2 fallback are evidence, not repair targets. This is not Taskmgr GUI parity."
+}

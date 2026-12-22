@@ -1,0 +1,351 @@
+diff --git a/src-tauri/src/flight_archive.rs b/src-tauri/src/flight_archive.rs
+index 57c0186..2603bc5 100644
+--- a/src-tauri/src/flight_archive.rs
++++ b/src-tauri/src/flight_archive.rs
+@@ -184,6 +184,9 @@ pub struct RecorderArchive {
+ }
+ struct Inner {
+     enabled: Arc<AtomicBool>,
++    /// Serialize enable/disable transitions, including a full worker join,
++    /// so rapid UI toggles cannot orphan a detached archive writer.
++    lifecycle: Mutex<()>,
+     dropped: Arc<AtomicU64>,
+     error: Arc<Mutex<Option<String>>>,
+     sender: Mutex<Option<SyncSender<ArchiveMessage>>>,
+@@ -192,7 +195,6 @@ struct Inner {
+     session: String,
+ }
+ struct WriterContext {
+-    enabled: Arc<AtomicBool>,
+     dropped: Arc<AtomicU64>,
+     error: Arc<Mutex<Option<String>>>,
+     path: PathBuf,
+@@ -216,7 +218,6 @@ impl Drop for Inner {
+ }
+ enum ArchiveMessage {
+     Frame(Arc<HistoryFrame>),
+-    Flush,
+ }
+ fn db_error(error: impl std::fmt::Display) -> String {
+     format!("Local recording archive: {error}")
+@@ -309,7 +310,11 @@ fn enabled_on_disk(path: &Path) -> bool {
+     if !path.exists() {
+         return false;
+     }
+-    match connect(path).and_then(|conn| {
++    // A status read at startup must not open a write connection or run
++    // schema migrations/checkpoints. For an existing uncheckpointed WAL,
++    // SQLite may itself need a -shm sidecar to read it; do not use the
++    // "immutable" flag because that can ignore uncheckpointed state.
++    match connect_reader(path).and_then(|conn| {
+         conn.query_row("SELECT value FROM settings WHERE name='enabled'", [], |r| {
+             r.get::<_, String>(0)
+         })
+@@ -336,6 +341,7 @@ impl RecorderArchive {
+         let session = format!("{}-{}", timestamp_ms(), std::process::id());
+         let inner = Arc::new(Inner {
+             enabled: Arc::new(AtomicBool::new(enabled)),
++            lifecycle: Mutex::new(()),
+             dropped: Arc::new(AtomicU64::new(0)),
+             error: Arc::new(Mutex::new(None)),
+             sender: Mutex::new(None),
+@@ -365,7 +371,6 @@ impl RecorderArchive {
+         }
+         let (sender, receiver) = mpsc::sync_channel(MAX_ARCHIVE_QUEUE);
+         let worker = WriterContext {
+-            enabled: Arc::clone(&self.inner.enabled),
+             dropped: Arc::clone(&self.inner.dropped),
+             error: Arc::clone(&self.inner.error),
+             path: self.inner.path.clone(),
+@@ -390,14 +395,6 @@ impl RecorderArchive {
+                                 buffered.push(frame);
+                             }
+                         }
+-                        Ok(ArchiveMessage::Flush) => {
+-                            flush(&worker, &mut buffered, &mut connection, &mut pending_count);
+-                            if !worker.enabled.load(Ordering::Relaxed) && buffered.is_empty() {
+-                                connection.take();
+-                                pending_count = None;
+-                            }
+-                            last_flush = Instant::now();
+-                        }
+                         Err(RecvTimeoutError::Timeout) => {}
+                         Err(RecvTimeoutError::Disconnected) => {
+                             flush(&worker, &mut buffered, &mut connection, &mut pending_count);
+@@ -422,6 +419,29 @@ impl RecorderArchive {
+     pub fn enabled(&self) -> bool {
+         self.inner.enabled.load(Ordering::Relaxed)
+     }
++    /// Close the sender to drain already accepted frames, wait for the worker
++    /// to flush and drop SQLite, and release its reserved thread stack.
++    /// Never hold the sender mutex while waiting for the worker to join.
++    fn stop_writer(&self) -> Result<(), String> {
++        let sender = self
++            .inner
++            .sender
++            .lock()
++            .map_err(|_| "Recorder writer state unavailable".to_string())?
++            .take();
++        drop(sender);
++        let worker = self
++            .inner
++            .writer
++            .lock()
++            .map_err(|_| "Recorder worker state unavailable".to_string())?
++            .take();
++        if let Some(join) = worker {
++            join.join()
++                .map_err(|_| "Recorder archive writer panicked".to_string())?;
++        }
++        Ok(())
++    }
+     pub fn enqueue(&self, frame: Arc<HistoryFrame>) {
+         if !self.enabled() {
+             return;
+@@ -435,18 +455,28 @@ impl RecorderArchive {
+         self.inner.dropped.fetch_add(1, Ordering::Relaxed);
+     }
+     pub fn set_enabled(&self, enabled: bool) -> Result<(), String> {
++        let _lifecycle = self
++            .inner
++            .lifecycle
++            .lock()
++            .map_err(|_| "Recorder lifecycle state unavailable".to_string())?;
++        // In particular, disabling recording on a fresh install must not
++        // create an otherwise unnecessary local SQLite database.
++        if self.enabled() == enabled {
++            return Ok(());
++        }
+         if enabled {
+             self.start_writer()?;
++            if let Err(error) = store_enabled(&self.inner.path, true) {
++                self.stop_writer()?;
++                return Err(error);
++            }
++            self.inner.enabled.store(true, Ordering::Release);
++            return Ok(());
+         }
+-        store_enabled(&self.inner.path, enabled)?;
+-        self.inner.enabled.store(enabled, Ordering::Release);
+-        // Accepted frames are flushed before returning to idle.
+-        if let Ok(guard) = self.inner.sender.lock()
+-            && let Some(sender) = guard.as_ref()
+-        {
+-            let _ = sender.try_send(ArchiveMessage::Flush);
+-        }
+-        Ok(())
++        store_enabled(&self.inner.path, false)?;
++        self.inner.enabled.store(false, Ordering::Release);
++        self.stop_writer()
+     }
+     pub fn status(&self) -> Result<ArchiveStatus, String> {
+         let enabled = self.enabled();
+@@ -950,6 +980,200 @@ fn seal(conn: &mut Connection, session: &str) -> Result<(), String> {
+ mod tests {
+     use super::*;
+     #[test]
++    fn existing_disabled_archive_status_read_is_byte_identical_and_schema_nonmutating() {
++        let path = temp_path("readonly-startup");
++        fs::create_dir_all(path.parent().unwrap()).unwrap();
++        // Legacy minimal settings DB with no archive tables. The older
++        // startup connection path would have created those tables.
++        {
++            let conn = Connection::open(&path).unwrap();
++            conn.execute_batch(
++                "CREATE TABLE settings(name TEXT PRIMARY KEY,value TEXT NOT NULL);
++                INSERT INTO settings(name,value) VALUES('enabled','0');",
++            )
++            .unwrap();
++        }
++        let before = fs::read(&path).unwrap();
++        let archive = RecorderArchive::new(path.clone());
++        assert!(!archive.enabled());
++        assert!(archive.inner.writer.lock().unwrap().is_none());
++        assert_eq!(
++            fs::read(&path).unwrap(),
++            before,
++            "Starting Task must not alter a disabled user's archive file"
++        );
++        assert!(!path.with_extension("sqlite-wal").exists());
++        assert!(!path.with_extension("sqlite-shm").exists());
++        drop(archive);
++        fs::remove_dir_all(path.parent().unwrap()).unwrap();
++    }
++    #[test]
++    fn opted_in_archive_status_is_read_without_eager_disk_schema_migration() {
++        let path = temp_path("readonly-enabled-startup");
++        fs::create_dir_all(path.parent().unwrap()).unwrap();
++        {
++            let conn = Connection::open(&path).unwrap();
++            conn.execute_batch(
++                "CREATE TABLE settings(name TEXT PRIMARY KEY,value TEXT NOT NULL);
++                INSERT INTO settings(name,value) VALUES('enabled','1');",
++            )
++            .unwrap();
++        }
++        let before = fs::read(&path).unwrap();
++        let archive = RecorderArchive::new(path.clone());
++        assert!(archive.enabled());
++        assert!(archive.inner.writer.lock().unwrap().is_some());
++        assert_eq!(
++            fs::read(&path).unwrap(),
++            before,
++            "Reading the opt-in setting must not migrate old archives"
++        );
++        drop(archive);
++        fs::remove_dir_all(path.parent().unwrap()).unwrap();
++    }
++    #[test]
++    fn read_only_enabled_setting_can_recover_an_uncheckpointed_wal() {
++        let path = temp_path("startup-wal-enabled");
++        fs::create_dir_all(path.parent().unwrap()).unwrap();
++        let writer = Connection::open(&path).unwrap();
++        writer.pragma_update(None, "journal_mode", "WAL").unwrap();
++        writer
++            .execute_batch(
++                "PRAGMA wal_autocheckpoint=0;
++            CREATE TABLE settings(name TEXT PRIMARY KEY,value TEXT NOT NULL);
++            INSERT INTO settings(name,value) VALUES('enabled','1');",
++            )
++            .unwrap();
++        assert!(
++            path.with_extension("sqlite-wal").exists(),
++            "Writer must retain a live WAL for this test"
++        );
++        assert!(
++            enabled_on_disk(&path),
++            "The reader must not ignore the latest uncheckpointed enable flag"
++        );
++        let archive = RecorderArchive::new(path.clone());
++        assert!(archive.enabled());
++        drop(archive);
++        drop(writer);
++        assert!(
++            enabled_on_disk(&path),
++            "Committed enabled state must survive the writer closing"
++        );
++        fs::remove_dir_all(path.parent().unwrap()).unwrap();
++    }
++    #[test]
++    fn disabling_a_fresh_recorder_never_creates_a_database_or_background_worker() {
++        let path = temp_path("no-op-disable");
++        let archive = RecorderArchive::new(path.clone());
++        assert!(!archive.enabled());
++        archive.set_enabled(false).unwrap();
++        archive.set_enabled(false).unwrap();
++        assert!(!path.exists(), "Opt-out is not an archive creation event");
++        assert!(archive.inner.sender.lock().unwrap().is_none());
++        assert!(archive.inner.writer.lock().unwrap().is_none());
++        drop(archive);
++        assert!(!path.exists());
++    }
++    #[test]
++    fn disabling_archive_joins_worker_drains_accepted_frames_and_can_reenable() {
++        let path = temp_path("worker-stop-drain");
++        let archive = RecorderArchive::new(path.clone());
++        archive.set_enabled(true).unwrap();
++        assert!(archive.inner.sender.lock().unwrap().is_some());
++        assert!(archive.inner.writer.lock().unwrap().is_some());
++        let start = timestamp_ms();
++        let mut ring = crate::monitor_history::HistoryRing::default();
++        let mut accepted = 0;
++        for sequence in 1..=8 {
++            let mut snapshot = crate::monitor::Snapshot::empty();
++            snapshot.sequence = sequence;
++            snapshot.captured_at = start + sequence * 900;
++            snapshot.captured_mono_ms = 10_000 + sequence * 900;
++            snapshot.cpu = sequence as f32;
++            ring.push_with_evidence(&snapshot, Vec::new());
++            let previous = archive.inner.dropped.load(Ordering::Relaxed);
++            archive.enqueue(ring.newest_shared().unwrap());
++            if archive.inner.dropped.load(Ordering::Relaxed) == previous {
++                accepted += 1;
++            }
++        }
++        assert_eq!(accepted, 8, "Test should not exceed bounded queue");
++        // No wait/sleep: disable must drain every accepted message rather than
++        // relying on a periodic two-second batch flush.
++        archive.set_enabled(false).unwrap();
++        assert!(!archive.enabled());
++        assert!(
++            archive.inner.sender.lock().unwrap().is_none(),
++            "Disabled recorder must release the bounded sender"
++        );
++        assert!(
++            archive.inner.writer.lock().unwrap().is_none(),
++            "Disabled recorder must join the OS thread"
++        );
++        assert_eq!(
++            archive.status().unwrap().frames,
++            8,
++            "Already accepted frames must remain crash recoverable"
++        );
++        let before = archive.inner.dropped.load(Ordering::Relaxed);
++        archive.enqueue(ring.newest_shared().unwrap());
++        assert_eq!(
++            archive.inner.dropped.load(Ordering::Relaxed),
++            before,
++            "Disabling must make enqueue a completely inert no-op"
++        );
++
++        archive.set_enabled(true).unwrap();
++        assert!(archive.enabled());
++        assert!(archive.inner.writer.lock().unwrap().is_some());
++        let mut snapshot = crate::monitor::Snapshot::empty();
++        snapshot.sequence = 9;
++        snapshot.captured_at = start + 9 * 900;
++        snapshot.captured_mono_ms = 10_000 + 9 * 900;
++        ring.push_with_evidence(&snapshot, Vec::new());
++        archive.enqueue(ring.newest_shared().unwrap());
++        archive.set_enabled(false).unwrap();
++        assert_eq!(archive.status().unwrap().frames, 9);
++        let records = archive
++            .range(start as i64, (start + 10 * 900) as i64, 20)
++            .unwrap();
++        assert_eq!(records.len(), 9);
++        assert_eq!(records.last().unwrap()["sequence"], 9);
++        drop(archive);
++        fs::remove_dir_all(path.parent().unwrap()).unwrap();
++    }
++    #[test]
++    fn simultaneous_archive_toggles_serialize_and_leave_no_orphaned_writer() {
++        let path = temp_path("toggle-race");
++        let archive = RecorderArchive::new(path.clone());
++        let mut threads = Vec::new();
++        for actor in 0..4 {
++            let archive = archive.clone();
++            threads.push(std::thread::spawn(move || {
++                for iteration in 0..5 {
++                    archive.set_enabled((actor + iteration) % 2 == 0).unwrap();
++                }
++            }));
++        }
++        for thread in threads {
++            thread.join().unwrap();
++        }
++        archive.set_enabled(false).unwrap();
++        assert!(!archive.enabled());
++        assert!(archive.inner.sender.lock().unwrap().is_none());
++        assert!(archive.inner.writer.lock().unwrap().is_none());
++        let reopened = RecorderArchive::new(path.clone());
++        assert!(
++            !reopened.enabled(),
++            "The last explicit disabled setting must persist across restart"
++        );
++        assert!(reopened.inner.writer.lock().unwrap().is_none());
++        drop(reopened);
++        drop(archive);
++        fs::remove_dir_all(path.parent().unwrap()).unwrap();
++    }
++    #[test]
+     #[ignore = "Explicit side-by-side SQLite pending-journal disk space and writer CPU benchmark"]
+     fn benchmark_pending_sqlite_real_file_footprint() {
+         let mut summary = Vec::new();
+@@ -1250,7 +1474,6 @@ mod tests {
+         let mut batch = Vec::new();
+         let mut conn = connect(&path).unwrap();
+         let context = WriterContext {
+-            enabled: Arc::new(AtomicBool::new(true)),
+             dropped: Arc::new(AtomicU64::new(0)),
+             error: Arc::new(Mutex::new(None)),
+             path: path.clone(),

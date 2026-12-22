@@ -1,0 +1,283 @@
+{
+  "schema": "task-vectoripc-hardened-phase-attribution/1",
+  "verdict": "EXPERIMENTAL_PHASE_EVIDENCE_ONLY_NOT_RELEASE_CERTIFIED",
+  "releaseCertified": false,
+  "source": {
+    "contractPath": "C:\\Users\\slooshied\\WebstormProjects\\task\\docs\\coordination\\vectoripc\\wave17-phase-contract.json",
+    "contractSha256": "6ade158bcbd21860a664a80424eeadd06a190bf71b52dce0d5eb658e84622778",
+    "resultPath": "C:\\Users\\slooshied\\WebstormProjects\\task\\docs\\coordination\\vectoripc\\wave17-phase-result.json",
+    "resultSha256": "21f910a2f0e8a28cbbdce9b1851991fe5b29f7255eb1676e2065334ddb0ad2c7",
+    "binaryProvenance": {
+      "status": "EXPERIMENTAL_COMMITTED_BRANCH_NOT_RELEASE",
+      "sourceCommit": "2589c9c7ffddbdcc2206b50d48a37abc0a2257d3",
+      "candidateBaseCommit": "ed040a3863985b13ce25989210472b4cab96bea7",
+      "stageVersion": "0.1.4",
+      "shippingVersion": "0.1.3",
+      "shippingUnchanged": true,
+      "nativeSha256": "f4bbbfe1682c7d6dd8ad4422aa9ef7568b15073e7968e2626ff038aa8867ce5a",
+      "stageReceiptSha256": "b8479e97f7210e7e9eebfd40f656e71528d2bcacd83b4c7ee903553da4ffb489",
+      "oracleSha256": "72904c32a77762ba3372ee1bc3647da6b61233dfae1ba8f115c3112f434245d1",
+      "fixtureExeSha256": "ed2aae037337accf3eb8da39752cc39b18b4bfee434a96b6c2a234802fb1b02a",
+      "mcpExeSha256": "6ede00e1f31fb81d0534bb0f594b84d36fb2102302f21b18e31997627d503360",
+      "driverSha256": "e5cfde44c8f44dfc3fff1e78794d23148717121eb8fbaa21b834cea50348aadb",
+      "holderSha256": "80c4b884467692be53dc46718982b7f6e43d63c38a5d1225f5b339362e3a611a",
+      "qualificationHarnessSha256": "677e04dd0219bca5f71eb4a9e0b0ebcb1e794df8fffc88ef816058ec75ee766e",
+      "phaseTimingEnabled": true
+    }
+  },
+  "samplesValidated": 1080,
+  "phaseSamplesValidated": 540,
+  "workloadResults": [
+    {
+      "label": "status",
+      "countPerBlock": 30,
+      "blocksPerMode": 6,
+      "legacyP95Us": 2575.1500000000005,
+      "vectoripcP95Us": 2187.1500000000024,
+      "improvementPct": 15.067083470865706,
+      "meets30PctArithmeticOnly": false,
+      "perCycle": [
+        {
+          "cycle": 1,
+          "legacyP95Us": 2517.649999999996,
+          "vectoripcP95Us": 2044.4500000000048,
+          "improvementPct": 18.795305145671236
+        },
+        {
+          "cycle": 2,
+          "legacyP95Us": 2436.699999999995,
+          "vectoripcP95Us": 2695.3499999999976,
+          "improvementPct": -10.614765871876042
+        },
+        {
+          "cycle": 3,
+          "legacyP95Us": 2768.0000000000077,
+          "vectoripcP95Us": 3383.4500000000035,
+          "improvementPct": -22.23446531791886
+        }
+      ],
+      "medianWireRequestBytes": 95,
+      "medianWireResponseBytes": 1062,
+      "driverCpuUsPerBlock": 8000,
+      "serverMaxWorkingSetBytesMedian": 9175040,
+      "serverMaxPrivateBytesMedian": 1828864,
+      "outsideMcpClientMedianUs": 1396.0500000000015,
+      "phases": {
+        "gateUs": {
+          "medianOfBlockMediansUs": 3,
+          "p95OfBlockP95Us": 5
+        },
+        "queueUs": {
+          "medianOfBlockMediansUs": 9.75,
+          "p95OfBlockP95Us": 14
+        },
+        "sendUs": {
+          "medianOfBlockMediansUs": 18,
+          "p95OfBlockP95Us": 29
+        },
+        "recvUs": {
+          "medianOfBlockMediansUs": 151.25,
+          "p95OfBlockP95Us": 262
+        },
+        "replyUs": {
+          "medianOfBlockMediansUs": 32.5,
+          "p95OfBlockP95Us": 46
+        },
+        "totalUs": {
+          "medianOfBlockMediansUs": 216.25,
+          "p95OfBlockP95Us": 340
+        }
+      }
+    },
+    {
+      "label": "findProcesses-proc-01",
+      "countPerBlock": 20,
+      "blocksPerMode": 6,
+      "legacyP95Us": 3599.199999999996,
+      "vectoripcP95Us": 3537.7499999999814,
+      "improvementPct": 1.7073238497448018,
+      "meets30PctArithmeticOnly": false,
+      "perCycle": [
+        {
+          "cycle": 1,
+          "legacyP95Us": 3256.0999999999967,
+          "vectoripcP95Us": 3575.349999999986,
+          "improvementPct": -9.804674303614425
+        },
+        {
+          "cycle": 2,
+          "legacyP95Us": 3044.5999999999954,
+          "vectoripcP95Us": 3355.0499999999984,
+          "improvementPct": -10.196741772318308
+        },
+        {
+          "cycle": 3,
+          "legacyP95Us": 7079.199999999993,
+          "vectoripcP95Us": 3576.1499999999915,
+          "improvementPct": 49.48369872301962
+        }
+      ],
+      "medianWireRequestBytes": 120,
+      "medianWireResponseBytes": 5844,
+      "driverCpuUsPerBlock": 7500,
+      "serverMaxWorkingSetBytesMedian": 9453568,
+      "serverMaxPrivateBytesMedian": 1802240,
+      "outsideMcpClientMedianUs": 2080.1749999999997,
+      "phases": {
+        "gateUs": {
+          "medianOfBlockMediansUs": 4,
+          "p95OfBlockP95Us": 6
+        },
+        "queueUs": {
+          "medianOfBlockMediansUs": 10.75,
+          "p95OfBlockP95Us": 15.5
+        },
+        "sendUs": {
+          "medianOfBlockMediansUs": 22,
+          "p95OfBlockP95Us": 35
+        },
+        "recvUs": {
+          "medianOfBlockMediansUs": 584.75,
+          "p95OfBlockP95Us": 757
+        },
+        "replyUs": {
+          "medianOfBlockMediansUs": 36.75,
+          "p95OfBlockP95Us": 56.5
+        },
+        "totalUs": {
+          "medianOfBlockMediansUs": 663.75,
+          "p95OfBlockP95Us": 858
+        }
+      }
+    },
+    {
+      "label": "inspectProcess-5119",
+      "countPerBlock": 20,
+      "blocksPerMode": 6,
+      "legacyP95Us": 2395.2000000000025,
+      "vectoripcP95Us": 2715.75,
+      "improvementPct": -13.383016032063999,
+      "meets30PctArithmeticOnly": false,
+      "perCycle": [
+        {
+          "cycle": 1,
+          "legacyP95Us": 2523.550000000004,
+          "vectoripcP95Us": 2196.3000000000006,
+          "improvementPct": 12.96784291969657
+        },
+        {
+          "cycle": 2,
+          "legacyP95Us": 2298.350000000003,
+          "vectoripcP95Us": 3170.4999999999936,
+          "improvementPct": -37.9467879130676
+        },
+        {
+          "cycle": 3,
+          "legacyP95Us": 2948.6999999999953,
+          "vectoripcP95Us": 2715.75,
+          "improvementPct": 7.900091565774603
+        }
+      ],
+      "medianWireRequestBytes": 159,
+      "medianWireResponseBytes": 1558,
+      "driverCpuUsPerBlock": 15500,
+      "serverMaxWorkingSetBytesMedian": 9684992,
+      "serverMaxPrivateBytesMedian": 1900544,
+      "outsideMcpClientMedianUs": 1433.8749999999986,
+      "phases": {
+        "gateUs": {
+          "medianOfBlockMediansUs": 3,
+          "p95OfBlockP95Us": 5.5
+        },
+        "queueUs": {
+          "medianOfBlockMediansUs": 9,
+          "p95OfBlockP95Us": 14
+        },
+        "sendUs": {
+          "medianOfBlockMediansUs": 18,
+          "p95OfBlockP95Us": 32.5
+        },
+        "recvUs": {
+          "medianOfBlockMediansUs": 200.75,
+          "p95OfBlockP95Us": 370
+        },
+        "replyUs": {
+          "medianOfBlockMediansUs": 33.25,
+          "p95OfBlockP95Us": 44.5
+        },
+        "totalUs": {
+          "medianOfBlockMediansUs": 270,
+          "p95OfBlockP95Us": 450
+        }
+      }
+    },
+    {
+      "label": "recentHistory-1",
+      "countPerBlock": 20,
+      "blocksPerMode": 6,
+      "legacyP95Us": 3273.9000000000046,
+      "vectoripcP95Us": 2523.6000000000017,
+      "improvementPct": 22.917621185741833,
+      "meets30PctArithmeticOnly": false,
+      "perCycle": [
+        {
+          "cycle": 1,
+          "legacyP95Us": 3273.9000000000046,
+          "vectoripcP95Us": 2950.499999999998,
+          "improvementPct": 9.878127004490246
+        },
+        {
+          "cycle": 2,
+          "legacyP95Us": 2464.4000000000046,
+          "vectoripcP95Us": 2392.55,
+          "improvementPct": 2.915516961532394
+        },
+        {
+          "cycle": 3,
+          "legacyP95Us": 3759.299999999996,
+          "vectoripcP95Us": 2476.550000000003,
+          "improvementPct": 34.12204399755259
+        }
+      ],
+      "medianWireRequestBytes": 112,
+      "medianWireResponseBytes": 2796,
+      "driverCpuUsPerBlock": 16000,
+      "serverMaxWorkingSetBytesMedian": 9728000,
+      "serverMaxPrivateBytesMedian": 1892352,
+      "outsideMcpClientMedianUs": 1512.0000000000005,
+      "phases": {
+        "gateUs": {
+          "medianOfBlockMediansUs": 3,
+          "p95OfBlockP95Us": 4
+        },
+        "queueUs": {
+          "medianOfBlockMediansUs": 9,
+          "p95OfBlockP95Us": 14
+        },
+        "sendUs": {
+          "medianOfBlockMediansUs": 19.5,
+          "p95OfBlockP95Us": 28.5
+        },
+        "recvUs": {
+          "medianOfBlockMediansUs": 303.75,
+          "p95OfBlockP95Us": 472
+        },
+        "replyUs": {
+          "medianOfBlockMediansUs": 32.5,
+          "p95OfBlockP95Us": 46
+        },
+        "totalUs": {
+          "medianOfBlockMediansUs": 375.5,
+          "p95OfBlockP95Us": 569.5
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Phase timing is opt-in and adds instrumentation overhead; compare against independent uninstrumented runs.",
+    "The external segment includes Node MCP stdio and IPC envelope framing; it does not isolate CPU scheduling from serialization.",
+    "Latency p95 is median of small block p95s, not a p99/saturation certificate.",
+    "Headless fixture is not the shipped Tauri WebView, no 300-second session claim is made here.",
+    "Native shared/exclusive handle audit, upstream release, hosted UI and installer verification remain independent gates."
+  ]
+}

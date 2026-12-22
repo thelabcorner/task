@@ -1,0 +1,68 @@
+{
+  "schema": "task-vectoripc-w17-nsis-isolated-inspection/1",
+  "verdict": "ISOLATED_UNSIGNED_NSIS_BINARY_EQUIVALENCE_VERIFIED_NOT_RELEASE_CERTIFIED",
+  "releaseCertified": false,
+  "installed": false,
+  "upgradeUninstallTested": false,
+  "signingVerified": false,
+  "upstreamTagRatified": false,
+  "hostedTaskCiVerified": false,
+  "fullWebView2E2EVerified": false,
+  "isolatedStage": "W:\\Dev\\task-vipc-014-KVmOJX",
+  "nativeSourceSha256": "f4bbbfe1682c7d6dd8ad4422aa9ef7568b15073e7968e2626ff038aa8867ce5a",
+  "sourceCommit": "2589c9c7ffddbdcc2206b50d48a37abc0a2257d3",
+  "stageReceiptSha256": "e65fa17df0340058651fc4d873c9abf768dc773a2b3b7452b5c9157103b363a9",
+  "installer": "W:\\Dev\\task-vipc-014-KVmOJX\\src-tauri\\target\\release\\bundle\\nsis\\Task_0.1.0_x64-setup.exe",
+  "installerSha256": "4451a9d0c1bcb46bb55ae05f5246a0ded0c49a36a3633006ae56a9aeb7ed1fe2",
+  "installerBytes": 5164163,
+  "allowedExecutableInventory": {
+    "includesApplication": true,
+    "includesMcp": true,
+    "includesBridge": true,
+    "unexpectedDiagnostics": [],
+    "missing": [],
+    "passed": true
+  },
+  "comparisons": {
+    "task": {
+      "entry": "task.exe",
+      "sourcePath": "W:\\Dev\\task-vipc-014-KVmOJX\\src-tauri\\target\\release\\task.exe",
+      "embeddedBytes": 12338176,
+      "embeddedSha256": "5a36b9b556250a63d23791ab4b07cc4c90c5d4ad4f570a5d068939eafdb1a543",
+      "freshSha256": "6e4b45c8056709632e5ac8e45e650667f055a903a17e32a4c0cbba004ab43b21",
+      "rawHashMatches": false,
+      "hashMatches": true,
+      "verificationMode": "tauri-nsis-bundle-type-3-byte-patch"
+    },
+    "mcp": {
+      "entry": "task-mcp.exe",
+      "sourcePath": "W:\\Dev\\task-vipc-014-KVmOJX\\src-tauri\\binaries\\task-mcp-x86_64-pc-windows-msvc.exe",
+      "embeddedBytes": 1042944,
+      "embeddedSha256": "95b5365ab8bbde425e224b60013b9182cd27c9de59716aa0e29ee47df75d5da6",
+      "freshSha256": "95b5365ab8bbde425e224b60013b9182cd27c9de59716aa0e29ee47df75d5da6",
+      "rawHashMatches": true,
+      "hashMatches": true,
+      "verificationMode": "exact"
+    },
+    "bridge": {
+      "entry": "TaskManagerBridge.exe",
+      "sourcePath": "W:\\Dev\\task-vipc-014-KVmOJX\\src-tauri\\target\\release\\TaskManagerBridge.exe",
+      "embeddedBytes": 343040,
+      "embeddedSha256": "c97e4f3f930d31df65e0e8f24b58669551f49c8546d695f23b56fe97f21066ec",
+      "freshSha256": "c97e4f3f930d31df65e0e8f24b58669551f49c8546d695f23b56fe97f21066ec",
+      "rawHashMatches": true,
+      "hashMatches": true,
+      "verificationMode": "exact"
+    }
+  },
+  "freshness": {
+    "fresh": true,
+    "toleranceMs": 1000,
+    "stale": []
+  },
+  "limitations": [
+    "Unsigned isolated NSIS archive binary inspection only, no installation",
+    "No App UI/WebView2 native integration E2E, no upgrade/uninstall certification",
+    "Official native 0.1.4 PR is not merged/tagged; Task source has no immutable hosted CI origin"
+  ]
+}

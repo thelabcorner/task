@@ -1,0 +1,49 @@
+{
+  "schema": "vectoripc-parity-fixture/1",
+  "fixtureKind": "headless-process-fixture",
+  "topology": "separate-server-and-client-processes",
+  "endpoint": "task.snapshot",
+  "features": ["vectoripc"],
+  "dataset": {
+    "seed": "live-monitor-smoke",
+    "generation": "live",
+    "equalityMode": "normalized",
+    "volatileFields": ["sequence", "capturedAt", "snapshotAgeMs", "age", "cpu", "cpuPercent", "usedMemory", "processCount", "requestId"]
+  },
+  "composition": "integration task-vectoripc-fixture exe (real Monitor + AgentAccess, LIVE sampler not frozen) + performance-owned MCP-stdio driver (bench-vectoripc-native-parity-driver.mjs); smoke subset only - not full B6 timing",
+  "modes": {
+    "legacy": {
+      "server": {
+        "argv": ["../../../src-tauri/target/debug/task-vectoripc-fixture.exe", "--transport", "legacy", "--ready-file", "fixture-legacy.ready.json", "--pid-file", "fixture-legacy.pid", "--token-file", "fixture-legacy.token", "--legacy-pipe-file", "fixture-legacy.legacy-pipe", "--health-file", "fixture-legacy.health.json"],
+        "pidFile": "fixture-legacy.pid",
+        "readyFile": "fixture-legacy.ready.json",
+        "tokenFile": "fixture-legacy.token",
+        "legacyPipeFile": "fixture-legacy.legacy-pipe",
+        "health": { "file": "fixture-legacy.health.json" }
+      }
+    },
+    "vectoripc": {
+      "server": {
+        "argv": ["../../../src-tauri/target/debug/task-vectoripc-fixture.exe", "--transport", "vectoripc", "--ready-file", "fixture-vectoripc.ready.json", "--pid-file", "fixture-vectoripc.pid", "--token-file", "fixture-vectoripc.token", "--legacy-pipe-file", "fixture-vectoripc.legacy-pipe", "--health-file", "fixture-vectoripc.health.json"],
+        "pidFile": "fixture-vectoripc.pid",
+        "readyFile": "fixture-vectoripc.ready.json",
+        "tokenFile": "fixture-vectoripc.token",
+        "health": { "file": "fixture-vectoripc.health.json" }
+      }
+    }
+  },
+  "idle": {
+    "hold": {
+      "legacy": { "kind": "engaged-mcp", "intervalMs": 5000, "argv": ["node", "../../../scripts/bench-vectoripc-engaged-hold.mjs", "{mode}", "{endpoint}", "{legacyPipe}", "{proofFile}", "5000"] },
+      "vectoripc": { "kind": "engaged-mcp", "intervalMs": 5000, "argv": ["node", "../../../scripts/bench-vectoripc-engaged-hold.mjs", "{mode}", "{endpoint}", "{legacyPipe}", "{proofFile}", "5000"] }
+    },
+    "note": "Task real agent-mcp client holds one persistent stdio session and refreshes authenticated task_status every 5s (well below the 30s server engaged-idle expiry). Proof is generated per block into restricted TEMP scratch; a missing, stale, failed, or disconnected heartbeat invalidates engaged-idle qualification. This is periodic engaged refresh, NOT a zero-traffic idle and NOT an application's hosted UI test."
+  },
+  "client": {
+    "argv": ["node", "../../../scripts/bench-vectoripc-native-parity-driver.mjs", "{mode}", "{op}", "{count}", "{out}", "{seed}", "{endpoint}", "{label}", "{legacyPipe}", "{paramsJson}"]
+  },
+  "workloads": [
+    { "op": "status", "label": "status", "count": 30, "params": {} },
+    { "op": "findProcesses", "label": "findProcesses-25", "count": 20, "params": { "limit": 25 } }
+  ]
+}

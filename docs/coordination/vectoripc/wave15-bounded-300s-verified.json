@@ -1,0 +1,47 @@
+{
+  "schema": "task-vectoripc-hardened-headless-idle-acceptance/1",
+  "verdict": "HEADLESS_SUSTAINED_AUTHENTICATION_VALIDATED_NOT_APP_RELEASE_CERTIFIED",
+  "releaseCertified": false,
+  "applicationLevel300sVerified": false,
+  "source": {
+    "contractPath": "C:\\Users\\slooshied\\WebstormProjects\\task\\docs\\coordination\\vectoripc\\wave15-bounded-300s-contract.json",
+    "contractSha256": "e90dac1231443b7b60e4e37272ae8deb4af6e524c6fe947f8f598352a2c93ea3",
+    "resultPath": "C:\\Users\\slooshied\\WebstormProjects\\task\\docs\\coordination\\vectoripc\\wave15-bounded-300s-result.json",
+    "resultSha256": "6932150b9be3f101dcc4e7327d20c9ee705320457a7cc97b46cdac4b481f6506",
+    "nativeSha256": "19587dff6f65071b5ed47595603450f2dfab8ae2611a4a942984bc2a34e5d88a"
+  },
+  "holds": [
+    {
+      "mode": "legacy",
+      "wallMs": 300543,
+      "heartbeats": 60,
+      "heartbeatIntervalMs": 5000,
+      "maxHeartbeatAgeMs": 5003,
+      "sampleCount": 297,
+      "serverCpuSec": 0.515625,
+      "holderCpuSec": 0.078125,
+      "mcpCpuSec": 0.046875,
+      "serverMaxWorkingSetBytes": 11268096,
+      "mcpMaxWorkingSetBytes": 9351168
+    },
+    {
+      "mode": "vectoripc",
+      "wallMs": 300856,
+      "heartbeats": 60,
+      "heartbeatIntervalMs": 5000,
+      "maxHeartbeatAgeMs": 4995,
+      "sampleCount": 298,
+      "serverCpuSec": 0.515625,
+      "holderCpuSec": 0.09375,
+      "mcpCpuSec": 0.09375,
+      "serverMaxWorkingSetBytes": 9469952,
+      "mcpMaxWorkingSetBytes": 9363456
+    }
+  ],
+  "limits": [
+    "Headless Task fixture plus real MCP stdio child, not the shipped Tauri/WebView application.",
+    "Authenticated keepalives every interval are not zero-traffic channel idle.",
+    "Source and binary build identity and upstream promotion require independent verification.",
+    "H5/H6 shutdown deadlines and deliberate disconnect/recovery fault injection are separate gates."
+  ]
+}

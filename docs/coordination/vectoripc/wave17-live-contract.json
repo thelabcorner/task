@@ -1,0 +1,163 @@
+{
+  "schema": "vectoripc-parity-fixture/1",
+  "fixtureKind": "headless-process-fixture",
+  "topology": "separate-server-and-client-processes",
+  "endpoint": "task.snapshot",
+  "features": [
+    "vectoripc"
+  ],
+  "dataset": {
+    "seed": "live-monitor-smoke",
+    "generation": "live",
+    "equalityMode": "normalized",
+    "volatileFields": [
+      "sequence",
+      "capturedAt",
+      "snapshotAgeMs",
+      "age",
+      "cpu",
+      "cpuPercent",
+      "usedMemory",
+      "processCount",
+      "requestId"
+    ]
+  },
+  "composition": "W17 exact compiled candidate, real Task Monitor and AgentAccess; LIVE normalized separate-process MCP conformance, NEVER frozen equality or production release",
+  "modes": {
+    "legacy": {
+      "server": {
+        "argv": [
+          "W:\\Dev\\task-vipc-014-37kjgo\\src-tauri\\target\\debug\\task-vectoripc-fixture.exe",
+          "--transport",
+          "legacy",
+          "--ready-file",
+          "fixture-legacy.ready.json",
+          "--pid-file",
+          "fixture-legacy.pid",
+          "--token-file",
+          "fixture-legacy.token",
+          "--legacy-pipe-file",
+          "fixture-legacy.legacy-pipe",
+          "--health-file",
+          "fixture-legacy.health.json"
+        ],
+        "pidFile": "fixture-legacy.pid",
+        "readyFile": "fixture-legacy.ready.json",
+        "tokenFile": "fixture-legacy.token",
+        "legacyPipeFile": "fixture-legacy.legacy-pipe",
+        "health": {
+          "file": "fixture-legacy.health.json"
+        }
+      },
+      "env": {
+        "BENCH_MCP_EXE": "W:\\Dev\\task-vipc-014-37kjgo\\agent-mcp\\target\\debug\\task-mcp.exe"
+      }
+    },
+    "vectoripc": {
+      "server": {
+        "argv": [
+          "W:\\Dev\\task-vipc-014-37kjgo\\src-tauri\\target\\debug\\task-vectoripc-fixture.exe",
+          "--transport",
+          "vectoripc",
+          "--ready-file",
+          "fixture-vectoripc.ready.json",
+          "--pid-file",
+          "fixture-vectoripc.pid",
+          "--token-file",
+          "fixture-vectoripc.token",
+          "--legacy-pipe-file",
+          "fixture-vectoripc.legacy-pipe",
+          "--health-file",
+          "fixture-vectoripc.health.json"
+        ],
+        "pidFile": "fixture-vectoripc.pid",
+        "readyFile": "fixture-vectoripc.ready.json",
+        "tokenFile": "fixture-vectoripc.token",
+        "health": {
+          "file": "fixture-vectoripc.health.json"
+        }
+      },
+      "env": {
+        "BENCH_MCP_EXE": "W:\\Dev\\task-vipc-014-37kjgo\\agent-mcp\\target\\debug\\task-mcp.exe"
+      }
+    }
+  },
+  "idle": {
+    "hold": {
+      "legacy": {
+        "kind": "engaged-mcp",
+        "intervalMs": 5000,
+        "argv": [
+          "node",
+          "C:\\Users\\slooshied\\WebstormProjects\\task\\scripts\\bench-vectoripc-engaged-hold.mjs",
+          "{mode}",
+          "{endpoint}",
+          "{legacyPipe}",
+          "{proofFile}",
+          "5000"
+        ]
+      },
+      "vectoripc": {
+        "kind": "engaged-mcp",
+        "intervalMs": 5000,
+        "argv": [
+          "node",
+          "C:\\Users\\slooshied\\WebstormProjects\\task\\scripts\\bench-vectoripc-engaged-hold.mjs",
+          "{mode}",
+          "{endpoint}",
+          "{legacyPipe}",
+          "{proofFile}",
+          "5000"
+        ]
+      }
+    },
+    "note": "Task real agent-mcp client holds one persistent stdio session and refreshes authenticated task_status every 5s (well below the 30s server engaged-idle expiry). Proof is generated per block into restricted TEMP scratch; a missing, stale, failed, or disconnected heartbeat invalidates engaged-idle qualification. This is periodic engaged refresh, NOT a zero-traffic idle and NOT an application's hosted UI test."
+  },
+  "client": {
+    "argv": [
+      "node",
+      "C:\\Users\\slooshied\\WebstormProjects\\task\\scripts\\bench-vectoripc-native-parity-driver.mjs",
+      "{mode}",
+      "{op}",
+      "{count}",
+      "{out}",
+      "{seed}",
+      "{endpoint}",
+      "{label}",
+      "{legacyPipe}",
+      "{paramsJson}"
+    ]
+  },
+  "workloads": [
+    {
+      "op": "status",
+      "label": "status",
+      "count": 30,
+      "params": {}
+    },
+    {
+      "op": "findProcesses",
+      "label": "findProcesses-25",
+      "count": 20,
+      "params": {
+        "limit": 25
+      }
+    }
+  ],
+  "candidateProvenance": {
+    "status": "EXPERIMENTAL_COMMITTED_BRANCH_NOT_RELEASE",
+    "sourceCommit": "2589c9c7ffddbdcc2206b50d48a37abc0a2257d3",
+    "candidateBaseCommit": "ed040a3863985b13ce25989210472b4cab96bea7",
+    "stageVersion": "0.1.4",
+    "shippingVersion": "0.1.3",
+    "shippingUnchanged": true,
+    "nativeSha256": "f4bbbfe1682c7d6dd8ad4422aa9ef7568b15073e7968e2626ff038aa8867ce5a",
+    "stageReceiptSha256": "b8479e97f7210e7e9eebfd40f656e71528d2bcacd83b4c7ee903553da4ffb489",
+    "fixtureExeSha256": "ed2aae037337accf3eb8da39752cc39b18b4bfee434a96b6c2a234802fb1b02a",
+    "mcpExeSha256": "6ede00e1f31fb81d0534bb0f594b84d36fb2102302f21b18e31997627d503360",
+    "driverSha256": "e5cfde44c8f44dfc3fff1e78794d23148717121eb8fbaa21b834cea50348aadb",
+    "holderSha256": "80c4b884467692be53dc46718982b7f6e43d63c38a5d1225f5b339362e3a611a",
+    "qualificationHarnessSha256": "677e04dd0219bca5f71eb4a9e0b0ebcb1e794df8fffc88ef816058ec75ee766e",
+    "phaseTimingEnabled": false
+  }
+}

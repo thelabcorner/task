@@ -1,0 +1,272 @@
+{
+  "schema": "task-vectoripc-performance-acceptance/2",
+  "verdict": "NOT_PERFORMANCE_RELEASE_CERTIFIED",
+  "policy": {
+    "maxP95RelativeRegression": 0.1,
+    "maxP95AbsoluteRegressionUs": 250,
+    "maxP99RelativeRegression": 0.2,
+    "maxP99AbsoluteRegressionUs": 500,
+    "minMeaningfulP95Improvement": 0.15,
+    "minMeaningfullyImprovedWorkloads": 2,
+    "minReleaseCycles": 5,
+    "minReleaseSamplesPerModePerWorkload": 1000,
+    "minCycleConformanceFraction": 0.8
+  },
+  "performanceReleaseGatePass": false,
+  "frozen": {
+    "schema": "task-vectoripc-performance-acceptance/2",
+    "releaseCertified": false,
+    "legacy30PctAllWorkloads": false,
+    "integrityPass": true,
+    "noninferior": true,
+    "meaningful": true,
+    "cycleStable": true,
+    "enoughCycles": true,
+    "enoughSamples": true,
+    "provisionalPass": true,
+    "releaseQualityPass": false,
+    "reasons": [
+      "source/equality proof not independently bound to the Task candidate",
+      "release binary, quiet host, p99, CPU, allocation, memory, and load evidence not independently certified"
+    ],
+    "workloads": [
+      {
+        "label": "status",
+        "legacyP95Us": 716.7499999999975,
+        "vectoripcP95Us": 587.8500000000031,
+        "legacyP99Us": 989.3500000000053,
+        "vectoripcP99Us": 835.1500000000023,
+        "legacyPooledP99Us": 1207.099999999997,
+        "vectoripcPooledP99Us": 1075.5000000000052,
+        "pooledP99BoundUs": 1707.099999999997,
+        "pooledP99Noninferior": true,
+        "p95BoundUs": 966.7499999999975,
+        "p99BoundUs": 1489.3500000000054,
+        "p95ImprovementPct": 17.98395535402788,
+        "p95Noninferior": true,
+        "p99Noninferior": true,
+        "meaningfulImprovement": true,
+        "legacy30PctReached": false,
+        "samplesPerMode": 1000,
+        "blocksPerMode": 10,
+        "cycleConformanceFraction": 1,
+        "cycles": [
+          {
+            "cycle": 1,
+            "legacyP95Us": 648.7499999999926,
+            "vectoripcP95Us": 582.8500000000006,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 2,
+            "legacyP95Us": 704.0500000000022,
+            "vectoripcP95Us": 646.7500000000008,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 3,
+            "legacyP95Us": 680.7000000000016,
+            "vectoripcP95Us": 524.9000000000024,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 4,
+            "legacyP95Us": 667.8000000000034,
+            "vectoripcP95Us": 495.00000000000455,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 5,
+            "legacyP95Us": 741.1999999999991,
+            "vectoripcP95Us": 641.5999999999968,
+            "withinP95Budget": true
+          }
+        ]
+      },
+      {
+        "label": "findProcesses-proc-01",
+        "legacyP95Us": 781.799999999997,
+        "vectoripcP95Us": 822.9999999999968,
+        "legacyP99Us": 997.1999999999994,
+        "vectoripcP99Us": 1121.7499999999986,
+        "legacyPooledP99Us": 1276.599999999995,
+        "vectoripcPooledP99Us": 1352.3999999999958,
+        "pooledP99BoundUs": 1776.599999999995,
+        "pooledP99Noninferior": true,
+        "p95BoundUs": 1031.799999999997,
+        "p99BoundUs": 1497.1999999999994,
+        "p95ImprovementPct": -5.269889997441801,
+        "p95Noninferior": true,
+        "p99Noninferior": true,
+        "meaningfulImprovement": false,
+        "legacy30PctReached": false,
+        "samplesPerMode": 1000,
+        "blocksPerMode": 10,
+        "cycleConformanceFraction": 1,
+        "cycles": [
+          {
+            "cycle": 1,
+            "legacyP95Us": 886.5499999999997,
+            "vectoripcP95Us": 783.6999999999996,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 2,
+            "legacyP95Us": 906.1499999999967,
+            "vectoripcP95Us": 914.2000000000081,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 3,
+            "legacyP95Us": 844.4999999999965,
+            "vectoripcP95Us": 901.0999999999996,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 4,
+            "legacyP95Us": 788.8999999999946,
+            "vectoripcP95Us": 820.9000000000017,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 5,
+            "legacyP95Us": 695.999999999998,
+            "vectoripcP95Us": 681.1499999999953,
+            "withinP95Budget": true
+          }
+        ]
+      },
+      {
+        "label": "inspectProcess-5119",
+        "legacyP95Us": 695.3999999999994,
+        "vectoripcP95Us": 574.0500000000068,
+        "legacyP99Us": 934.2499999999952,
+        "vectoripcP99Us": 854.9000000000007,
+        "legacyPooledP99Us": 1124.8999999999967,
+        "vectoripcPooledP99Us": 1043.8999999999937,
+        "pooledP99BoundUs": 1624.8999999999967,
+        "pooledP99Noninferior": true,
+        "p95BoundUs": 945.3999999999994,
+        "p99BoundUs": 1434.2499999999952,
+        "p95ImprovementPct": 17.450388265745286,
+        "p95Noninferior": true,
+        "p99Noninferior": true,
+        "meaningfulImprovement": true,
+        "legacy30PctReached": false,
+        "samplesPerMode": 1000,
+        "blocksPerMode": 10,
+        "cycleConformanceFraction": 1,
+        "cycles": [
+          {
+            "cycle": 1,
+            "legacyP95Us": 778.6999999999935,
+            "vectoripcP95Us": 603.0500000000031,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 2,
+            "legacyP95Us": 722.1999999999937,
+            "vectoripcP95Us": 601.2999999999948,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 3,
+            "legacyP95Us": 673.1499999999996,
+            "vectoripcP95Us": 628.7500000000036,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 4,
+            "legacyP95Us": 635.6000000000001,
+            "vectoripcP95Us": 510.2500000000028,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 5,
+            "legacyP95Us": 638.5499999999951,
+            "vectoripcP95Us": 537.7500000000026,
+            "withinP95Budget": true
+          }
+        ]
+      },
+      {
+        "label": "recentHistory-1",
+        "legacyP95Us": 829.9499999999966,
+        "vectoripcP95Us": 607.3499999999967,
+        "legacyP99Us": 1092.9000000000074,
+        "vectoripcP99Us": 1041.800000000002,
+        "legacyPooledP99Us": 1307.699999999997,
+        "vectoripcPooledP99Us": 1226.3999999999983,
+        "pooledP99BoundUs": 1807.699999999997,
+        "pooledP99Noninferior": true,
+        "p95BoundUs": 1079.9499999999966,
+        "p99BoundUs": 1592.9000000000074,
+        "p95ImprovementPct": 26.82089282486907,
+        "p95Noninferior": true,
+        "p99Noninferior": true,
+        "meaningfulImprovement": true,
+        "legacy30PctReached": false,
+        "samplesPerMode": 1000,
+        "blocksPerMode": 10,
+        "cycleConformanceFraction": 1,
+        "cycles": [
+          {
+            "cycle": 1,
+            "legacyP95Us": 813.9500000000055,
+            "vectoripcP95Us": 608.2999999999963,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 2,
+            "legacyP95Us": 896.250000000002,
+            "vectoripcP95Us": 626.9499999999937,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 3,
+            "legacyP95Us": 863.4000000000021,
+            "vectoripcP95Us": 712.2000000000028,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 4,
+            "legacyP95Us": 607.7000000000013,
+            "vectoripcP95Us": 624.6000000000009,
+            "withinP95Budget": true
+          },
+          {
+            "cycle": 5,
+            "legacyP95Us": 963.9000000000024,
+            "vectoripcP95Us": 571.549999999995,
+            "withinP95Budget": true
+          }
+        ]
+      }
+    ],
+    "scope": "Frozen headless benchmark assessment only; independent upstream/security/packaging/in-app gates remain mandatory"
+  },
+  "live": {
+    "valid": true,
+    "comparisons": [
+      {
+        "label": "status",
+        "legacyP95Us": 2250.9000000000015,
+        "vectoripcP95Us": 1909.799999999997,
+        "p95ImprovementPct": 15.153938424630331
+      },
+      {
+        "label": "findProcesses-25",
+        "legacyP95Us": 4502.6,
+        "vectoripcP95Us": 4705.099999999995,
+        "p95ImprovementPct": -4.497401501354648
+      }
+    ],
+    "notes": [],
+    "scope": "Live workload diagnostics; volatile snapshots are not exact-response equality"
+  },
+  "inputs": {
+    "frozenSha256": "ca3d4ac2601c093252ca100c34cff0aeb5821c290693561d62dad164839c0ff0",
+    "liveSha256": "073bb442c4f431cee96feb8016592c767e2c168eea47aae3e74005829614b0b9",
+    "policySourceSha256": "4c9c411f5fe081fee65aa3c24e3d49fa68c2f450d2ac6f2f9ee1915c96358b5e"
+  }
+}

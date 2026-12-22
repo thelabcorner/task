@@ -1,0 +1,223 @@
+import {useEffect,useRef,useState} from "react";
+import {invoke} from "@tauri-apps/api/core";
+import {AlertCircle,Gauge,RotateCcw,Zap} from "lucide-react";
+import {nativeRuntime} from "../hooks/use-monitor";
+import type {ProcessRow} from "../lib/processes";
+import {
+  efficiencyPresentation,priorityClassText,receiptRestorable,
+  type EfficiencyMode,type EfficiencyModeReceipt,type EfficiencyModeSnapshot,
+} from "../lib/process-efficiency-mode";
+import {DetailField} from "./process-detail-field";
+import {Button} from "./ui/button";
+
+type ReadState={
+  key:string;status:"loading"|"ready"|"error";
+  value?:EfficiencyModeSnapshot;error?:string;
+};
+type ReceiptState={key:string;value:EfficiencyModeReceipt};
+
+const ECO_LABEL:Record<EfficiencyMode,string>={
+  automatic:"Windows-managed (no explicit EcoQoS)",
+  eco:"EcoQoS (energy efficient execution speed)",
+  high:"HighQoS (execution-speed throttling disabled)",
+};
+
+/**
+ * Task Manager's composite Efficiency Mode means Low priority (0x40) plus
+ * EcoQoS. This section reads on explicit request only, never polls, and never
+ * presents a partial state as complete Efficiency mode. It lives in the
+ * existing Processes > Overview inspector; there is no second process page.
+ */
+export function ProcessEfficiencyModeFields({row}:{row:ProcessRow}){
+  const token=row.creationTicks;
+  const key=row.pid+":"+(token??String(row.startedAt));
+  const [state,setState]=useState<ReadState|null>(null);
+  const [receipt,setReceipt]=useState<ReceiptState|null>(null);
+  const [confirm,setConfirm]=useState<"apply"|"restore"|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [actionError,setActionError]=useState<{key:string;value:string}|null>(null);
+  const epoch=useRef(0);
+  useEffect(()=>{
+    ++epoch.current;
+    setState(null);setReceipt(null);setConfirm(null);setBusy(false);setActionError(null);
+    return()=>{++epoch.current;};
+  },[key]);
+  const visible=state?.key===key?state:null;
+  const snapshot=visible?.status==="ready"?visible.value:null;
+  const visibleReceipt=receipt?.key===key?receipt.value:null;
+  const error=actionError?.key===key?actionError.value:null;
+  const allowed=nativeRuntime&&row.pid>4&&!!token;
+  const presentation=snapshot?efficiencyPresentation(snapshot):null;
+  const restorable=snapshot&&visibleReceipt
+    ?receiptRestorable(visibleReceipt,snapshot,token):false;
+  const read=()=>{
+    if(!allowed||busy||visible?.status==="loading")return;
+    const request=++epoch.current;
+    setState({key,status:"loading"});setConfirm(null);setActionError(null);
+    void invoke<EfficiencyModeSnapshot>("get_process_efficiency_mode",{
+      pid:row.pid,creationTicks:token,
+    }).then(result=>{
+      if(request!==epoch.current)return;
+      if(!result||result.creationTicks!==token)
+        throw new Error("Windows returned a different process creation identity");
+      setState({key,status:"ready",value:result});
+    }).catch(cause=>{
+      if(request===epoch.current)
+        setState({key,status:"error",error:String(cause)});
+    });
+  };
+  const apply=()=>{
+    const observed=snapshot;
+    if(!allowed||!observed||busy||!presentation?.canEnable)return;
+    const request=++epoch.current;
+    setBusy(true);setActionError(null);
+    void invoke<EfficiencyModeReceipt>("apply_process_efficiency_mode",{
+      pid:row.pid,creationTicks:token,
+      expectedPriorityClass:observed.priorityClass,
+      expectedControlMask:observed.controlMask,
+      expectedStateMask:observed.stateMask,
+    }).then(result=>{
+      if(request!==epoch.current)return;
+      if(!result?.snapshot||result.snapshot.creationTicks!==token)
+        throw new Error("Windows did not return the same process generation");
+      if(!efficiencyPresentation(result.snapshot).isFull)
+        throw new Error("Windows did not confirm both Low priority and EcoQoS");
+      setState({key,status:"ready",value:result.snapshot});
+      setReceipt({key,value:result});
+      setConfirm(null);
+    }).catch(cause=>{
+      if(request===epoch.current){
+        setActionError({key,value:String(cause)});
+        setConfirm(null);
+      }
+    }).finally(()=>{if(request===epoch.current)setBusy(false);});
+  };
+  const restore=()=>{
+    if(!allowed||!snapshot||!visibleReceipt||busy||!restorable)return;
+    const request=++epoch.current;
+    setBusy(true);setActionError(null);
+    // The receipt is a caller-observed CAS input, not an authenticated token.
+    // Restore fails closed if the process generation or either half drifted.
+    void invoke<EfficiencyModeReceipt>("restore_process_efficiency_mode",{
+      pid:row.pid,creationTicks:token,
+      expectedPriorityClass:snapshot.priorityClass,
+      expectedControlMask:snapshot.controlMask,
+      expectedStateMask:snapshot.stateMask,
+      priorPriorityClass:visibleReceipt.priorPriorityClass,
+      priorControlMask:visibleReceipt.priorControlMask,
+      priorStateMask:visibleReceipt.priorStateMask,
+    }).then(result=>{
+      if(request!==epoch.current)return;
+      if(!result?.snapshot||result.snapshot.creationTicks!==token||result.restored!==true)
+        throw new Error("Windows did not confirm restoration of the previous efficiency state");
+      setState({key,status:"ready",value:result.snapshot});
+      setReceipt(null);
+      setConfirm(null);
+    }).catch(cause=>{
+      if(request===epoch.current){
+        setActionError({key,value:String(cause)});
+        setConfirm(null);
+      }
+    }).finally(()=>{if(request===epoch.current)setBusy(false);});
+  };
+  const receiptChanged=!!visibleReceipt?.changed&&!visibleReceipt.restored;
+  return <section aria-label="Task Manager Efficiency Mode" className="inspector-efficiency-mode">
+    <div className="inspector-label section-spaced">
+      <Gauge size={12} aria-hidden="true"/> Task Manager Efficiency Mode
+    </div>
+    {!allowed&&<p className="inspector-data-notice">
+      {!token
+        ?"Exact process creation identity is unavailable. Efficiency Mode inspection and mutation are disabled."
+        :"This protected or system process cannot be inspected or changed from Task."}
+    </p>}
+    {allowed&&!visible&&<>
+      <Button variant="outline" size="sm" onClick={read}
+        aria-label="Inspect selected process efficiency mode">Inspect Efficiency Mode</Button>
+      <p className="inspector-data-notice">
+        Reads only this selected process. Task Manager Efficiency Mode is Low priority (0x40) plus
+        EcoQoS; EcoQoS alone is not complete Efficiency mode.
+      </p>
+    </>}
+    {visible?.status==="loading"&&<p role="status" className="inspector-data-notice">
+      Reading the selected process's Windows priority and power-throttling policy…
+    </p>}
+    {visible?.status==="error"&&<div className="inspector-diagnostics-error" role="alert">
+      <AlertCircle size={12} aria-hidden="true"/>{visible.error}
+      <Button size="sm" variant="ghost" onClick={read}>Retry</Button>
+    </div>}
+    {snapshot&&presentation&&<>
+      <div data-efficiency-state={presentation.state}
+        style={{display:"flex",alignItems:"center",gap:6,fontWeight:600}}>
+        {presentation.isFull
+          ?<Zap size={13} aria-hidden="true"/>
+          :<Gauge size={13} aria-hidden="true"/>}
+        <strong>{presentation.title}</strong>
+      </div>
+      <p className="inspector-data-notice">{presentation.detail}</p>
+      <DetailField label="Priority">{priorityClassText(snapshot.priorityClass,snapshot.priorityLabel)}</DetailField>
+      <DetailField label="Execution QoS">{ECO_LABEL[snapshot.ecoMode]}</DetailField>
+      <DetailField label="Windows masks">
+        {"control 0x"+snapshot.controlMask.toString(16)+" · state 0x"+snapshot.stateMask.toString(16)}
+      </DetailField>
+      <p className="inspector-data-notice">
+        Source: {snapshot.source}. This is detected Windows state, not a request to alter another process.
+      </p>
+      {receiptChanged&&<p className="inspector-data-notice" data-efficiency-receipt>
+        Task applied this composite change in this session. Previous state: priority 0x
+        {visibleReceipt!.priorPriorityClass.toString(16)}, control 0x
+        {visibleReceipt!.priorControlMask.toString(16)}, state 0x
+        {visibleReceipt!.priorStateMask.toString(16)}. Restore is conditional on this exact process
+        creation and unchanged current state; it is not authenticated, durable across Task restarts,
+        or automatically rolled back.
+      </p>}
+      {receiptChanged&&!restorable&&!busy&&<p className="inspector-data-notice">
+        Previous-state restore is no longer available because the process generation or current
+        Windows state changed since Task applied it. Refresh and inspect again.
+      </p>}
+      {receiptChanged&&!confirm&&restorable&&<Button variant="outline" size="sm"
+        onClick={()=>setConfirm("restore")} disabled={busy}>
+        <RotateCcw size={12} aria-hidden="true"/> Review restoring previous state
+      </Button>}
+      {!presentation.isFull&&!confirm&&<Button variant="outline" size="sm"
+        onClick={()=>setConfirm("apply")} disabled={busy}>
+        Review enabling Efficiency Mode
+      </Button>}
+      {presentation.isFull&&!receiptChanged&&<p className="inspector-data-notice">
+        Efficiency mode is currently active. Task did not apply it in this session, so no
+        previous-state restore is offered.
+      </p>}
+      {error&&<div className="inspector-diagnostics-error" role="alert">
+        <AlertCircle size={12} aria-hidden="true"/>{error}
+        <Button size="sm" variant="ghost" onClick={read}>Refresh state</Button>
+      </div>}
+      {confirm==="apply"&&<div className="inspector-eco-confirm" role="group"
+        aria-label="Confirm enabling Efficiency Mode">
+        <p>Apply <strong>Low priority (0x40) and EcoQoS</strong> to
+          {" "}<strong>{row.name}</strong> (PID {row.pid})? This changes the real Windows process.
+          If Task exits while this is applied, the process stays at Low priority and EcoQoS; Task
+          does not restore it after a restart.</p>
+        <div className="dialog-buttons">
+          <Button size="sm" variant="outline" disabled={busy}
+            onClick={()=>setConfirm(null)}>Cancel</Button>
+          <Button size="sm" disabled={busy} onClick={apply}>
+            {busy?"Applying…":"Apply Efficiency Mode"}
+          </Button>
+        </div>
+      </div>}
+      {confirm==="restore"&&<div className="inspector-eco-confirm" role="group"
+        aria-label="Confirm restoring previous efficiency state">
+        <p>Restore the previous priority (0x
+          {visibleReceipt?.priorPriorityClass.toString(16)}) and power-throttling masks to
+          {" "}<strong>{row.name}</strong> (PID {row.pid})? Windows rejects this if another writer
+          changed either half after Task applied it.</p>
+        <div className="dialog-buttons">
+          <Button size="sm" variant="outline" disabled={busy}
+            onClick={()=>setConfirm(null)}>Cancel</Button>
+          <Button size="sm" disabled={busy} onClick={restore}>
+            {busy?"Restoring…":"Restore previous state"}
+          </Button>
+        </div>
+      </div>}
+    </>}
+  </section>;
+}

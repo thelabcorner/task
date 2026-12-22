@@ -1,0 +1,1012 @@
+{
+  "schema": "acceptance-wave12-negative-tests/1",
+  "generatedAt": "2026-12-14T19:23:20.880Z",
+  "scope": "Acceptance-owned independent verification + negative tests for coordinator script and Wave12 artifacts. Synthetic fixtures are TEST DATA ONLY and are never evidence. No coordinator source modified.",
+  "inputs": {
+    "stage": "W:\\Dev\\task-vipc-014-WjIWAA",
+    "coordinatorScript": {
+      "path": "C:\\Users\\slooshied\\WebstormProjects\\task\\scripts\\audit-vectoripc-release-readiness.mjs",
+      "sha256": "1f0b56e7c3b8902c950cb77d5fda4c064e67efa5b68225400470106c1caeaaff"
+    },
+    "frozenArtifact": {
+      "path": "C:\\Users\\SLOOSH~1\\AppData\\Local\\Temp\\task-vipc-w12-hardening-frozen-abba3.json",
+      "sha256": "7607bcc2d8ecb5eb2cfd54c2091ba43bceb5d4a75bcd8ba2cd137b99ea999bd2"
+    },
+    "liveArtifact": {
+      "path": "C:\\Users\\SLOOSH~1\\AppData\\Local\\Temp\\task-vipc-w12-hardening-abba3.json",
+      "sha256": "8c5cb7ea7a03ca8813fd38696507a6d1e92b5a2e88529701ee93c6524c56ade9"
+    },
+    "frozenContract": {
+      "path": "C:\\Users\\slooshied\\AppData\\Local\\Temp\\task-vipc-w12-hardening-frozen-parity-fixed.json",
+      "sha256": "8a8d6606d57bf0299684eb6afd566b673f94c180733ef7a70e0589c27527a754"
+    },
+    "liveContract": {
+      "path": "C:\\Users\\slooshied\\AppData\\Local\\Temp\\task-vipc-w12-hardening-real-parity.json",
+      "sha256": "4aa56f237ffe80241dbd1a45bb0617e8fa39f37e89a401f0ce2915bf36b1e95b"
+    },
+    "oracle": {
+      "path": "C:\\Users\\slooshied\\WebstormProjects\\task\\docs\\coordination\\vectoripc\\integration-wave11-frozen-expected.json",
+      "sha256": "72904c32a77762ba3372ee1bc3647da6b61233dfae1ba8f115c3112f434245d1"
+    },
+    "hashes": {
+      "coordinatorScript": "1f0b56e7c3b8902c950cb77d5fda4c064e67efa5b68225400470106c1caeaaff",
+      "oracle": "72904c32a77762ba3372ee1bc3647da6b61233dfae1ba8f115c3112f434245d1",
+      "stagedNativeC": "05007d5ba7f4d7bfd5de6baf1a962394e1e6db1057a4ceaa3d5049bfa6889a76",
+      "shippingNativeC": "d387773a6ff510a866d5d4c3c1c768de4e7b19b359c67a8d161664aeb4def1ee",
+      "fixtureExe": "dc523c280751e633861b99f4b3e0f83c14569e3a6a051d0af1d2427b2d5e5662",
+      "clientExe": "a7e724387b199c42427673f45c614c7d0253de828750b6bb926f5b17069a13e5",
+      "frozenArtifact": "7607bcc2d8ecb5eb2cfd54c2091ba43bceb5d4a75bcd8ba2cd137b99ea999bd2",
+      "liveArtifact": "8c5cb7ea7a03ca8813fd38696507a6d1e92b5a2e88529701ee93c6524c56ade9",
+      "frozenContract": "8a8d6606d57bf0299684eb6afd566b673f94c180733ef7a70e0589c27527a754",
+      "liveContract": "4aa56f237ffe80241dbd1a45bb0617e8fa39f37e89a401f0ce2915bf36b1e95b"
+    }
+  },
+  "independent": {
+    "checks": [
+      {
+        "id": "hash.staged-source",
+        "ok": true,
+        "detail": {
+          "stagedNativeC": "05007d5ba7f4d7bfd5de6baf1a962394e1e6db1057a4ceaa3d5049bfa6889a76"
+        }
+      },
+      {
+        "id": "hash.shipping-unchanged",
+        "ok": true,
+        "detail": {
+          "shippingNativeC": "d387773a6ff510a866d5d4c3c1c768de4e7b19b359c67a8d161664aeb4def1ee"
+        }
+      },
+      {
+        "id": "hash.frozen-contract-matches-artifact",
+        "ok": true,
+        "detail": {
+          "actual": "8a8d6606d57bf0299684eb6afd566b673f94c180733ef7a70e0589c27527a754",
+          "claimed": "8a8d6606d57bf0299684eb6afd566b673f94c180733ef7a70e0589c27527a754"
+        }
+      },
+      {
+        "id": "hash.live-contract-matches-artifact",
+        "ok": true,
+        "detail": {
+          "actual": "4aa56f237ffe80241dbd1a45bb0617e8fa39f37e89a401f0ce2915bf36b1e95b",
+          "claimed": "4aa56f237ffe80241dbd1a45bb0617e8fa39f37e89a401f0ce2915bf36b1e95b"
+        }
+      },
+      {
+        "id": "hash.provenance-matches-binaries",
+        "ok": true,
+        "detail": {
+          "fixtureExe": "dc523c280751e633861b99f4b3e0f83c14569e3a6a051d0af1d2427b2d5e5662",
+          "clientExe": "a7e724387b199c42427673f45c614c7d0253de828750b6bb926f5b17069a13e5"
+        }
+      },
+      {
+        "id": "caption.stage-receipt-status",
+        "ok": true,
+        "detail": {
+          "status": "EXPERIMENTAL_UNCOMMITTED_NOT_UPSTREAM_RELEASE",
+          "sourceKind": "local-uncommitted-native-delta"
+        }
+      },
+      {
+        "id": "scope.stage-is-headless-fixture",
+        "ok": true,
+        "detail": {
+          "fixture": "W:\\Dev\\task-vipc-014-WjIWAA\\src-tauri\\target\\debug\\task-vectoripc-fixture.exe",
+          "client": "W:\\Dev\\task-vipc-014-WjIWAA\\agent-mcp\\target\\debug\\task-mcp.exe",
+          "fixtureKind": "headless-process-fixture"
+        }
+      },
+      {
+        "id": "scope.not-production-console",
+        "ok": true,
+        "detail": {
+          "fixtureKind": "headless-process-fixture",
+          "fixtureComposition": "W12 actual Task diagnostics frozen_snapshot through real Monitor+AgentAccess, independent MCP client, four SHA-pinned responses identical across both transports, no volatile-field normalization. Isolated hardening candidate is NOT official upstream release."
+        }
+      },
+      {
+        "id": "frozen.per-sample-digests",
+        "ok": true,
+        "detail": {
+          "verified": 1080,
+          "total": 1080,
+          "expected": 1080,
+          "problems": []
+        }
+      },
+      {
+        "id": "frozen.gate-flags",
+        "ok": true,
+        "detail": {
+          "runs": 48,
+          "reps": 3,
+          "failures": 0
+        }
+      },
+      {
+        "id": "frozen.contract-workloads",
+        "ok": true,
+        "detail": {
+          "workloads": [
+            "status",
+            "findProcesses proc-01",
+            "inspectProcess pid5119",
+            "recentHistory limit1"
+          ]
+        }
+      },
+      {
+        "id": "live.runs-and-samples",
+        "ok": true,
+        "detail": {
+          "runs": 24,
+          "samples": 600,
+          "expectedSamples": 600,
+          "labels": [
+            "status",
+            "findProcesses-25"
+          ],
+          "problems": []
+        }
+      },
+      {
+        "id": "live.declared-normalized-not-exact",
+        "ok": true,
+        "detail": {
+          "mode": "normalized",
+          "crossEq": false
+        }
+      },
+      {
+        "id": "frozen.aggregates-recompute-from-runs",
+        "ok": true,
+        "detail": {
+          "mismatches": [],
+          "rows": [
+            {
+              "key": "legacy|status",
+              "reps": 6,
+              "p95": 2224.0999999999926,
+              "n": 180
+            },
+            {
+              "key": "legacy|findProcesses proc-01",
+              "reps": 6,
+              "p95": 2916.95,
+              "n": 120
+            },
+            {
+              "key": "legacy|inspectProcess pid5119",
+              "reps": 6,
+              "p95": 2191.1999999999985,
+              "n": 120
+            },
+            {
+              "key": "legacy|recentHistory limit1",
+              "reps": 6,
+              "p95": 2855.7000000000057,
+              "n": 120
+            },
+            {
+              "key": "vectoripc|status",
+              "reps": 6,
+              "p95": 1597.0999999999976,
+              "n": 180
+            },
+            {
+              "key": "vectoripc|findProcesses proc-01",
+              "reps": 6,
+              "p95": 2492.449999999998,
+              "n": 120
+            },
+            {
+              "key": "vectoripc|inspectProcess pid5119",
+              "reps": 6,
+              "p95": 1983.099999999993,
+              "n": 120
+            },
+            {
+              "key": "vectoripc|recentHistory limit1",
+              "reps": 6,
+              "p95": 1970.7499999999989,
+              "n": 120
+            }
+          ]
+        }
+      },
+      {
+        "id": "live.aggregates-recompute-from-runs",
+        "ok": true,
+        "detail": {
+          "mismatches": []
+        }
+      },
+      {
+        "id": "frozen.real-30pct-gate-not-met",
+        "ok": true,
+        "detail": {
+          "realP95": [
+            {
+              "label": "status",
+              "legacyP95Us": 2224.1,
+              "vectoripcP95Us": 1597.1,
+              "ratio": 0.7181,
+              "improvementPct": 28.19,
+              "meets30Pct": false
+            },
+            {
+              "label": "findProcesses proc-01",
+              "legacyP95Us": 2916.95,
+              "vectoripcP95Us": 2492.45,
+              "ratio": 0.8545,
+              "improvementPct": 14.55,
+              "meets30Pct": false
+            },
+            {
+              "label": "inspectProcess pid5119",
+              "legacyP95Us": 2191.2,
+              "vectoripcP95Us": 1983.1,
+              "ratio": 0.905,
+              "improvementPct": 9.5,
+              "meets30Pct": false
+            },
+            {
+              "label": "recentHistory limit1",
+              "legacyP95Us": 2855.7,
+              "vectoripcP95Us": 1970.75,
+              "ratio": 0.6901,
+              "improvementPct": 30.99,
+              "meets30Pct": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "baseline.verdict-not-release-certified",
+        "ok": true,
+        "detail": {
+          "exit": 0,
+          "verdict": "NOT_RELEASE_CERTIFIED",
+          "gates": {
+            "B3.isolated-source-and-unchanged-vendor": "PASS",
+            "B3.test-binaries": "PASS",
+            "B6.exact-frozen-MCP-response-equality": "PASS",
+            "B6.real-live-workload-conformance": "PASS",
+            "B6.p95-at-least-30pct-all-frozen-workloads": "BLOCKED",
+            "B6.application-engaged-300s-both-transports": "BLOCKED",
+            "B1.canonical-upstream-tag-ratified": "BLOCKED",
+            "B3.shipping-vendor-release-pin-and-installer": "BLOCKED",
+            "B4.production-contention-saturation-and-H5-H6": "BLOCKED",
+            "B6.release-quality-p99-CPU-allocations": "BLOCKED",
+            "B7.in-app-E2E": "BLOCKED",
+            "B8.hosted-CI-green": "BLOCKED"
+          }
+        }
+      },
+      {
+        "id": "baseline.provenance-input-hashes",
+        "ok": true,
+        "detail": {
+          "stageSource": "UNCOMMITTED_EXPERIMENT",
+          "officialUpstreamTagVerified": false,
+          "shippingVendorModified": false,
+          "noNetworkOrAppChanges": true,
+          "frozenInputSha256": "7607bcc2d8ecb5eb2cfd54c2091ba43bceb5d4a75bcd8ba2cd137b99ea999bd2",
+          "liveInputSha256": "8c5cb7ea7a03ca8813fd38696507a6d1e92b5a2e88529701ee93c6524c56ade9",
+          "idleInputSha256": null
+        }
+      },
+      {
+        "id": "baseline.matches-coordinator-pre-idle-ledger",
+        "ok": true,
+        "detail": {
+          "present": true,
+          "sha": "e16a99875a7495e3686ade3a146f3d6c894f761c5d52dda37189234c2176aae4",
+          "gatesEqual": true,
+          "verdictEqual": true,
+          "coordVerdict": "NOT_RELEASE_CERTIFIED"
+        }
+      },
+      {
+        "id": "idle300.independent-samples-and-rows",
+        "ok": true,
+        "detail": {
+          "samples": 360,
+          "total": 360,
+          "problems": [],
+          "checks": [
+            {
+              "mode": "legacy",
+              "wallMs": 300474,
+              "requestedSeconds": 300,
+              "successfulHeartbeats": 60,
+              "heartbeatIntervalMs": 5000,
+              "maxHeartbeatAgeMs": 5003,
+              "serverCpuDeltaSec": 0.515625,
+              "mcpClientCpuDeltaSec": 0.125,
+              "proofReadFailures": 0,
+              "sampleCount": 263
+            },
+            {
+              "mode": "vectoripc",
+              "wallMs": 300797,
+              "requestedSeconds": 300,
+              "successfulHeartbeats": 60,
+              "heartbeatIntervalMs": 5000,
+              "maxHeartbeatAgeMs": 4996,
+              "serverCpuDeltaSec": 0.75,
+              "mcpClientCpuDeltaSec": 0.078125,
+              "proofReadFailures": 0,
+              "sampleCount": 263
+            }
+          ]
+        }
+      }
+    ],
+    "passed": 20,
+    "failed": 0
+  },
+  "baseline": {
+    "exit": 0,
+    "verdict": "NOT_RELEASE_CERTIFIED",
+    "readyForShipping": false,
+    "gates": {
+      "B3.isolated-source-and-unchanged-vendor": "PASS",
+      "B3.test-binaries": "PASS",
+      "B6.exact-frozen-MCP-response-equality": "PASS",
+      "B6.real-live-workload-conformance": "PASS",
+      "B6.p95-at-least-30pct-all-frozen-workloads": "BLOCKED",
+      "B6.application-engaged-300s-both-transports": "BLOCKED",
+      "B1.canonical-upstream-tag-ratified": "BLOCKED",
+      "B3.shipping-vendor-release-pin-and-installer": "BLOCKED",
+      "B4.production-contention-saturation-and-H5-H6": "BLOCKED",
+      "B6.release-quality-p99-CPU-allocations": "BLOCKED",
+      "B7.in-app-E2E": "BLOCKED",
+      "B8.hosted-CI-green": "BLOCKED"
+    },
+    "testsPassed": 4,
+    "gatesBlocked": 8,
+    "preIdleParity": {
+      "present": true,
+      "sha": "e16a99875a7495e3686ade3a146f3d6c894f761c5d52dda37189234c2176aae4",
+      "gatesEqual": true,
+      "verdictEqual": true,
+      "coordVerdict": "NOT_RELEASE_CERTIFIED"
+    }
+  },
+  "negativeCases": [
+    {
+      "id": "N01-frozen-one-sample-digest-tampered",
+      "description": "one sample digest changed",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N02-frozen-one-run-exitcode-1",
+      "description": "one run exitCode 1",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N03-frozen-parity-normalized",
+      "description": "one run parityClaim normalized",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N04-frozen-missing-run",
+      "description": "one run removed",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N05-frozen-typed-error",
+      "description": "typed error count 1",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N06-frozen-malformed",
+      "description": "malformed count 1",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N07-frozen-contract-hash-mismatch",
+      "description": "contract sha mismatch",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N08-frozen-contract-path-missing",
+      "description": "contract path missing",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N09-frozen-correctness-false",
+      "description": "correctnessGatePass false",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N10-frozen-eqmode-normalized",
+      "description": "artifact equalityMode normalized",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N11-frozen-failures-nonempty",
+      "description": "failures non-empty",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N12-frozen-timedout",
+      "description": "run timedOut true",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N13-frozen-driverSuccessCount",
+      "description": "driverSuccessCount wrong",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N14-frozen-contract-argv0-swapped",
+      "description": "contract vectoripc argv0 swapped",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N15-frozen-contract-volatile-nonempty",
+      "description": "volatile keys non-empty",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N16-frozen-contract-expected-digest-changed",
+      "description": "expected digest changed",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N17-frozen-contract-native-sha-wrong",
+      "description": "hardeningProvenance native sha wrong",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N18-frozen-contract-mcp-sha-wrong",
+      "description": "hardeningProvenance mcp sha wrong",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N19-frozen-contract-count-wrong",
+      "description": "workload count wrong",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N20-frozen-contract-equality-nonfrozen",
+      "description": "contract dataset equalityMode normalized",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N21-live-one-run-exitcode-1",
+      "description": "live run exitCode 1",
+      "gate": "B6.real-live-workload-conformance",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N22-live-crossEq-true",
+      "description": "live claims cross-transport equality",
+      "gate": "B6.real-live-workload-conformance",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N23-live-dataset-frozen",
+      "description": "live artifact claims frozen dataset",
+      "gate": "B6.real-live-workload-conformance",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N24-live-failures-nonempty",
+      "description": "live failures non-empty",
+      "gate": "B6.real-live-workload-conformance",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N25-live-contract-argv0-wrong",
+      "description": "live contract vectoripc argv0 wrong",
+      "gate": "B6.real-live-workload-conformance",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N26-live-timedout",
+      "description": "live run timedOut true",
+      "gate": "B6.real-live-workload-conformance",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N27-live-typed-error",
+      "description": "live typed error count 1",
+      "gate": "B6.real-live-workload-conformance",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N28-live-missing-run",
+      "description": "live run removed",
+      "gate": "B6.real-live-workload-conformance",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N29-stage-shipping-flag-false",
+      "description": "receipt shippingUnchanged false",
+      "gate": "B3.isolated-source-and-unchanged-vendor",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N29-stage-shipping-flag-false-binaries",
+      "description": "receipt shippingUnchanged false (test-binaries also blocked)",
+      "gate": "B3.test-binaries",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N30-stage-hardened-sha-wrong",
+      "description": "receipt hardenedNativeSha256 wrong",
+      "gate": "B3.isolated-source-and-unchanged-vendor",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N30-stage-hardened-sha-wrong-binaries",
+      "description": "receipt hardenedNativeSha256 wrong (test-binaries also blocked)",
+      "gate": "B3.test-binaries",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N31-stage-status-not-experimental",
+      "description": "receipt status changed",
+      "gate": "B3.isolated-source-and-unchanged-vendor",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N31-stage-status-not-experimental-binaries",
+      "description": "receipt status changed (test-binaries also blocked)",
+      "gate": "B3.test-binaries",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N32-stage-staged-C-modified",
+      "description": "staged C file modified vs receipt hash",
+      "gate": "B3.isolated-source-and-unchanged-vendor",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N32-stage-staged-C-modified-binaries",
+      "description": "staged C file modified vs receipt hash (test-binaries also blocked)",
+      "gate": "B3.test-binaries",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "C00-synthetic-idle-control",
+      "description": "synthetic well-formed idle fixture (NOT evidence) exercises gate to PASS",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "PASS",
+      "observed": "PASS",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N33-idle-missing-vectoripc",
+      "description": "vectoripc idle row missing",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N34-idle-wall-299999",
+      "description": "wallMs 299999",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N35-idle-requested-299",
+      "description": "requestedSeconds 299",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N36-idle-heartbeats-49",
+      "description": "successfulHeartbeats 49",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N37-idle-interval-20001",
+      "description": "heartbeatIntervalMs 20001",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N38-idle-proof-fail-1",
+      "description": "proofReadFailures 1",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N39-idle-cpu-null",
+      "description": "mcpClientCpuDeltaSec null",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N40-idle-kind-not-engaged",
+      "description": "kind idle not engaged-mcp",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N41-idle-not-authenticated",
+      "description": "engagedAuthenticated false",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N42-idle-qualifying-false",
+      "description": "qualifying false",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N43-idle-run-digest-wrong",
+      "description": "idle run digest wrong",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N44-idle-runs-15",
+      "description": "idle runs 15 not 16",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N45-idle-failures-nonempty",
+      "description": "idle failures non-empty",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N46-idle-contract-sha-mismatch",
+      "description": "idle contract sha mismatch",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N47-idle-contract-argv0-swapped",
+      "description": "idle contract argv0 swapped",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    },
+    {
+      "id": "N48-idle-artifact-dataset-normalized",
+      "description": "idle artifact datasetEqualityMode normalized",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "expected": "BLOCKED",
+      "observed": "BLOCKED",
+      "ok": true,
+      "exit": 0
+    }
+  ],
+  "negativeSummary": {
+    "total": 53,
+    "ok": 53,
+    "failed": []
+  },
+  "spoofProbes": [
+    {
+      "id": "S01-frozen-aggregates-spoof",
+      "description": "All legacy aggregates multiplied x10 in artifact JSON; runs[].latenciesUs untouched; recomputed p95 unchanged (28.19/14.55/9.50/30.99%).",
+      "gate": "B6.p95-at-least-30pct-all-frozen-workloads",
+      "observed": "PASS",
+      "accepted": true,
+      "finding": "Coordinator script reads aggregates.medianOfRepP95Us directly and never recomputes from runs[].latenciesUs; inflated JSON flips B6.p95 to PASS although real runs fail 3/4 workloads. Verdict stays NOT_RELEASE_CERTIFIED only because of six hardcoded BLOCKED gates.",
+      "reportClaim": [
+        {
+          "label": "status",
+          "legacyP95Us": 22240.999999999927,
+          "vectoripcP95Us": 1597.0999999999976,
+          "improvementPct": 92.82,
+          "meets30Pct": true
+        },
+        {
+          "label": "findProcesses proc-01",
+          "legacyP95Us": 29169.5,
+          "vectoripcP95Us": 2492.449999999998,
+          "improvementPct": 91.46,
+          "meets30Pct": true
+        },
+        {
+          "label": "inspectProcess pid5119",
+          "legacyP95Us": 21911.999999999985,
+          "vectoripcP95Us": 1983.099999999993,
+          "improvementPct": 90.95,
+          "meets30Pct": true
+        },
+        {
+          "label": "recentHistory limit1",
+          "legacyP95Us": 28557.00000000006,
+          "vectoripcP95Us": 1970.7499999999989,
+          "improvementPct": 93.1,
+          "meets30Pct": true
+        }
+      ]
+    },
+    {
+      "id": "S02-frozen-comparison-spoof",
+      "description": "Artifact comparison block forged gate30Met=true and improvement 50%",
+      "gate": "B6.p95-at-least-30pct-all-frozen-workloads",
+      "observed": "PASS",
+      "accepted": true,
+      "finding": "Same aggregate-trust weakness; comparison block itself is ignored by the script (informational)."
+    },
+    {
+      "id": "S03-synthetic-idle-spoof",
+      "description": "Entirely fabricated idle artifact (no processes run) built from JSON fields only",
+      "gate": "B6.application-engaged-300s-both-transports",
+      "observed": "PASS",
+      "accepted": true,
+      "finding": "Idle gate is a schema/plausibility check only: any well-formed JSON with fabricated CPU numbers, wallMs>=300000 and 2 engaged-mcp rows passes. The gate cannot attest that a real 300s hold occurred; release sign-off must rely on independently witnessed execution or OS-level process evidence outside this JSON."
+    },
+    {
+      "id": "S04-frozen-invariant-failures-ignored",
+      "description": "One run given non-empty driverInvariantFailures object; per-sample digests untouched.",
+      "gate": "B6.exact-frozen-MCP-response-equality",
+      "observed": "PASS",
+      "accepted": true,
+      "finding": "Coordinator exact gate never inspects driverInvariantFailures; a run recording invariant failures still passes B6.exact. Present data rows carry {} (empty) so no present-data error, but the gate is blind to this field."
+    }
+  ],
+  "idle300": {
+    "path": "C:\\Users\\SLOOSH~1\\AppData\\Local\\Temp\\task-vipc-w12-hardening-frozen-idle300.json",
+    "exists": true,
+    "sha256": "5897c813daaf79022794023f9e54aef442a244ce1bcf1cb75038672e875b933b",
+    "ok": true,
+    "independent": {
+      "samples": 360,
+      "total": 360,
+      "problems": [],
+      "checks": [
+        {
+          "mode": "legacy",
+          "wallMs": 300474,
+          "requestedSeconds": 300,
+          "successfulHeartbeats": 60,
+          "heartbeatIntervalMs": 5000,
+          "maxHeartbeatAgeMs": 5003,
+          "serverCpuDeltaSec": 0.515625,
+          "mcpClientCpuDeltaSec": 0.125,
+          "proofReadFailures": 0,
+          "sampleCount": 263
+        },
+        {
+          "mode": "vectoripc",
+          "wallMs": 300797,
+          "requestedSeconds": 300,
+          "successfulHeartbeats": 60,
+          "heartbeatIntervalMs": 5000,
+          "maxHeartbeatAgeMs": 4996,
+          "serverCpuDeltaSec": 0.75,
+          "mcpClientCpuDeltaSec": 0.078125,
+          "proofReadFailures": 0,
+          "sampleCount": 263
+        }
+      ]
+    },
+    "rows": [
+      {
+        "mode": "legacy",
+        "kind": "engaged-mcp",
+        "qualifying": true,
+        "wallMs": 300474,
+        "successfulHeartbeats": 60,
+        "requestedSeconds": 300,
+        "proofReadFailures": 0
+      },
+      {
+        "mode": "vectoripc",
+        "kind": "engaged-mcp",
+        "qualifying": true,
+        "wallMs": 300797,
+        "successfulHeartbeats": 60,
+        "requestedSeconds": 300,
+        "proofReadFailures": 0
+      }
+    ],
+    "runs": 16,
+    "gate": "PASS",
+    "verdict": "NOT_RELEASE_CERTIFIED",
+    "exit": 0,
+    "gates": {
+      "B3.isolated-source-and-unchanged-vendor": "PASS",
+      "B3.test-binaries": "PASS",
+      "B6.exact-frozen-MCP-response-equality": "PASS",
+      "B6.real-live-workload-conformance": "PASS",
+      "B6.p95-at-least-30pct-all-frozen-workloads": "BLOCKED",
+      "B6.application-engaged-300s-both-transports": "PASS",
+      "B1.canonical-upstream-tag-ratified": "BLOCKED",
+      "B3.shipping-vendor-release-pin-and-installer": "BLOCKED",
+      "B4.production-contention-saturation-and-H5-H6": "BLOCKED",
+      "B6.release-quality-p99-CPU-allocations": "BLOCKED",
+      "B7.in-app-E2E": "BLOCKED",
+      "B8.hosted-CI-green": "BLOCKED"
+    },
+    "testsPassed": 5,
+    "gatesBlocked": 7,
+    "matchesCoordinatorAfterIdle": true,
+    "coordinatorAfterIdle": {
+      "sha256": "f2f18f9f0d0023b2b368a97e6374f20c43855b49c08d9683201c9315c8bb9010",
+      "verdict": "NOT_RELEASE_CERTIFIED",
+      "testsPassed": 5,
+      "gatesBlocked": 7
+    }
+  },
+  "verdict": "ACCEPTANCE_HARNESS_OK_GATES_NOT_RELEASE_CERTIFIED"
+}

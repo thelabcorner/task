@@ -1,0 +1,785 @@
+{
+  "schema": "performance-wave12-analysis/1",
+  "verdict": "ANALYSIS_ONLY_NO_B6_OR_ADOPTION_CLAIM",
+  "input": {
+    "path": "C:\\Users\\slooshied\\AppData\\Local\\Temp\\task-vipc-w12-hardening-frozen-abba3.json",
+    "sha256": "7607bcc2d8ecb5eb2cfd54c2091ba43bceb5d4a75bcd8ba2cd137b99ea999bd2"
+  },
+  "verification": {
+    "gate": true,
+    "failures": [],
+    "crossTransportResponseEqualityVerified": true,
+    "repetitions": 3,
+    "dataset": "frozen",
+    "seed": "frozen-snapshot-424242",
+    "runs": 48,
+    "totalSamples": 1080,
+    "serverArgv0": {
+      "legacy": "W:\\Dev\\task-vipc-014-WjIWAA\\src-tauri\\target\\debug\\task-vectoripc-fixture.exe",
+      "vectoripc": "W:\\Dev\\task-vipc-014-WjIWAA\\src-tauri\\target\\debug\\task-vectoripc-fixture.exe"
+    }
+  },
+  "perLabel": {
+    "status": {
+      "digestsByMode": {
+        "legacy": [
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02"
+        ],
+        "vectoripc": [
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02"
+        ]
+      },
+      "modes": {
+        "legacy": {
+          "runs": 6,
+          "samples": 180,
+          "aggregate": {
+            "p50Us": 1418.1000000000026,
+            "p95Us": 2224.0999999999926,
+            "p99Us": 2672.750000000001,
+            "reps": 6,
+            "correctAllReps": true
+          },
+          "pooledRecomputed": {
+            "n": 180,
+            "p50Us": 1495.6999999999994,
+            "p95Us": 2819.0999999999917,
+            "p99Us": 3718.0000000000036,
+            "meanUs": 1722.0866666666657,
+            "minUs": 1178.7999999999954,
+            "maxUs": 5096.6000000000095
+          },
+          "warmupExcludedPooledRecomputed": {
+            "n": 174,
+            "p50Us": 1489.8000000000025,
+            "p95Us": 2642.3000000000056,
+            "p99Us": 3527.8999999999883,
+            "meanUs": 1669.124712643677,
+            "minUs": 1178.7999999999954,
+            "maxUs": 3842.199999999991
+          },
+          "perRepP95Us": [
+            3718.0000000000036,
+            2180.3999999999915,
+            2267.799999999994,
+            1802.1999999999991,
+            2754.099999999994,
+            1905.700000000003
+          ],
+          "perRepP95SpreadPctOfMedian": 86.13821320983817,
+          "firstSampleMedianUs": 2843.6500000000005,
+          "restMedianUs": 1490.6500000000024,
+          "firstSampleInflationUs": 1352.9999999999982,
+          "attachUsFirstSamples": [
+            43359.200000000004,
+            21530.6,
+            19511.3,
+            18281.499999999993,
+            25115.500000000004,
+            18196.899999999998
+          ],
+          "serverCpuSecSampledPerInvocationMean": 0.020833333333333332,
+          "serverMaxWorkingSetBytes": 11235328,
+          "serverMaxPrivateBytes": 3321856,
+          "allocCountMedianOfRepMedians": null,
+          "allocBytesMedianOfRepMedians": null,
+          "driverClientCpuUsMedian": null,
+          "responseBytesMedian": 0,
+          "requestBytesMedian": 2,
+          "phaseTimingMediansUs": null,
+          "runPhaseTimingMediansUs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "parityClaims": [
+            "exact-frozen"
+          ],
+          "successes": 180,
+          "typedErrors": 0,
+          "malformed": 0,
+          "distinctDigestCountPerRun": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "vectoripc": {
+          "runs": 6,
+          "samples": 180,
+          "aggregate": {
+            "p50Us": 1155.7249999999967,
+            "p95Us": 1597.0999999999976,
+            "p99Us": 1833.200000000005,
+            "reps": 6,
+            "correctAllReps": true
+          },
+          "pooledRecomputed": {
+            "n": 180,
+            "p50Us": 1173.400000000001,
+            "p95Us": 1997.9000000000015,
+            "p99Us": 2966.9999999999986,
+            "meanUs": 1332.1544444444448,
+            "minUs": 1011.6999999999905,
+            "maxUs": 4491.699999999994
+          },
+          "warmupExcludedPooledRecomputed": {
+            "n": 174,
+            "p50Us": 1169.2000000000035,
+            "p95Us": 1787.4999999999943,
+            "p99Us": 2124.899999999997,
+            "meanUs": 1276.4275862068966,
+            "minUs": 1011.6999999999905,
+            "maxUs": 3390.5000000000027
+          },
+          "perRepP95Us": [
+            2133.6000000000013,
+            1747.5000000000023,
+            1394.900000000007,
+            1339.7000000000005,
+            1677.1999999999991,
+            1516.999999999996
+          ],
+          "perRepP95SpreadPctOfMedian": 49.70884728570546,
+          "firstSampleMedianUs": 2588.7999999999993,
+          "restMedianUs": 1169.5500000000009,
+          "firstSampleInflationUs": 1419.2499999999984,
+          "attachUsFirstSamples": [
+            36056.19999999999,
+            18745.000000000004,
+            20812.100000000002,
+            16971.1,
+            17269.7,
+            18593.600000000002
+          ],
+          "serverCpuSecSampledPerInvocationMean": 0.005208333333333333,
+          "serverMaxWorkingSetBytes": 9428992,
+          "serverMaxPrivateBytes": 1867776,
+          "allocCountMedianOfRepMedians": null,
+          "allocBytesMedianOfRepMedians": null,
+          "driverClientCpuUsMedian": null,
+          "responseBytesMedian": 0,
+          "requestBytesMedian": 2,
+          "phaseTimingMediansUs": null,
+          "runPhaseTimingMediansUs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "parityClaims": [
+            "exact-frozen"
+          ],
+          "successes": 180,
+          "typedErrors": 0,
+          "malformed": 0,
+          "distinctDigestCountPerRun": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "gate": {
+        "p50ImprovementPct": 18.501868697553448,
+        "p95ImprovementPct": 28.191178454206067,
+        "p99ImprovementPct": 31.41146758956115,
+        "meets30PctP95ArithmeticOnly": false,
+        "warmupExcludedP95ImprovementPct": 32.35060364076787,
+        "crossArmDigestEqual": true,
+        "legacyDistinctDigests": 1,
+        "vectoripcDistinctDigests": 1
+      }
+    },
+    "findProcesses proc-01": {
+      "digestsByMode": {
+        "legacy": [
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8"
+        ],
+        "vectoripc": [
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8"
+        ]
+      },
+      "modes": {
+        "legacy": {
+          "runs": 6,
+          "samples": 120,
+          "aggregate": {
+            "p50Us": 2028.124999999996,
+            "p95Us": 2916.95,
+            "p99Us": 2916.95,
+            "reps": 6,
+            "correctAllReps": true
+          },
+          "pooledRecomputed": {
+            "n": 120,
+            "p50Us": 2031.400000000005,
+            "p95Us": 3686.6999999999875,
+            "p99Us": 4327.100000000001,
+            "meanUs": 2360.7666666666655,
+            "minUs": 1772.8000000000038,
+            "maxUs": 5211.500000000001
+          },
+          "warmupExcludedPooledRecomputed": {
+            "n": 114,
+            "p50Us": 2016.1000000000085,
+            "p95Us": 3261.9000000000115,
+            "p99Us": 3728.500000000011,
+            "meanUs": 2271.3166666666652,
+            "minUs": 1772.8000000000038,
+            "maxUs": 4327.100000000001
+          },
+          "perRepP95Us": [
+            4327.100000000001,
+            2835.4,
+            2746.69999999999,
+            2998.5,
+            3043.0000000000064,
+            2773.4999999999986
+          ],
+          "perRepP95SpreadPctOfMedian": 54.17987966883256,
+          "firstSampleMedianUs": 3881.5500000000006,
+          "restMedianUs": 2019.2000000000048,
+          "firstSampleInflationUs": 1862.3499999999958,
+          "attachUsFirstSamples": [
+            22756.500000000004,
+            17924.999999999996,
+            19687.5,
+            18327.000000000004,
+            18493.600000000002,
+            29883.700000000004
+          ],
+          "serverCpuSecSampledPerInvocationMean": 0.013020833333333334,
+          "serverMaxWorkingSetBytes": 11460608,
+          "serverMaxPrivateBytes": 3411968,
+          "allocCountMedianOfRepMedians": null,
+          "allocBytesMedianOfRepMedians": null,
+          "driverClientCpuUsMedian": null,
+          "responseBytesMedian": 0,
+          "requestBytesMedian": 19,
+          "phaseTimingMediansUs": null,
+          "runPhaseTimingMediansUs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "parityClaims": [
+            "exact-frozen"
+          ],
+          "successes": 120,
+          "typedErrors": 0,
+          "malformed": 0,
+          "distinctDigestCountPerRun": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "vectoripc": {
+          "runs": 6,
+          "samples": 120,
+          "aggregate": {
+            "p50Us": 1954.774999999998,
+            "p95Us": 2492.449999999998,
+            "p99Us": 2492.449999999998,
+            "reps": 6,
+            "correctAllReps": true
+          },
+          "pooledRecomputed": {
+            "n": 120,
+            "p50Us": 1953.8999999999974,
+            "p95Us": 2900.099999999995,
+            "p99Us": 4061.1999999999994,
+            "meanUs": 2107.0291666666676,
+            "minUs": 1702.2000000000048,
+            "maxUs": 4599.299999999999
+          },
+          "warmupExcludedPooledRecomputed": {
+            "n": 114,
+            "p50Us": 1947.89999999999,
+            "p95Us": 2571.700000000007,
+            "p99Us": 2775.199999999998,
+            "meanUs": 2009.554385964913,
+            "minUs": 1702.2000000000048,
+            "maxUs": 2900.099999999995
+          },
+          "perRepP95Us": [
+            2900.099999999995,
+            2646.000000000001,
+            2089.500000000001,
+            2146.500000000003,
+            2338.899999999995,
+            2775.199999999998
+          ],
+          "perRepP95SpreadPctOfMedian": 32.522217095628584,
+          "firstSampleMedianUs": 4009.95,
+          "restMedianUs": 1950.5499999999927,
+          "firstSampleInflationUs": 2059.400000000007,
+          "attachUsFirstSamples": [
+            32331.800000000003,
+            21061.300000000003,
+            18443.399999999998,
+            19173.4,
+            17683.999999999996,
+            19880.399999999994
+          ],
+          "serverCpuSecSampledPerInvocationMean": 0.0078125,
+          "serverMaxWorkingSetBytes": 9703424,
+          "serverMaxPrivateBytes": 1925120,
+          "allocCountMedianOfRepMedians": null,
+          "allocBytesMedianOfRepMedians": null,
+          "driverClientCpuUsMedian": null,
+          "responseBytesMedian": 0,
+          "requestBytesMedian": 19,
+          "phaseTimingMediansUs": null,
+          "runPhaseTimingMediansUs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "parityClaims": [
+            "exact-frozen"
+          ],
+          "successes": 120,
+          "typedErrors": 0,
+          "malformed": 0,
+          "distinctDigestCountPerRun": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "gate": {
+        "p50ImprovementPct": 3.6166409861324134,
+        "p95ImprovementPct": 14.552872006719408,
+        "p99ImprovementPct": 14.552872006719408,
+        "meets30PctP95ArithmeticOnly": false,
+        "warmupExcludedP95ImprovementPct": 21.159446948097795,
+        "crossArmDigestEqual": true,
+        "legacyDistinctDigests": 1,
+        "vectoripcDistinctDigests": 1
+      }
+    },
+    "inspectProcess pid5119": {
+      "digestsByMode": {
+        "legacy": [
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be"
+        ],
+        "vectoripc": [
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be"
+        ]
+      },
+      "modes": {
+        "legacy": {
+          "runs": 6,
+          "samples": 120,
+          "aggregate": {
+            "p50Us": 1489.849999999997,
+            "p95Us": 2191.1999999999985,
+            "p99Us": 2191.1999999999985,
+            "reps": 6,
+            "correctAllReps": true
+          },
+          "pooledRecomputed": {
+            "n": 120,
+            "p50Us": 1567.700000000002,
+            "p95Us": 3049.2000000000135,
+            "p99Us": 4699.000000000013,
+            "meanUs": 1925.4966666666664,
+            "minUs": 1245.3999999999894,
+            "maxUs": 4922.600000000003
+          },
+          "warmupExcludedPooledRecomputed": {
+            "n": 114,
+            "p50Us": 1548.9999999999995,
+            "p95Us": 2932.8000000000147,
+            "p99Us": 3518.799999999999,
+            "meanUs": 1846.581578947368,
+            "minUs": 1245.3999999999894,
+            "maxUs": 4922.600000000003
+          },
+          "perRepP95Us": [
+            4498.900000000006,
+            2226.5999999999976,
+            2140.900000000002,
+            2155.7999999999993,
+            4746.200000000002,
+            2114.299999999993
+          ],
+          "perRepP95SpreadPctOfMedian": 120.11226725082196,
+          "firstSampleMedianUs": 2910.9000000000015,
+          "restMedianUs": 1552.2999999999988,
+          "firstSampleInflationUs": 1358.6000000000026,
+          "attachUsFirstSamples": [
+            37346.99999999999,
+            17789.100000000006,
+            17966.699999999997,
+            18933.7,
+            31343.500000000007,
+            20600.699999999997
+          ],
+          "serverCpuSecSampledPerInvocationMean": 0.0078125,
+          "serverMaxWorkingSetBytes": 11485184,
+          "serverMaxPrivateBytes": 3411968,
+          "allocCountMedianOfRepMedians": null,
+          "allocBytesMedianOfRepMedians": null,
+          "driverClientCpuUsMedian": null,
+          "responseBytesMedian": 0,
+          "requestBytesMedian": 57,
+          "phaseTimingMediansUs": null,
+          "runPhaseTimingMediansUs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "parityClaims": [
+            "exact-frozen"
+          ],
+          "successes": 120,
+          "typedErrors": 0,
+          "malformed": 0,
+          "distinctDigestCountPerRun": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "vectoripc": {
+          "runs": 6,
+          "samples": 120,
+          "aggregate": {
+            "p50Us": 1369.600000000002,
+            "p95Us": 1983.099999999993,
+            "p99Us": 1983.099999999993,
+            "reps": 6,
+            "correctAllReps": true
+          },
+          "pooledRecomputed": {
+            "n": 120,
+            "p50Us": 1375.5000000000023,
+            "p95Us": 2702.5000000000005,
+            "p99Us": 3300.4999999999995,
+            "meanUs": 1579.6050000000007,
+            "minUs": 1141.1999999999978,
+            "maxUs": 3661.299999999997
+          },
+          "warmupExcludedPooledRecomputed": {
+            "n": 114,
+            "p50Us": 1367.999999999995,
+            "p95Us": 2344.8999999999955,
+            "p99Us": 2718.6999999999985,
+            "meanUs": 1506.46052631579,
+            "minUs": 1141.1999999999978,
+            "maxUs": 3505.0000000000095
+          },
+          "perRepP95Us": [
+            1881.4999999999955,
+            1820.1999999999998,
+            1760.2000000000116,
+            3300.4999999999995,
+            2528.7000000000007,
+            2084.6999999999907
+          ],
+          "perRepP95SpreadPctOfMedian": 77.67132267661707,
+          "firstSampleMedianUs": 2843.9000000000015,
+          "restMedianUs": 1368.6499999999953,
+          "firstSampleInflationUs": 1475.2500000000061,
+          "attachUsFirstSamples": [
+            19660.1,
+            19651.600000000002,
+            18936.399999999998,
+            17494.899999999994,
+            21158.4,
+            19179.399999999994
+          ],
+          "serverCpuSecSampledPerInvocationMean": 0.0078125,
+          "serverMaxWorkingSetBytes": 9805824,
+          "serverMaxPrivateBytes": 2002944,
+          "allocCountMedianOfRepMedians": null,
+          "allocBytesMedianOfRepMedians": null,
+          "driverClientCpuUsMedian": null,
+          "responseBytesMedian": 0,
+          "requestBytesMedian": 57,
+          "phaseTimingMediansUs": null,
+          "runPhaseTimingMediansUs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "parityClaims": [
+            "exact-frozen"
+          ],
+          "successes": 120,
+          "typedErrors": 0,
+          "malformed": 0,
+          "distinctDigestCountPerRun": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "gate": {
+        "p50ImprovementPct": 8.071282343859798,
+        "p95ImprovementPct": 9.497079225995142,
+        "p99ImprovementPct": 9.497079225995142,
+        "meets30PctP95ArithmeticOnly": false,
+        "warmupExcludedP95ImprovementPct": 20.04569012547791,
+        "crossArmDigestEqual": true,
+        "legacyDistinctDigests": 1,
+        "vectoripcDistinctDigests": 1
+      }
+    },
+    "recentHistory limit1": {
+      "digestsByMode": {
+        "legacy": [
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d"
+        ],
+        "vectoripc": [
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d"
+        ]
+      },
+      "modes": {
+        "legacy": {
+          "runs": 6,
+          "samples": 120,
+          "aggregate": {
+            "p50Us": 1734.7750000000026,
+            "p95Us": 2855.7000000000057,
+            "p99Us": 2855.7000000000057,
+            "reps": 6,
+            "correctAllReps": true
+          },
+          "pooledRecomputed": {
+            "n": 120,
+            "p50Us": 1776.200000000003,
+            "p95Us": 3459.4999999999986,
+            "p99Us": 4692.399999999992,
+            "meanUs": 1997.9841666666664,
+            "minUs": 1434.3999999999965,
+            "maxUs": 5205.7999999999965
+          },
+          "warmupExcludedPooledRecomputed": {
+            "n": 114,
+            "p50Us": 1739.0000000000043,
+            "p95Us": 2968.0999999999926,
+            "p99Us": 3323.999999999998,
+            "meanUs": 1899.8342105263155,
+            "minUs": 1434.3999999999965,
+            "maxUs": 4927.299999999988
+          },
+          "perRepP95Us": [
+            4692.399999999992,
+            3323.999999999998,
+            2339.9,
+            2218.8000000000015,
+            3171.900000000008,
+            2539.5000000000036
+          ],
+          "perRepP95SpreadPctOfMedian": 86.61974297019945,
+          "firstSampleMedianUs": 3534.100000000002,
+          "restMedianUs": 1751.2000000000044,
+          "firstSampleInflationUs": 1782.8999999999978,
+          "attachUsFirstSamples": [
+            34681.30000000001,
+            25637.6,
+            18168.499999999993,
+            18858.199999999997,
+            22373.7,
+            19435.1
+          ],
+          "serverCpuSecSampledPerInvocationMean": 0.013020833333333334,
+          "serverMaxWorkingSetBytes": 11571200,
+          "serverMaxPrivateBytes": 3416064,
+          "allocCountMedianOfRepMedians": null,
+          "allocBytesMedianOfRepMedians": null,
+          "driverClientCpuUsMedian": null,
+          "responseBytesMedian": 0,
+          "requestBytesMedian": 11,
+          "phaseTimingMediansUs": null,
+          "runPhaseTimingMediansUs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "parityClaims": [
+            "exact-frozen"
+          ],
+          "successes": 120,
+          "typedErrors": 0,
+          "malformed": 0,
+          "distinctDigestCountPerRun": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "vectoripc": {
+          "runs": 6,
+          "samples": 120,
+          "aggregate": {
+            "p50Us": 1496.350000000003,
+            "p95Us": 1970.7499999999989,
+            "p99Us": 1970.7499999999989,
+            "reps": 6,
+            "correctAllReps": true
+          },
+          "pooledRecomputed": {
+            "n": 120,
+            "p50Us": 1505.200000000002,
+            "p95Us": 2781.5999999999976,
+            "p99Us": 3091.9999999999986,
+            "meanUs": 1648.1775000000011,
+            "minUs": 1303.600000000003,
+            "maxUs": 3358.5000000000064
+          },
+          "warmupExcludedPooledRecomputed": {
+            "n": 114,
+            "p50Us": 1501.9000000000062,
+            "p95Us": 1972.4999999999966,
+            "p99Us": 2103.0000000000086,
+            "meanUs": 1574.055263157896,
+            "minUs": 1303.600000000003,
+            "maxUs": 2939.400000000006
+          },
+          "perRepP95Us": [
+            2939.400000000006,
+            1794.2000000000035,
+            1972.4999999999966,
+            1969.0000000000011,
+            1751.0000000000048,
+            2157.499999999999
+          ],
+          "perRepP95SpreadPctOfMedian": 60.30191551439817,
+          "firstSampleMedianUs": 3083.949999999998,
+          "restMedianUs": 1502.9500000000057,
+          "firstSampleInflationUs": 1580.9999999999923,
+          "attachUsFirstSamples": [
+            20325.1,
+            20241.499999999996,
+            17475.700000000004,
+            16960.899999999994,
+            19552.399999999998,
+            22893.4
+          ],
+          "serverCpuSecSampledPerInvocationMean": 0.010416666666666666,
+          "serverMaxWorkingSetBytes": 9818112,
+          "serverMaxPrivateBytes": 1945600,
+          "allocCountMedianOfRepMedians": null,
+          "allocBytesMedianOfRepMedians": null,
+          "driverClientCpuUsMedian": null,
+          "responseBytesMedian": 0,
+          "requestBytesMedian": 11,
+          "phaseTimingMediansUs": null,
+          "runPhaseTimingMediansUs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "parityClaims": [
+            "exact-frozen"
+          ],
+          "successes": 120,
+          "typedErrors": 0,
+          "malformed": 0,
+          "distinctDigestCountPerRun": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "gate": {
+        "p50ImprovementPct": 13.743857272556914,
+        "p95ImprovementPct": 30.98889939419425,
+        "p99ImprovementPct": 30.98889939419425,
+        "meets30PctP95ArithmeticOnly": true,
+        "warmupExcludedP95ImprovementPct": 33.54334422694648,
+        "crossArmDigestEqual": true,
+        "legacyDistinctDigests": 1,
+        "vectoripcDistinctDigests": 1
+      }
+    }
+  },
+  "marginalDispatcherVsStatus": {
+    "status": {
+      "legacyVsStatusP95Us": 0,
+      "vectoripcVsStatusP95Us": 0,
+      "note": "Marginal dispatcher+serialization cost vs minimal status dispatch, per transport (fixed per-call overhead cancels)."
+    },
+    "findProcesses proc-01": {
+      "legacyVsStatusP95Us": 692.8500000000072,
+      "vectoripcVsStatusP95Us": 895.3500000000004,
+      "note": "Marginal dispatcher+serialization cost vs minimal status dispatch, per transport (fixed per-call overhead cancels)."
+    },
+    "inspectProcess pid5119": {
+      "legacyVsStatusP95Us": -32.89999999999418,
+      "vectoripcVsStatusP95Us": 385.99999999999545,
+      "note": "Marginal dispatcher+serialization cost vs minimal status dispatch, per transport (fixed per-call overhead cancels)."
+    },
+    "recentHistory limit1": {
+      "legacyVsStatusP95Us": 631.6000000000131,
+      "vectoripcVsStatusP95Us": 373.6500000000012,
+      "note": "Marginal dispatcher+serialization cost vs minimal status dispatch, per transport (fixed per-call overhead cancels)."
+    }
+  },
+  "interpretation": [
+    "Frozen exact-digest parity (1080/1080) closes the content-equality question for these workloads; remaining gap to the >=30% p95 gate is purely latency structure, workload by workload.",
+    "Status is the fixed-overhead floor (client gate/queue/send/receive scheduling + framed transport + stdio JSON + minimal dispatch). Workloads whose improvement trails status by the largest margin carry dispatcher/serialization marginals that legacy pays equally - optimization there (snapshot search, row serialization, payload shaping) lifts BOTH arms and does not by itself close a native-vs-legacy percentage gap unless it removes legacy-only per-request attach/auth work or native-only framing copies.",
+    "First-sample inflation per block (firstSampleInflationUs) measures warm-pickup/channel-reconnect scheduling cost inside each driver batch; if it is material on vectoripc, persistent-channel wake/attach-on-first-call is the client-scheduling lever. Phase medians were null in this artifact (TASK_MCP_PHASE_TIMING not set) - gate/queue/send/recv/reply split specifically remains unmeasured until a flag-on run.",
+    "Debug fixture + small N: per-rep p95 spreads and pooled-vs-aggregate deltas bound sampling noise; single-digit-percent gate margins (status) are inside drift noise until back-to-back reps in one quiet window with phase timing on.",
+    "Allocations/client-CPU null and responseBytes recorded 0 in aggregates: serialization byte attribution is latency-marginal only."
+  ],
+  "limits": [
+    "Offline recomputation; performance lane did not rerun the fixture for this analysis (fixture processes active at analysis time).",
+    "Candidate/native source identity is the coordinator stage build recorded in the artifact contract; shipping pin/default unchanged; no release claim."
+  ]
+}

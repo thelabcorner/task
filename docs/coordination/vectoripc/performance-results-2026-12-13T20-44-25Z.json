@@ -1,0 +1,1217 @@
+﻿{
+    "tool":  "task/scripts/bench-vectoripc-native.ps1",
+    "schema":  "vectoripc-native-performance/1",
+    "claimScope":  "Synthetic canonical VectorIPC native transport only. Task does NOT use VectorIPC today; no Task endpoint/app-op/adoption claim.",
+    "correctnessGatePass":  true,
+    "correctnessGate":  "Each bench run must exit 0 (in-bench memcmp echo verification) and parse fully; any failure is recorded in failures[] and flips correctnessGatePass to false.",
+    "failures":  [
+
+                 ],
+    "environment":  {
+                        "capturedAt":  "2026-12-13T20:44:28.0317775Z",
+                        "hostname":  "JACKSON-PC",
+                        "platform":  "Microsoft Windows 11 Pro 10.0.22631 build 22631 x64",
+                        "cpuModel":  "AMD Ryzen 9 5900X 12-Core Processor",
+                        "logicalCpus":  "24",
+                        "powershell":  "5.1.22621.6133",
+                        "cmake":  "cmake version 4.4.4",
+                        "vectoripc":  {
+                                          "root":  "C:\\Users\\slooshied\\WebstormProjects\\vector-ipc",
+                                          "head":  "daf0d4f955b30fa6786181642caa036e3dc81b7d",
+                                          "dirtyEntries":  5,
+                                          "packageVersion":  "0.1.3"
+                                      },
+                        "wire":  {
+                                     "protocol":  "VIPC/1.0",
+                                     "headerBytes":  32,
+                                     "maxPayloadBytes":  16777216,
+                                     "appOperationMin":  "0x100"
+                                 },
+                        "taskTransportNow":  {
+                                                 "agentPipe":  "\\\\.\\pipe\\task-agent-{pid}-{token[..16]} (task/src-tauri/src/agent_bridge.rs), opt-in, per-enable token",
+                                                 "vectoripcUsedByTask":  false
+                                             }
+                    },
+    "build":  {
+                  "buildDir":  "C:\\Users\\slooshied\\AppData\\Local\\Temp\\vectoripc-native-perf-2026-12-13T20-24-03Z-101228",
+                  "owned":  false,
+                  "kept":  true,
+                  "skipped":  true,
+                  "generator":  "Visual Studio 17 2022",
+                  "config":  "Release",
+                  "arch":  "x64",
+                  "artifacts":  [
+                                    {
+                                        "file":  "vectoripc_ping_bench.exe",
+                                        "bytes":  32768,
+                                        "sha256":  "8b013b1d0510cb54587f62275c63b85a298f962681fe91a7b97948dab9a9a219"
+                                    },
+                                    {
+                                        "file":  "vectoripc_matrix_bench.exe",
+                                        "bytes":  30720,
+                                        "sha256":  "98f4fdac7f276d00c89f1b58cb0a6567eda0b99f5d40e492c394406ff120fcc9"
+                                    },
+                                    {
+                                        "file":  "vectoripc.lib",
+                                        "bytes":  63184,
+                                        "sha256":  "72c4fefd5cd321b30e44799bb661be632fe36e200918d7bb5901300c5779b795"
+                                    },
+                                    {
+                                        "file":  "vectoripc_readiness_idle_bench.exe",
+                                        "bytes":  38912,
+                                        "sha256":  "b9343492de5297cd5e6a2218f32075de2ffcfece9834107f55c9e72435739508"
+                                    }
+                                ]
+              },
+    "cpu":  {
+                "scope":  "Harness parent-process CPU delta only (under-count; bench/helper CPU excluded). Idle CPU: see readiness idle run if included, else vector-ipc BENCHMARKS.md qualifying run.",
+                "parentCpuSeconds":  0.40625,
+                "harnessWallMs":  37912
+            },
+    "allocations":  {
+                        "instrumented":  false,
+                        "note":  "Canonical benches allocate fixed buffers only (ping: sample arrays + 1KiB stack; matrix: 2x4MiB + sample array). No per-round-trip allocation counter exists; none claimed."
+                    },
+    "ping":  {
+                 "runs":  [
+                              {
+                                  "run":  1,
+                                  "wallMs":  1281,
+                                  "exitCode":  0,
+                                  "timedOut":  false,
+                                  "cases":  [
+                                                {
+                                                    "label":  "helper spawn -\u003e connected",
+                                                    "n":  25,
+                                                    "meanUs":  28504.144,
+                                                    "p50Us":  28632.6,
+                                                    "medianUs":  28632.6,
+                                                    "p95Us":  29491.4,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  null,
+                                                    "duplexMiBPerSec":  null
+                                                },
+                                                {
+                                                    "label":  "warm 0 B payload",
+                                                    "n":  20000,
+                                                    "meanUs":  13.118,
+                                                    "p50Us":  10.5,
+                                                    "medianUs":  10.5,
+                                                    "p95Us":  21.1,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  76232,
+                                                    "duplexMiBPerSec":  null
+                                                },
+                                                {
+                                                    "label":  "warm 1024 B payload",
+                                                    "n":  10000,
+                                                    "meanUs":  17.652,
+                                                    "p50Us":  14.4,
+                                                    "medianUs":  14.4,
+                                                    "p95Us":  29.5,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  56651,
+                                                    "duplexMiBPerSec":  110.6
+                                                }
+                                            ],
+                                  "rawStdout":  "VectorIPC persistent named-pipe microbenchmark\r\nTopology: parent client \u003c-\u003e separate helper process, same Windows session\r\nhelper spawn -\u003e connected: n=25 mean=28504.144 us median=28632.600 us p95=29491.400 us\r\nwarm 0 B payload: n=20000 mean=13.118 us median=10.500 us p95=21.100 us 76232 round-trips/s\r\nwarm 1024 B payload: n=10000 mean=17.652 us median=14.400 us p95=29.500 us 56651 round-trips/s 110.6 MiB/s user-payload duplex\r\n",
+                                  "rawStderr":  ""
+                              },
+                              {
+                                  "run":  2,
+                                  "wallMs":  1273,
+                                  "exitCode":  0,
+                                  "timedOut":  false,
+                                  "cases":  [
+                                                {
+                                                    "label":  "helper spawn -\u003e connected",
+                                                    "n":  25,
+                                                    "meanUs":  27970.836,
+                                                    "p50Us":  28095.1,
+                                                    "medianUs":  28095.1,
+                                                    "p95Us":  28929.9,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  null,
+                                                    "duplexMiBPerSec":  null
+                                                },
+                                                {
+                                                    "label":  "warm 0 B payload",
+                                                    "n":  20000,
+                                                    "meanUs":  13.938,
+                                                    "p50Us":  10.4,
+                                                    "medianUs":  10.4,
+                                                    "p95Us":  25,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  71747,
+                                                    "duplexMiBPerSec":  null
+                                                },
+                                                {
+                                                    "label":  "warm 1024 B payload",
+                                                    "n":  10000,
+                                                    "meanUs":  15.123,
+                                                    "p50Us":  12.4,
+                                                    "medianUs":  12.4,
+                                                    "p95Us":  25.1,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  66125,
+                                                    "duplexMiBPerSec":  129.2
+                                                }
+                                            ],
+                                  "rawStdout":  "VectorIPC persistent named-pipe microbenchmark\r\nTopology: parent client \u003c-\u003e separate helper process, same Windows session\r\nhelper spawn -\u003e connected: n=25 mean=27970.836 us median=28095.100 us p95=28929.900 us\r\nwarm 0 B payload: n=20000 mean=13.938 us median=10.400 us p95=25.000 us 71747 round-trips/s\r\nwarm 1024 B payload: n=10000 mean=15.123 us median=12.400 us p95=25.100 us 66125 round-trips/s 129.2 MiB/s user-payload duplex\r\n",
+                                  "rawStderr":  ""
+                              },
+                              {
+                                  "run":  3,
+                                  "wallMs":  1068,
+                                  "exitCode":  0,
+                                  "timedOut":  false,
+                                  "cases":  [
+                                                {
+                                                    "label":  "helper spawn -\u003e connected",
+                                                    "n":  25,
+                                                    "meanUs":  21201.328,
+                                                    "p50Us":  15206,
+                                                    "medianUs":  15206,
+                                                    "p95Us":  29544.4,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  null,
+                                                    "duplexMiBPerSec":  null
+                                                },
+                                                {
+                                                    "label":  "warm 0 B payload",
+                                                    "n":  20000,
+                                                    "meanUs":  13.83,
+                                                    "p50Us":  11.2,
+                                                    "medianUs":  11.2,
+                                                    "p95Us":  22.6,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  72308,
+                                                    "duplexMiBPerSec":  null
+                                                },
+                                                {
+                                                    "label":  "warm 1024 B payload",
+                                                    "n":  10000,
+                                                    "meanUs":  15.221,
+                                                    "p50Us":  12.5,
+                                                    "medianUs":  12.5,
+                                                    "p95Us":  24.4,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  65697,
+                                                    "duplexMiBPerSec":  128.3
+                                                }
+                                            ],
+                                  "rawStdout":  "VectorIPC persistent named-pipe microbenchmark\r\nTopology: parent client \u003c-\u003e separate helper process, same Windows session\r\nhelper spawn -\u003e connected: n=25 mean=21201.328 us median=15206.000 us p95=29544.400 us\r\nwarm 0 B payload: n=20000 mean=13.830 us median=11.200 us p95=22.600 us 72308 round-trips/s\r\nwarm 1024 B payload: n=10000 mean=15.221 us median=12.500 us p95=24.400 us 65697 round-trips/s 128.3 MiB/s user-payload duplex\r\n",
+                                  "rawStderr":  ""
+                              },
+                              {
+                                  "run":  4,
+                                  "wallMs":  1071,
+                                  "exitCode":  0,
+                                  "timedOut":  false,
+                                  "cases":  [
+                                                {
+                                                    "label":  "helper spawn -\u003e connected",
+                                                    "n":  25,
+                                                    "meanUs":  23114.884,
+                                                    "p50Us":  28105.2,
+                                                    "medianUs":  28105.2,
+                                                    "p95Us":  29766.8,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  null,
+                                                    "duplexMiBPerSec":  null
+                                                },
+                                                {
+                                                    "label":  "warm 0 B payload",
+                                                    "n":  20000,
+                                                    "meanUs":  12.764,
+                                                    "p50Us":  10.3,
+                                                    "medianUs":  10.3,
+                                                    "p95Us":  20.8,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  78346,
+                                                    "duplexMiBPerSec":  null
+                                                },
+                                                {
+                                                    "label":  "warm 1024 B payload",
+                                                    "n":  10000,
+                                                    "meanUs":  15.084,
+                                                    "p50Us":  12.5,
+                                                    "medianUs":  12.5,
+                                                    "p95Us":  23.8,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  66296,
+                                                    "duplexMiBPerSec":  129.5
+                                                }
+                                            ],
+                                  "rawStdout":  "VectorIPC persistent named-pipe microbenchmark\r\nTopology: parent client \u003c-\u003e separate helper process, same Windows session\r\nhelper spawn -\u003e connected: n=25 mean=23114.884 us median=28105.200 us p95=29766.800 us\r\nwarm 0 B payload: n=20000 mean=12.764 us median=10.300 us p95=20.800 us 78346 round-trips/s\r\nwarm 1024 B payload: n=10000 mean=15.084 us median=12.500 us p95=23.800 us 66296 round-trips/s 129.5 MiB/s user-payload duplex\r\n",
+                                  "rawStderr":  ""
+                              },
+                              {
+                                  "run":  5,
+                                  "wallMs":  1232,
+                                  "exitCode":  0,
+                                  "timedOut":  false,
+                                  "cases":  [
+                                                {
+                                                    "label":  "helper spawn -\u003e connected",
+                                                    "n":  25,
+                                                    "meanUs":  28477.004,
+                                                    "p50Us":  28461.3,
+                                                    "medianUs":  28461.3,
+                                                    "p95Us":  29390.5,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  null,
+                                                    "duplexMiBPerSec":  null
+                                                },
+                                                {
+                                                    "label":  "warm 0 B payload",
+                                                    "n":  20000,
+                                                    "meanUs":  13.081,
+                                                    "p50Us":  10.5,
+                                                    "medianUs":  10.5,
+                                                    "p95Us":  20.8,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  76447,
+                                                    "duplexMiBPerSec":  null
+                                                },
+                                                {
+                                                    "label":  "warm 1024 B payload",
+                                                    "n":  10000,
+                                                    "meanUs":  14.256,
+                                                    "p50Us":  12.4,
+                                                    "medianUs":  12.4,
+                                                    "p95Us":  22.2,
+                                                    "p99Us":  null,
+                                                    "roundTripsPerSec":  70145,
+                                                    "duplexMiBPerSec":  137
+                                                }
+                                            ],
+                                  "rawStdout":  "VectorIPC persistent named-pipe microbenchmark\r\nTopology: parent client \u003c-\u003e separate helper process, same Windows session\r\nhelper spawn -\u003e connected: n=25 mean=28477.004 us median=28461.300 us p95=29390.500 us\r\nwarm 0 B payload: n=20000 mean=13.081 us median=10.500 us p95=20.800 us 76447 round-trips/s\r\nwarm 1024 B payload: n=10000 mean=14.256 us median=12.400 us p95=22.200 us 70145 round-trips/s 137.0 MiB/s user-payload duplex\r\n",
+                                  "rawStderr":  ""
+                              }
+                          ],
+                 "summaryMedianOfRunMedians":  {
+                                                   "helper spawn -\u003e connected":  {
+                                                                                          "coldOrWarm":  "cold spawn-\u003econnected",
+                                                                                          "payloadBytes":  null,
+                                                                                          "medianOfRunMediansUs":  28105.2,
+                                                                                          "medianOfRunP95Us":  29491.4,
+                                                                                          "p50Spread":  {
+                                                                                                            "relativeSpreadPct":  47.772654170758429,
+                                                                                                            "min":  15206,
+                                                                                                            "max":  28632.6
+                                                                                                        },
+                                                                                          "runs":  5,
+                                                                                          "nPerRun":  25
+                                                                                      },
+                                                   "warm 0 B payload":  {
+                                                                            "coldOrWarm":  "warm persistent",
+                                                                            "payloadBytes":  0,
+                                                                            "medianOfRunMediansUs":  10.5,
+                                                                            "medianOfRunP95Us":  21.1,
+                                                                            "p50Spread":  {
+                                                                                              "relativeSpreadPct":  8.571428571428557,
+                                                                                              "min":  10.3,
+                                                                                              "max":  11.2
+                                                                                          },
+                                                                            "runs":  5,
+                                                                            "nPerRun":  20000
+                                                                        },
+                                                   "warm 1024 B payload":  {
+                                                                               "coldOrWarm":  "warm persistent",
+                                                                               "payloadBytes":  1024,
+                                                                               "medianOfRunMediansUs":  12.5,
+                                                                               "medianOfRunP95Us":  24.4,
+                                                                               "p50Spread":  {
+                                                                                                 "relativeSpreadPct":  16,
+                                                                                                 "min":  12.4,
+                                                                                                 "max":  14.4
+                                                                                             },
+                                                                               "runs":  5,
+                                                                               "nPerRun":  10000
+                                                                           }
+                                               }
+             },
+    "matrix":  {
+                   "runs":  [
+                                {
+                                    "run":  1,
+                                    "wallMs":  2064,
+                                    "exitCode":  0,
+                                    "timedOut":  false,
+                                    "cases":  [
+                                                  {
+                                                      "payloadBytes":  0,
+                                                      "n":  20000,
+                                                      "meanUs":  12.897,
+                                                      "p50Us":  10.4,
+                                                      "medianUs":  10.4,
+                                                      "p95Us":  21.8,
+                                                      "p99Us":  33.4,
+                                                      "maxUs":  307.6,
+                                                      "roundTripsPerSec":  77538,
+                                                      "duplexMiBPerSec":  0
+                                                  },
+                                                  {
+                                                      "payloadBytes":  1,
+                                                      "n":  15000,
+                                                      "meanUs":  15.664,
+                                                      "p50Us":  12.4,
+                                                      "medianUs":  12.4,
+                                                      "p95Us":  26.7,
+                                                      "p99Us":  41.3,
+                                                      "maxUs":  519.7,
+                                                      "roundTripsPerSec":  63840,
+                                                      "duplexMiBPerSec":  0.122
+                                                  },
+                                                  {
+                                                      "payloadBytes":  8,
+                                                      "n":  15000,
+                                                      "meanUs":  16.286,
+                                                      "p50Us":  12.7,
+                                                      "medianUs":  12.7,
+                                                      "p95Us":  26.5,
+                                                      "p99Us":  44.1,
+                                                      "maxUs":  348.1,
+                                                      "roundTripsPerSec":  61402,
+                                                      "duplexMiBPerSec":  0.937
+                                                  },
+                                                  {
+                                                      "payloadBytes":  32,
+                                                      "n":  15000,
+                                                      "meanUs":  15.593,
+                                                      "p50Us":  12.5,
+                                                      "medianUs":  12.5,
+                                                      "p95Us":  24.7,
+                                                      "p99Us":  38.3,
+                                                      "maxUs":  315,
+                                                      "roundTripsPerSec":  64131,
+                                                      "duplexMiBPerSec":  3.914
+                                                  },
+                                                  {
+                                                      "payloadBytes":  128,
+                                                      "n":  15000,
+                                                      "meanUs":  15.912,
+                                                      "p50Us":  13.3,
+                                                      "medianUs":  13.3,
+                                                      "p95Us":  24.7,
+                                                      "p99Us":  40.6,
+                                                      "maxUs":  366.5,
+                                                      "roundTripsPerSec":  62845,
+                                                      "duplexMiBPerSec":  15.343
+                                                  },
+                                                  {
+                                                      "payloadBytes":  512,
+                                                      "n":  12000,
+                                                      "meanUs":  15.808,
+                                                      "p50Us":  13.2,
+                                                      "medianUs":  13.2,
+                                                      "p95Us":  25.7,
+                                                      "p99Us":  40.7,
+                                                      "maxUs":  454.1,
+                                                      "roundTripsPerSec":  63259,
+                                                      "duplexMiBPerSec":  61.777
+                                                  },
+                                                  {
+                                                      "payloadBytes":  1024,
+                                                      "n":  10000,
+                                                      "meanUs":  15.083,
+                                                      "p50Us":  12.6,
+                                                      "medianUs":  12.6,
+                                                      "p95Us":  24.7,
+                                                      "p99Us":  39.4,
+                                                      "maxUs":  347.3,
+                                                      "roundTripsPerSec":  66300,
+                                                      "duplexMiBPerSec":  129.491
+                                                  },
+                                                  {
+                                                      "payloadBytes":  4096,
+                                                      "n":  5000,
+                                                      "meanUs":  15.641,
+                                                      "p50Us":  13.7,
+                                                      "medianUs":  13.7,
+                                                      "p95Us":  23.9,
+                                                      "p99Us":  41.3,
+                                                      "maxUs":  246.4,
+                                                      "roundTripsPerSec":  63934,
+                                                      "duplexMiBPerSec":  499.483
+                                                  },
+                                                  {
+                                                      "payloadBytes":  16384,
+                                                      "n":  2500,
+                                                      "meanUs":  17.722,
+                                                      "p50Us":  15.1,
+                                                      "medianUs":  15.1,
+                                                      "p95Us":  27.6,
+                                                      "p99Us":  41,
+                                                      "maxUs":  287.2,
+                                                      "roundTripsPerSec":  56427,
+                                                      "duplexMiBPerSec":  1763.333
+                                                  },
+                                                  {
+                                                      "payloadBytes":  65536,
+                                                      "n":  1000,
+                                                      "meanUs":  28.528,
+                                                      "p50Us":  21.4,
+                                                      "medianUs":  21.4,
+                                                      "p95Us":  58.2,
+                                                      "p99Us":  93.2,
+                                                      "maxUs":  205.2,
+                                                      "roundTripsPerSec":  35054,
+                                                      "duplexMiBPerSec":  4381.722
+                                                  },
+                                                  {
+                                                      "payloadBytes":  262144,
+                                                      "n":  400,
+                                                      "meanUs":  76.315,
+                                                      "p50Us":  61.3,
+                                                      "medianUs":  61.3,
+                                                      "p95Us":  157,
+                                                      "p99Us":  201.3,
+                                                      "maxUs":  252.4,
+                                                      "roundTripsPerSec":  13103,
+                                                      "duplexMiBPerSec":  6551.749
+                                                  },
+                                                  {
+                                                      "payloadBytes":  1048576,
+                                                      "n":  100,
+                                                      "meanUs":  467.722,
+                                                      "p50Us":  443.1,
+                                                      "medianUs":  443.1,
+                                                      "p95Us":  633,
+                                                      "p99Us":  733.8,
+                                                      "maxUs":  781.6,
+                                                      "roundTripsPerSec":  2138,
+                                                      "duplexMiBPerSec":  4276.044
+                                                  },
+                                                  {
+                                                      "payloadBytes":  4194304,
+                                                      "n":  25,
+                                                      "meanUs":  2422.796,
+                                                      "p50Us":  2185.1,
+                                                      "medianUs":  2185.1,
+                                                      "p95Us":  3214.9,
+                                                      "p99Us":  3527.4,
+                                                      "maxUs":  4409.6,
+                                                      "roundTripsPerSec":  413,
+                                                      "duplexMiBPerSec":  3301.97
+                                                  }
+                                              ],
+                                    "rawStdout":  "VectorIPC payload matrix\r\ntopology=separate-helper persistent-channel max_payload=4194304\r\npayload=0 n=20000 mean_us=12.897 median_us=10.400 p95_us=21.800 p99_us=33.400 max_us=307.600 rps=77538 duplex_mib_s=0.000\r\npayload=1 n=15000 mean_us=15.664 median_us=12.400 p95_us=26.700 p99_us=41.300 max_us=519.700 rps=63840 duplex_mib_s=0.122\r\npayload=8 n=15000 mean_us=16.286 median_us=12.700 p95_us=26.500 p99_us=44.100 max_us=348.100 rps=61402 duplex_mib_s=0.937\r\npayload=32 n=15000 mean_us=15.593 median_us=12.500 p95_us=24.700 p99_us=38.300 max_us=315.000 rps=64131 duplex_mib_s=3.914\r\npayload=128 n=15000 mean_us=15.912 median_us=13.300 p95_us=24.700 p99_us=40.600 max_us=366.500 rps=62845 duplex_mib_s=15.343\r\npayload=512 n=12000 mean_us=15.808 median_us=13.200 p95_us=25.700 p99_us=40.700 max_us=454.100 rps=63259 duplex_mib_s=61.777\r\npayload=1024 n=10000 mean_us=15.083 median_us=12.600 p95_us=24.700 p99_us=39.400 max_us=347.300 rps=66300 duplex_mib_s=129.491\r\npayload=4096 n=5000 mean_us=15.641 median_us=13.700 p95_us=23.900 p99_us=41.300 max_us=246.400 rps=63934 duplex_mib_s=499.483\r\npayload=16384 n=2500 mean_us=17.722 median_us=15.100 p95_us=27.600 p99_us=41.000 max_us=287.200 rps=56427 duplex_mib_s=1763.333\r\npayload=65536 n=1000 mean_us=28.528 median_us=21.400 p95_us=58.200 p99_us=93.200 max_us=205.200 rps=35054 duplex_mib_s=4381.722\r\npayload=262144 n=400 mean_us=76.315 median_us=61.300 p95_us=157.000 p99_us=201.300 max_us=252.400 rps=13103 duplex_mib_s=6551.749\r\npayload=1048576 n=100 mean_us=467.722 median_us=443.100 p95_us=633.000 p99_us=733.800 max_us=781.600 rps=2138 duplex_mib_s=4276.044\r\npayload=4194304 n=25 mean_us=2422.796 median_us=2185.100 p95_us=3214.900 p99_us=3527.400 max_us=4409.600 rps=413 duplex_mib_s=3301.970\r\n",
+                                    "rawStderr":  ""
+                                },
+                                {
+                                    "run":  2,
+                                    "wallMs":  2063,
+                                    "exitCode":  0,
+                                    "timedOut":  false,
+                                    "cases":  [
+                                                  {
+                                                      "payloadBytes":  0,
+                                                      "n":  20000,
+                                                      "meanUs":  12.33,
+                                                      "p50Us":  10.3,
+                                                      "medianUs":  10.3,
+                                                      "p95Us":  19.7,
+                                                      "p99Us":  30.9,
+                                                      "maxUs":  452.9,
+                                                      "roundTripsPerSec":  81103,
+                                                      "duplexMiBPerSec":  0
+                                                  },
+                                                  {
+                                                      "payloadBytes":  1,
+                                                      "n":  15000,
+                                                      "meanUs":  15.944,
+                                                      "p50Us":  12.7,
+                                                      "medianUs":  12.7,
+                                                      "p95Us":  25.6,
+                                                      "p99Us":  40.2,
+                                                      "maxUs":  366,
+                                                      "roundTripsPerSec":  62718,
+                                                      "duplexMiBPerSec":  0.12
+                                                  },
+                                                  {
+                                                      "payloadBytes":  8,
+                                                      "n":  15000,
+                                                      "meanUs":  15.965,
+                                                      "p50Us":  12.6,
+                                                      "medianUs":  12.6,
+                                                      "p95Us":  27.3,
+                                                      "p99Us":  42.5,
+                                                      "maxUs":  549.1,
+                                                      "roundTripsPerSec":  62636,
+                                                      "duplexMiBPerSec":  0.956
+                                                  },
+                                                  {
+                                                      "payloadBytes":  32,
+                                                      "n":  15000,
+                                                      "meanUs":  14.567,
+                                                      "p50Us":  12.3,
+                                                      "medianUs":  12.3,
+                                                      "p95Us":  22.8,
+                                                      "p99Us":  35.1,
+                                                      "maxUs":  373.1,
+                                                      "roundTripsPerSec":  68649,
+                                                      "duplexMiBPerSec":  4.19
+                                                  },
+                                                  {
+                                                      "payloadBytes":  128,
+                                                      "n":  15000,
+                                                      "meanUs":  15.909,
+                                                      "p50Us":  13.4,
+                                                      "medianUs":  13.4,
+                                                      "p95Us":  24,
+                                                      "p99Us":  37.3,
+                                                      "maxUs":  341.4,
+                                                      "roundTripsPerSec":  62859,
+                                                      "duplexMiBPerSec":  15.347
+                                                  },
+                                                  {
+                                                      "payloadBytes":  512,
+                                                      "n":  12000,
+                                                      "meanUs":  16.787,
+                                                      "p50Us":  13,
+                                                      "medianUs":  13,
+                                                      "p95Us":  27.6,
+                                                      "p99Us":  41.6,
+                                                      "maxUs":  307.6,
+                                                      "roundTripsPerSec":  59569,
+                                                      "duplexMiBPerSec":  58.173
+                                                  },
+                                                  {
+                                                      "payloadBytes":  1024,
+                                                      "n":  10000,
+                                                      "meanUs":  15.224,
+                                                      "p50Us":  12.7,
+                                                      "medianUs":  12.7,
+                                                      "p95Us":  23.3,
+                                                      "p99Us":  37.7,
+                                                      "maxUs":  351.9,
+                                                      "roundTripsPerSec":  65687,
+                                                      "duplexMiBPerSec":  128.294
+                                                  },
+                                                  {
+                                                      "payloadBytes":  4096,
+                                                      "n":  5000,
+                                                      "meanUs":  17.319,
+                                                      "p50Us":  14,
+                                                      "medianUs":  14,
+                                                      "p95Us":  28.2,
+                                                      "p99Us":  50.4,
+                                                      "maxUs":  324.2,
+                                                      "roundTripsPerSec":  57740,
+                                                      "duplexMiBPerSec":  451.094
+                                                  },
+                                                  {
+                                                      "payloadBytes":  16384,
+                                                      "n":  2500,
+                                                      "meanUs":  19.907,
+                                                      "p50Us":  15.7,
+                                                      "medianUs":  15.7,
+                                                      "p95Us":  32.7,
+                                                      "p99Us":  42.9,
+                                                      "maxUs":  230.2,
+                                                      "roundTripsPerSec":  50234,
+                                                      "duplexMiBPerSec":  1569.825
+                                                  },
+                                                  {
+                                                      "payloadBytes":  65536,
+                                                      "n":  1000,
+                                                      "meanUs":  32.475,
+                                                      "p50Us":  20.1,
+                                                      "medianUs":  20.1,
+                                                      "p95Us":  68.6,
+                                                      "p99Us":  82.5,
+                                                      "maxUs":  348.1,
+                                                      "roundTripsPerSec":  30793,
+                                                      "duplexMiBPerSec":  3849.103
+                                                  },
+                                                  {
+                                                      "payloadBytes":  262144,
+                                                      "n":  400,
+                                                      "meanUs":  93.811,
+                                                      "p50Us":  64.9,
+                                                      "medianUs":  64.9,
+                                                      "p95Us":  190.5,
+                                                      "p99Us":  314,
+                                                      "maxUs":  522,
+                                                      "roundTripsPerSec":  10660,
+                                                      "duplexMiBPerSec":  5329.837
+                                                  },
+                                                  {
+                                                      "payloadBytes":  1048576,
+                                                      "n":  100,
+                                                      "meanUs":  550.497,
+                                                      "p50Us":  541.1,
+                                                      "medianUs":  541.1,
+                                                      "p95Us":  703.6,
+                                                      "p99Us":  966,
+                                                      "maxUs":  1112.8,
+                                                      "roundTripsPerSec":  1817,
+                                                      "duplexMiBPerSec":  3633.081
+                                                  },
+                                                  {
+                                                      "payloadBytes":  4194304,
+                                                      "n":  25,
+                                                      "meanUs":  2116.984,
+                                                      "p50Us":  1958.5,
+                                                      "medianUs":  1958.5,
+                                                      "p95Us":  2423.7,
+                                                      "p99Us":  2652.6,
+                                                      "maxUs":  4793.5,
+                                                      "roundTripsPerSec":  472,
+                                                      "duplexMiBPerSec":  3778.961
+                                                  }
+                                              ],
+                                    "rawStdout":  "VectorIPC payload matrix\r\ntopology=separate-helper persistent-channel max_payload=4194304\r\npayload=0 n=20000 mean_us=12.330 median_us=10.300 p95_us=19.700 p99_us=30.900 max_us=452.900 rps=81103 duplex_mib_s=0.000\r\npayload=1 n=15000 mean_us=15.944 median_us=12.700 p95_us=25.600 p99_us=40.200 max_us=366.000 rps=62718 duplex_mib_s=0.120\r\npayload=8 n=15000 mean_us=15.965 median_us=12.600 p95_us=27.300 p99_us=42.500 max_us=549.100 rps=62636 duplex_mib_s=0.956\r\npayload=32 n=15000 mean_us=14.567 median_us=12.300 p95_us=22.800 p99_us=35.100 max_us=373.100 rps=68649 duplex_mib_s=4.190\r\npayload=128 n=15000 mean_us=15.909 median_us=13.400 p95_us=24.000 p99_us=37.300 max_us=341.400 rps=62859 duplex_mib_s=15.347\r\npayload=512 n=12000 mean_us=16.787 median_us=13.000 p95_us=27.600 p99_us=41.600 max_us=307.600 rps=59569 duplex_mib_s=58.173\r\npayload=1024 n=10000 mean_us=15.224 median_us=12.700 p95_us=23.300 p99_us=37.700 max_us=351.900 rps=65687 duplex_mib_s=128.294\r\npayload=4096 n=5000 mean_us=17.319 median_us=14.000 p95_us=28.200 p99_us=50.400 max_us=324.200 rps=57740 duplex_mib_s=451.094\r\npayload=16384 n=2500 mean_us=19.907 median_us=15.700 p95_us=32.700 p99_us=42.900 max_us=230.200 rps=50234 duplex_mib_s=1569.825\r\npayload=65536 n=1000 mean_us=32.475 median_us=20.100 p95_us=68.600 p99_us=82.500 max_us=348.100 rps=30793 duplex_mib_s=3849.103\r\npayload=262144 n=400 mean_us=93.811 median_us=64.900 p95_us=190.500 p99_us=314.000 max_us=522.000 rps=10660 duplex_mib_s=5329.837\r\npayload=1048576 n=100 mean_us=550.497 median_us=541.100 p95_us=703.600 p99_us=966.000 max_us=1112.800 rps=1817 duplex_mib_s=3633.081\r\npayload=4194304 n=25 mean_us=2116.984 median_us=1958.500 p95_us=2423.700 p99_us=2652.600 max_us=4793.500 rps=472 duplex_mib_s=3778.961\r\n",
+                                    "rawStderr":  ""
+                                },
+                                {
+                                    "run":  3,
+                                    "wallMs":  2337,
+                                    "exitCode":  0,
+                                    "timedOut":  false,
+                                    "cases":  [
+                                                  {
+                                                      "payloadBytes":  0,
+                                                      "n":  20000,
+                                                      "meanUs":  12.723,
+                                                      "p50Us":  10.4,
+                                                      "medianUs":  10.4,
+                                                      "p95Us":  20.7,
+                                                      "p99Us":  30.2,
+                                                      "maxUs":  345.9,
+                                                      "roundTripsPerSec":  78597,
+                                                      "duplexMiBPerSec":  0
+                                                  },
+                                                  {
+                                                      "payloadBytes":  1,
+                                                      "n":  15000,
+                                                      "meanUs":  15.228,
+                                                      "p50Us":  12.3,
+                                                      "medianUs":  12.3,
+                                                      "p95Us":  25.4,
+                                                      "p99Us":  42.8,
+                                                      "maxUs":  450.7,
+                                                      "roundTripsPerSec":  65668,
+                                                      "duplexMiBPerSec":  0.125
+                                                  },
+                                                  {
+                                                      "payloadBytes":  8,
+                                                      "n":  15000,
+                                                      "meanUs":  14.037,
+                                                      "p50Us":  12.3,
+                                                      "medianUs":  12.3,
+                                                      "p95Us":  21.3,
+                                                      "p99Us":  34.3,
+                                                      "maxUs":  305.1,
+                                                      "roundTripsPerSec":  71240,
+                                                      "duplexMiBPerSec":  1.087
+                                                  },
+                                                  {
+                                                      "payloadBytes":  32,
+                                                      "n":  15000,
+                                                      "meanUs":  15.382,
+                                                      "p50Us":  12.4,
+                                                      "medianUs":  12.4,
+                                                      "p95Us":  25.3,
+                                                      "p99Us":  35.8,
+                                                      "maxUs":  255.8,
+                                                      "roundTripsPerSec":  65011,
+                                                      "duplexMiBPerSec":  3.968
+                                                  },
+                                                  {
+                                                      "payloadBytes":  128,
+                                                      "n":  15000,
+                                                      "meanUs":  19.418,
+                                                      "p50Us":  17.7,
+                                                      "medianUs":  17.7,
+                                                      "p95Us":  30.3,
+                                                      "p99Us":  46.7,
+                                                      "maxUs":  497.1,
+                                                      "roundTripsPerSec":  51498,
+                                                      "duplexMiBPerSec":  12.573
+                                                  },
+                                                  {
+                                                      "payloadBytes":  512,
+                                                      "n":  12000,
+                                                      "meanUs":  24.935,
+                                                      "p50Us":  23.7,
+                                                      "medianUs":  23.7,
+                                                      "p95Us":  37.8,
+                                                      "p99Us":  62.7,
+                                                      "maxUs":  1341.9,
+                                                      "roundTripsPerSec":  40104,
+                                                      "duplexMiBPerSec":  39.164
+                                                  },
+                                                  {
+                                                      "payloadBytes":  1024,
+                                                      "n":  10000,
+                                                      "meanUs":  19.772,
+                                                      "p50Us":  17.3,
+                                                      "medianUs":  17.3,
+                                                      "p95Us":  32.8,
+                                                      "p99Us":  49.6,
+                                                      "maxUs":  2087.2,
+                                                      "roundTripsPerSec":  50576,
+                                                      "duplexMiBPerSec":  98.781
+                                                  },
+                                                  {
+                                                      "payloadBytes":  4096,
+                                                      "n":  5000,
+                                                      "meanUs":  31.091,
+                                                      "p50Us":  29.4,
+                                                      "medianUs":  29.4,
+                                                      "p95Us":  45.6,
+                                                      "p99Us":  83.7,
+                                                      "maxUs":  1129.2,
+                                                      "roundTripsPerSec":  32163,
+                                                      "duplexMiBPerSec":  251.277
+                                                  },
+                                                  {
+                                                      "payloadBytes":  16384,
+                                                      "n":  2500,
+                                                      "meanUs":  24.256,
+                                                      "p50Us":  18.3,
+                                                      "medianUs":  18.3,
+                                                      "p95Us":  43.7,
+                                                      "p99Us":  68.5,
+                                                      "maxUs":  249.8,
+                                                      "roundTripsPerSec":  41227,
+                                                      "duplexMiBPerSec":  1288.333
+                                                  },
+                                                  {
+                                                      "payloadBytes":  65536,
+                                                      "n":  1000,
+                                                      "meanUs":  32.315,
+                                                      "p50Us":  32.1,
+                                                      "medianUs":  32.1,
+                                                      "p95Us":  52.8,
+                                                      "p99Us":  72,
+                                                      "maxUs":  239.3,
+                                                      "roundTripsPerSec":  30945,
+                                                      "duplexMiBPerSec":  3868.161
+                                                  },
+                                                  {
+                                                      "payloadBytes":  262144,
+                                                      "n":  400,
+                                                      "meanUs":  101.491,
+                                                      "p50Us":  63.9,
+                                                      "medianUs":  63.9,
+                                                      "p95Us":  247.3,
+                                                      "p99Us":  347.2,
+                                                      "maxUs":  498.2,
+                                                      "roundTripsPerSec":  9853,
+                                                      "duplexMiBPerSec":  4926.569
+                                                  },
+                                                  {
+                                                      "payloadBytes":  1048576,
+                                                      "n":  100,
+                                                      "meanUs":  464.818,
+                                                      "p50Us":  442.5,
+                                                      "medianUs":  442.5,
+                                                      "p95Us":  582.2,
+                                                      "p99Us":  678.9,
+                                                      "maxUs":  707.6,
+                                                      "roundTripsPerSec":  2151,
+                                                      "duplexMiBPerSec":  4302.759
+                                                  },
+                                                  {
+                                                      "payloadBytes":  4194304,
+                                                      "n":  25,
+                                                      "meanUs":  2268.44,
+                                                      "p50Us":  2373.4,
+                                                      "medianUs":  2373.4,
+                                                      "p95Us":  2967.4,
+                                                      "p99Us":  3761.8,
+                                                      "maxUs":  3887.6,
+                                                      "roundTripsPerSec":  441,
+                                                      "duplexMiBPerSec":  3526.653
+                                                  }
+                                              ],
+                                    "rawStdout":  "VectorIPC payload matrix\r\ntopology=separate-helper persistent-channel max_payload=4194304\r\npayload=0 n=20000 mean_us=12.723 median_us=10.400 p95_us=20.700 p99_us=30.200 max_us=345.900 rps=78597 duplex_mib_s=0.000\r\npayload=1 n=15000 mean_us=15.228 median_us=12.300 p95_us=25.400 p99_us=42.800 max_us=450.700 rps=65668 duplex_mib_s=0.125\r\npayload=8 n=15000 mean_us=14.037 median_us=12.300 p95_us=21.300 p99_us=34.300 max_us=305.100 rps=71240 duplex_mib_s=1.087\r\npayload=32 n=15000 mean_us=15.382 median_us=12.400 p95_us=25.300 p99_us=35.800 max_us=255.800 rps=65011 duplex_mib_s=3.968\r\npayload=128 n=15000 mean_us=19.418 median_us=17.700 p95_us=30.300 p99_us=46.700 max_us=497.100 rps=51498 duplex_mib_s=12.573\r\npayload=512 n=12000 mean_us=24.935 median_us=23.700 p95_us=37.800 p99_us=62.700 max_us=1341.900 rps=40104 duplex_mib_s=39.164\r\npayload=1024 n=10000 mean_us=19.772 median_us=17.300 p95_us=32.800 p99_us=49.600 max_us=2087.200 rps=50576 duplex_mib_s=98.781\r\npayload=4096 n=5000 mean_us=31.091 median_us=29.400 p95_us=45.600 p99_us=83.700 max_us=1129.200 rps=32163 duplex_mib_s=251.277\r\npayload=16384 n=2500 mean_us=24.256 median_us=18.300 p95_us=43.700 p99_us=68.500 max_us=249.800 rps=41227 duplex_mib_s=1288.333\r\npayload=65536 n=1000 mean_us=32.315 median_us=32.100 p95_us=52.800 p99_us=72.000 max_us=239.300 rps=30945 duplex_mib_s=3868.161\r\npayload=262144 n=400 mean_us=101.491 median_us=63.900 p95_us=247.300 p99_us=347.200 max_us=498.200 rps=9853 duplex_mib_s=4926.569\r\npayload=1048576 n=100 mean_us=464.818 median_us=442.500 p95_us=582.200 p99_us=678.900 max_us=707.600 rps=2151 duplex_mib_s=4302.759\r\npayload=4194304 n=25 mean_us=2268.440 median_us=2373.400 p95_us=2967.400 p99_us=3761.800 max_us=3887.600 rps=441 duplex_mib_s=3526.653\r\n",
+                                    "rawStderr":  ""
+                                }
+                            ],
+                   "summaryMedianOfRunMedians":  [
+                                                     {
+                                                         "payloadBytes":  0,
+                                                         "n":  20000,
+                                                         "medianOfRunMediansUs":  10.4,
+                                                         "p50Us":  10.4,
+                                                         "medianOfRunP95Us":  20.7,
+                                                         "medianOfRunP99Us":  30.9,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  0.96153846153845812,
+                                                                           "min":  10.3,
+                                                                           "max":  10.4
+                                                                       },
+                                                         "duplexMiBPerSec":  0,
+                                                         "runs":  3
+                                                     },
+                                                     {
+                                                         "payloadBytes":  1,
+                                                         "n":  15000,
+                                                         "medianOfRunMediansUs":  12.4,
+                                                         "p50Us":  12.4,
+                                                         "medianOfRunP95Us":  25.6,
+                                                         "medianOfRunP99Us":  41.3,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  3.2258064516128915,
+                                                                           "min":  12.3,
+                                                                           "max":  12.7
+                                                                       },
+                                                         "duplexMiBPerSec":  0.125,
+                                                         "runs":  3
+                                                     },
+                                                     {
+                                                         "payloadBytes":  8,
+                                                         "n":  15000,
+                                                         "medianOfRunMediansUs":  12.6,
+                                                         "p50Us":  12.6,
+                                                         "medianOfRunP95Us":  26.5,
+                                                         "medianOfRunP99Us":  42.5,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  3.1746031746031633,
+                                                                           "min":  12.3,
+                                                                           "max":  12.7
+                                                                       },
+                                                         "duplexMiBPerSec":  1.087,
+                                                         "runs":  3
+                                                     },
+                                                     {
+                                                         "payloadBytes":  32,
+                                                         "n":  15000,
+                                                         "medianOfRunMediansUs":  12.4,
+                                                         "p50Us":  12.4,
+                                                         "medianOfRunP95Us":  24.7,
+                                                         "medianOfRunP99Us":  35.8,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  1.6129032258064457,
+                                                                           "min":  12.3,
+                                                                           "max":  12.5
+                                                                       },
+                                                         "duplexMiBPerSec":  3.968,
+                                                         "runs":  3
+                                                     },
+                                                     {
+                                                         "payloadBytes":  128,
+                                                         "n":  15000,
+                                                         "medianOfRunMediansUs":  13.4,
+                                                         "p50Us":  13.4,
+                                                         "medianOfRunP95Us":  24.7,
+                                                         "medianOfRunP99Us":  40.6,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  32.835820895522374,
+                                                                           "min":  13.3,
+                                                                           "max":  17.7
+                                                                       },
+                                                         "duplexMiBPerSec":  12.573,
+                                                         "runs":  3
+                                                     },
+                                                     {
+                                                         "payloadBytes":  512,
+                                                         "n":  12000,
+                                                         "medianOfRunMediansUs":  13.2,
+                                                         "p50Us":  13.2,
+                                                         "medianOfRunP95Us":  27.6,
+                                                         "medianOfRunP99Us":  41.6,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  81.060606060606062,
+                                                                           "min":  13,
+                                                                           "max":  23.7
+                                                                       },
+                                                         "duplexMiBPerSec":  39.164,
+                                                         "runs":  3
+                                                     },
+                                                     {
+                                                         "payloadBytes":  1024,
+                                                         "n":  10000,
+                                                         "medianOfRunMediansUs":  12.7,
+                                                         "p50Us":  12.7,
+                                                         "medianOfRunP95Us":  24.7,
+                                                         "medianOfRunP99Us":  39.4,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  37.007874015748044,
+                                                                           "min":  12.6,
+                                                                           "max":  17.3
+                                                                       },
+                                                         "duplexMiBPerSec":  98.781,
+                                                         "runs":  3
+                                                     },
+                                                     {
+                                                         "payloadBytes":  4096,
+                                                         "n":  5000,
+                                                         "medianOfRunMediansUs":  14,
+                                                         "p50Us":  14,
+                                                         "medianOfRunP95Us":  28.2,
+                                                         "medianOfRunP99Us":  50.4,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  112.14285714285714,
+                                                                           "min":  13.7,
+                                                                           "max":  29.4
+                                                                       },
+                                                         "duplexMiBPerSec":  251.277,
+                                                         "runs":  3
+                                                     },
+                                                     {
+                                                         "payloadBytes":  16384,
+                                                         "n":  2500,
+                                                         "medianOfRunMediansUs":  15.7,
+                                                         "p50Us":  15.7,
+                                                         "medianOfRunP95Us":  32.7,
+                                                         "medianOfRunP99Us":  42.9,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  20.382165605095548,
+                                                                           "min":  15.1,
+                                                                           "max":  18.3
+                                                                       },
+                                                         "duplexMiBPerSec":  1288.333,
+                                                         "runs":  3
+                                                     },
+                                                     {
+                                                         "payloadBytes":  65536,
+                                                         "n":  1000,
+                                                         "medianOfRunMediansUs":  21.4,
+                                                         "p50Us":  21.4,
+                                                         "medianOfRunP95Us":  58.2,
+                                                         "medianOfRunP99Us":  82.5,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  56.074766355140191,
+                                                                           "min":  20.1,
+                                                                           "max":  32.1
+                                                                       },
+                                                         "duplexMiBPerSec":  3868.161,
+                                                         "runs":  3
+                                                     },
+                                                     {
+                                                         "payloadBytes":  262144,
+                                                         "n":  400,
+                                                         "medianOfRunMediansUs":  63.9,
+                                                         "p50Us":  63.9,
+                                                         "medianOfRunP95Us":  190.5,
+                                                         "medianOfRunP99Us":  314,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  5.6338028169014214,
+                                                                           "min":  61.3,
+                                                                           "max":  64.9
+                                                                       },
+                                                         "duplexMiBPerSec":  4926.569,
+                                                         "runs":  3
+                                                     },
+                                                     {
+                                                         "payloadBytes":  1048576,
+                                                         "n":  100,
+                                                         "medianOfRunMediansUs":  443.1,
+                                                         "p50Us":  443.1,
+                                                         "medianOfRunP95Us":  633,
+                                                         "medianOfRunP99Us":  733.8,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  22.252313247573916,
+                                                                           "min":  442.5,
+                                                                           "max":  541.1
+                                                                       },
+                                                         "duplexMiBPerSec":  4302.759,
+                                                         "runs":  3
+                                                     },
+                                                     {
+                                                         "payloadBytes":  4194304,
+                                                         "n":  25,
+                                                         "medianOfRunMediansUs":  2185.1,
+                                                         "p50Us":  2185.1,
+                                                         "medianOfRunP95Us":  2967.4,
+                                                         "medianOfRunP99Us":  3527.4,
+                                                         "medianOfRunMeanUs":  null,
+                                                         "p50Spread":  {
+                                                                           "relativeSpreadPct":  18.987689350601809,
+                                                                           "min":  1958.5,
+                                                                           "max":  2373.4
+                                                                       },
+                                                         "duplexMiBPerSec":  3526.653,
+                                                         "runs":  3
+                                                     }
+                                                 ]
+               },
+    "readinessIdle":  {
+                          "wallMs":  25427,
+                          "exitCode":  0,
+                          "timedOut":  false,
+                          "note":  "Short informational run only (max 4 args; cpu-budget arg unreachable upstream). Qualifying idle-CPU evidence is the 300 s run in vector-ipc/docs/BENCHMARKS.md.",
+                          "rawStdout":  "VectorIPC wait_readable idle benchmark\r\nEnvironment: Windows logical processors=24 QPC=10000000 Hz pointer_bits=64\r\nTopology: client channel and idle peer thread in one process; CPU is measured with GetThreadTimes/GetProcessTimes\r\nCPU metric calibration: 1000 ms wall spin -\u003e 1.125 measured CPU/wall ratio (a live counter is expected near 1.0; Windows per-core thread accounting can over-report a spinning thread that migrates, which is why the idle figure below is reported as a bound and cross-checked against a blocked control)\r\nIdle phase: peer sends nothing, n=2 samples of 5000 ms\r\n  correctness: 2/2 timeouts returned VIPC_ERR_TIMEOUT with phase=wait-readable and an open channel\r\n  wall per wait: n=2 min=4999.784 ms median=5003.294 ms p95=4999.784 ms max=5003.294 ms mean=5001.539 ms\r\n  deadline accuracy: median wall/interval=1.0007, worst deviation from the requested 5000 ms = 3.294 ms\r\n  waiter thread CPU: n=2 min=15.625 ms median=15.625 ms p95=15.625 ms max=15.625 ms mean=15.625 ms\r\n  waiter thread CPU share of one core: n=2 min=0.312 % median=0.313 % p95=0.312 % max=0.313 % mean=0.312 %\r\n  process CPU (all threads): n=2 min=15.625 ms median=15.625 ms p95=15.625 ms max=15.625 ms mean=15.625 ms\r\n  CPU counter quantum observed across samples: 15.625 ms (thread CPU is quantised, so the true value lies in [reported, reported+quantum) per sample)\r\n  aggregate over 10.0 s of waiting: waiter thread CPU share of one core = 0.3124% (bounded upper bound 0.6248%)\r\nWake phase: n=41 samples, peer send offset spread over 200 ms\r\n  readiness wake latency: n=41 min=0.079 ms median=8.588 ms p95=17.978 ms max=22.490 ms mean=9.010 ms\r\n  correctness: 41/41 waits returned VIPC_OK and the following receive returned the matching verified frame\r\nIdle CPU budget: conservative upper bound must stay below 2.000% of one core; observed bound=0.6248%\r\n  blocked control: 10.0 s of pure sleeping in the same process with the peer idle -\u003e process CPU=0.000 ms (0.0000% of one core)\r\nVectorIPC wait_readable idle benchmark: PASS\r\n",
+                          "rawStderr":  ""
+                      },
+    "scalingModel":  {
+                         "fitPayloadBytesMin":  16384,
+                         "points":  5,
+                         "slopeUsPerByte":  0.00052693896856169126,
+                         "interceptUs":  -42.95570175438597,
+                         "asymptoticDuplexMiBPerSec":  3619.6765595429629,
+                         "note":  "Least-squares fit of median RTT vs payload (each way) for payloads \u003e=16KiB; exploratory overhead model, not a throughput guarantee."
+                     },
+    "comparison":  {
+                       "status":  "compared",
+                       "baselineJson":  "C:\\Users\\slooshied\\WebstormProjects\\task\\docs\\coordination\\vectoripc\\baseline-results-2026-12-13T20-15-31-241Z.json",
+                       "baselineSha256":  "888999c6ee746ea769941beb7b7a1f2d856eb6f8adecfc6c64ce5ebe4dd035fc",
+                       "baselineTool":  "task/scripts/bench-vectoripc-baseline.mjs",
+                       "baselineSemantics":  "Separate helper process, one persistent VectorIPC channel, REQUEST-\u003eecho RESPONSE, in-bench memcmp gate (per baseline JSON header). Exact payloadBytes (each-way echo) join only.",
+                       "rows":  [
+                                    {
+                                        "payloadBytes":  0,
+                                        "nativeMedianOfRunMediansUs":  10.4,
+                                        "baselineMedianOfRunMediansUs":  12.2,
+                                        "ratioNativeOverBaseline":  0.85245901639344268,
+                                        "deltaPct":  -14.754098360655732,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  0.88085106382978717,
+                                        "ratioP99":  0.88793103448275867
+                                    },
+                                    {
+                                        "payloadBytes":  1,
+                                        "nativeMedianOfRunMediansUs":  12.4,
+                                        "baselineMedianOfRunMediansUs":  13.3,
+                                        "ratioNativeOverBaseline":  0.93233082706766912,
+                                        "deltaPct":  -6.7669172932330879,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  0.89198606271777015,
+                                        "ratioP99":  0.9037199124726476
+                                    },
+                                    {
+                                        "payloadBytes":  8,
+                                        "nativeMedianOfRunMediansUs":  12.6,
+                                        "baselineMedianOfRunMediansUs":  13,
+                                        "ratioNativeOverBaseline":  0.96923076923076923,
+                                        "deltaPct":  -3.0769230769230771,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  0.977859778597786,
+                                        "ratioP99":  1.0981912144702841
+                                    },
+                                    {
+                                        "payloadBytes":  32,
+                                        "nativeMedianOfRunMediansUs":  12.4,
+                                        "baselineMedianOfRunMediansUs":  12.7,
+                                        "ratioNativeOverBaseline":  0.97637795275590555,
+                                        "deltaPct":  -2.3622047244094446,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  0.9427480916030534,
+                                        "ratioP99":  0.93717277486910977
+                                    },
+                                    {
+                                        "payloadBytes":  128,
+                                        "nativeMedianOfRunMediansUs":  13.4,
+                                        "baselineMedianOfRunMediansUs":  14.6,
+                                        "ratioNativeOverBaseline":  0.9178082191780822,
+                                        "deltaPct":  -8.21917808219178,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  0.78913738019169322,
+                                        "ratioP99":  0.8302658486707567
+                                    },
+                                    {
+                                        "payloadBytes":  512,
+                                        "nativeMedianOfRunMediansUs":  13.2,
+                                        "baselineMedianOfRunMediansUs":  22,
+                                        "ratioNativeOverBaseline":  0.6,
+                                        "deltaPct":  -40,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  0.53076923076923077,
+                                        "ratioP99":  0.47219069239500572
+                                    },
+                                    {
+                                        "payloadBytes":  1024,
+                                        "nativeMedianOfRunMediansUs":  12.7,
+                                        "baselineMedianOfRunMediansUs":  13.5,
+                                        "ratioNativeOverBaseline":  0.94074074074074066,
+                                        "deltaPct":  -5.9259259259259345,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  0.98406374501992022,
+                                        "ratioP99":  1.0706521739130435
+                                    },
+                                    {
+                                        "payloadBytes":  4096,
+                                        "nativeMedianOfRunMediansUs":  14,
+                                        "baselineMedianOfRunMediansUs":  14,
+                                        "ratioNativeOverBaseline":  1,
+                                        "deltaPct":  0,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  0.97241379310344822,
+                                        "ratioP99":  1.1775700934579441
+                                    },
+                                    {
+                                        "payloadBytes":  16384,
+                                        "nativeMedianOfRunMediansUs":  15.7,
+                                        "baselineMedianOfRunMediansUs":  18.1,
+                                        "ratioNativeOverBaseline":  0.867403314917127,
+                                        "deltaPct":  -13.259668508287303,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  1.0186915887850467,
+                                        "ratioP99":  0.975
+                                    },
+                                    {
+                                        "payloadBytes":  65536,
+                                        "nativeMedianOfRunMediansUs":  21.4,
+                                        "baselineMedianOfRunMediansUs":  24.2,
+                                        "ratioNativeOverBaseline":  0.884297520661157,
+                                        "deltaPct":  -11.570247933884303,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  0.86350148367952517,
+                                        "ratioP99":  0.81602373887240365
+                                    },
+                                    {
+                                        "payloadBytes":  262144,
+                                        "nativeMedianOfRunMediansUs":  63.9,
+                                        "baselineMedianOfRunMediansUs":  67.5,
+                                        "ratioNativeOverBaseline":  0.94666666666666666,
+                                        "deltaPct":  -5.3333333333333339,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  0.80278128950695316,
+                                        "ratioP99":  1.1506046170758522
+                                    },
+                                    {
+                                        "payloadBytes":  1048576,
+                                        "nativeMedianOfRunMediansUs":  443.1,
+                                        "baselineMedianOfRunMediansUs":  556.2,
+                                        "ratioNativeOverBaseline":  0.796655879180151,
+                                        "deltaPct":  -20.334412081984897,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  0.61587857559836545,
+                                        "ratioP99":  0.57458303969931879
+                                    },
+                                    {
+                                        "payloadBytes":  4194304,
+                                        "nativeMedianOfRunMediansUs":  2185.1,
+                                        "baselineMedianOfRunMediansUs":  2391.2,
+                                        "ratioNativeOverBaseline":  0.91380896620943464,
+                                        "deltaPct":  -8.6191033790565363,
+                                        "band":  "within-1.25x",
+                                        "ratioP95":  0.899402903646228,
+                                        "ratioP99":  1.0116439141906619
+                                    }
+                                ],
+                       "cold":  {
+                                    "label":  "helper spawn -\u003e connected",
+                                    "nativeMedianOfRunMediansUs":  28105.2,
+                                    "baselineMedianOfRunMediansUs":  28827.8,
+                                    "ratioNativeOverBaseline":  0.974933917954197,
+                                    "note":  "Cold = bench helper-process spawn -\u003e connected (n=25/run in ping_bench). Not Task cold start."
+                                }
+                   },
+    "limitations":  [
+                        "Single host, single Windows session, separate helper process per bench run; scheduler/background load (incl. concurrent swarm peers) can shift microsecond-scale results - treat cross-run ratios \u003e2x as drift-review, not verdicts.",
+                        "ping_bench emits no p99 (null); use matrix p99.",
+                        "Parent-only CPU under-counts total CPU; helper-process CPU not captured.",
+                        "No allocation instrumentation in canonical benches.",
+                        "Short readiness-idle run (if used) is informational; qualifying idle evidence is the 300 s canonical run.",
+                        "Equivalence vs baseline is exact-payloadBytes echo only; it says nothing about Task JSON-payload semantics (12KiB/128KiB product caps, token handshake) which stay in the app layer."
+                    ]
+}

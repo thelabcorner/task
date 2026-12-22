@@ -1,0 +1,26 @@
+--- a/src/lib/monitor-graph-hydration.ts
++++ b/src/lib/monitor-graph-hydration.ts
+@@ -183,15 +183,19 @@
+     // Live frames can have per-core data that older native recorder versions
+     // did not store. Never overwrite those measured per-core values with gaps.
+-    if (old.logicalCpuUsage.some(Number.isFinite) &&
+-      !point.logicalCpuUsage.some(Number.isFinite)) {
+-      continue;
+-    }
++    // But do NOT skip the whole merge: the replay may still carry measured
++    // Utility, reduced-cadence provenance and the monotonic capture clock.
++    const logicalCpuUsage =
++      old.logicalCpuUsage.some(Number.isFinite) &&
++      !point.logicalCpuUsage.some(Number.isFinite)
++        ? old.logicalCpuUsage
++        : point.logicalCpuUsage;
+     // The same sequence can arrive once as a replay and once as a live frame.
+     // Keep a measured Utility reading if only one side has it, and never
+     // downgrade a genuine reduced-cadence sample to "normal".
+     items.set(point.sequence, {
+       ...point,
++      logicalCpuUsage,
+       cpuUtility: Number.isFinite(point.cpuUtility) ? point.cpuUtility : old.cpuUtility,
+       capturedMonoMs: point.capturedMonoMs > 0 ? point.capturedMonoMs : old.capturedMonoMs,
+       reducedCadence: point.reducedCadence || old.reducedCadence,
+     });

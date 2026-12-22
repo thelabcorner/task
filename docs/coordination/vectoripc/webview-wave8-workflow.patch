@@ -1,0 +1,10 @@
+diff --git a/.github/workflows/ui.yml b/.github/workflows/ui.yml
+--- a/.github/workflows/ui.yml
++++ b/.github/workflows/ui.yml
+@@ -41,4 +41,6 @@
+       - name: Browser-only UX smoke (hosted GitHub runner)
+         run: pnpm test:ui
++      - name: HTML port open actions (hosted GitHub runner)
++        run: pnpm test:html-ports
+       - name: Startup and render recovery (hosted GitHub runner)
+         run: pnpm test:ui:startup

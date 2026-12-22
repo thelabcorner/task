@@ -1,0 +1,95 @@
+{
+    "kind":  "task-native-webview2-uia",
+    "passed":  true,
+    "process":  {
+                    "Pid":  83756,
+                    "CreatedFiletime":  "134380013175439716",
+                    "Hwnd":  66528210,
+                    "Title":  "Task — System Monitor"
+                },
+    "summary":  {
+                    "rawNodesScanned":  609,
+                    "rawNodeBudgetExhausted":  false,
+                    "appDocumentRoots":  1,
+                    "appNodes":  429,
+                    "appNamedButtons":  47,
+                    "rawControlElements":  247,
+                    "controlViewNodes":  265,
+                    "controlViewButtons":  47,
+                    "providerErrors":  0,
+                    "missingRequiredNavigation":  [
+
+                                                  ],
+                    "durationMs":  1082.28
+                },
+    "navigation":  {
+                       "attempted":  true,
+                       "visits":  [
+                                      {
+                                          "workspace":  "Performance",
+                                          "visible":  true,
+                                          "appNodes":  470,
+                                          "appNamedButtons":  70
+                                      },
+                                      {
+                                          "workspace":  "Flight Recorder",
+                                          "visible":  true,
+                                          "appNodes":  546,
+                                          "appNamedButtons":  48
+                                      },
+                                      {
+                                          "workspace":  "Services",
+                                          "visible":  true,
+                                          "appNodes":  410,
+                                          "appNamedButtons":  23
+                                      },
+                                      {
+                                          "workspace":  "Startup apps",
+                                          "visible":  true,
+                                          "appNodes":  106,
+                                          "appNamedButtons":  22
+                                      },
+                                      {
+                                          "workspace":  "Settings",
+                                          "visible":  true,
+                                          "appNodes":  185,
+                                          "appNamedButtons":  29
+                                      }
+                                  ],
+                       "restoredProcesses":  true,
+                       "error":  null
+                   },
+    "afterPerformance":  {
+                             "rawNodesScanned":  365,
+                             "rawNodeBudgetExhausted":  false,
+                             "appDocumentRoots":  1,
+                             "appNodes":  185,
+                             "appNamedButtons":  29,
+                             "rawControlElements":  122,
+                             "controlViewNodes":  140,
+                             "controlViewButtons":  29,
+                             "providerErrors":  0,
+                             "missingRequiredNavigation":  [
+
+                                                           ],
+                             "durationMs":  389.93
+                         },
+    "afterRestore":  {
+                         "rawNodesScanned":  609,
+                         "rawNodeBudgetExhausted":  false,
+                         "appDocumentRoots":  1,
+                         "appNodes":  429,
+                         "appNamedButtons":  47,
+                         "rawControlElements":  247,
+                         "controlViewNodes":  265,
+                         "controlViewButtons":  47,
+                         "providerErrors":  0,
+                         "missingRequiredNavigation":  [
+
+                                                       ],
+                         "durationMs":  884.96
+                     },
+    "warnings":  [
+
+                 ]
+}

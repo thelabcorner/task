@@ -1,0 +1,31 @@
+{
+  "schema": "task-vectoripc-frozen-expected/1",
+  "dataset": "frozen",
+  "seedIdentity": {
+    "algorithm": "LCG state=state*6364136223846793005+1442695040888963407; value=state>>33; initial 0x5EED202612130001",
+    "snapshotSequence": 424242,
+    "capturedAt": 2000000000000,
+    "capturedMonoMs": 123456789,
+    "rows": 120,
+    "row17Pid": 5119,
+    "row17CreationTicks": "133500000070000133",
+    "provenance": "agent_bridge::frozen_snapshot() via diagnostics fixture Monitor (no sampler); snapshotAgeMs saturates to 0 at fixed future captured_at"
+  },
+  "canonicalization": "MCP structuredContent -> JSON dumps sort_keys=true separators=(',',':') ensure_ascii=false -> SHA-256. No normalization in frozen mode (volatileKeys=[]).",
+  "expectedDigestsSha256": {
+    "status": "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+    "findProcesses proc-01": "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+    "inspectProcess pid5119": "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+    "recentHistory limit1": "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d"
+  },
+  "verifiedArms": {
+    "pinnedFixtureExeSha256": "842829F928D55A38E1D2ADC40885E79B8446B8BDC9BBEBF49F26CD2E01B8608F",
+    "pinnedClientExeSha256": "72A58F87C18C29B45698B607B00FE2CD95F4041EDEB1E712923F13D6A62C5DFB",
+    "candidateFixtureExeSha256": "B913CA64BC9EBCABA5AE686E630BBA882096AD33F2374FF5725616372A7F5261",
+    "supersededStagedClientExeSha256DoNotUseForTiming": "00C8E6B751AC8DCF508C0F026CC040857EB36982073DFF39179DA1D3C1B9950E",
+    "unifiedCandidateFixtureExeSha256": "B913CA64BC9EBCABA5AE686E630BBA882096AD33F2374FF5725616372A7F5261",
+    "unifiedCandidateClientExeSha256": "76E1BF8D80024F3F8538AC08A9CB5058A6727548C32BB5E6135E3D307051A9E0",
+    "unifiedCandidateNote": "SINGLE candidate identity for equality+timing: fixture B913CA64... (= candidateFixtureExeSha256 above) + client 76E1BF8D... from one tree (%TEMP%\\wave11-cand: current src-tauri+agent-mcp+candidate crates, one target). Staged client 00C8E6B7 and staged fixture timing exe 521EFEC4... are superseded earlier identities - do not benchmark them as 'candidate'. Timing reruns must use the unified pair. Independent legacy+vectoripc processes per build; all 4 digests equal across arms AND equal to expectedDigests above (pinned and unified candidate).",
+    "result": "independent legacy+vectoripc processes per build; all 4 digests equal across arms AND equal to expectedDigests above (pinned and candidate)"
+  }
+}

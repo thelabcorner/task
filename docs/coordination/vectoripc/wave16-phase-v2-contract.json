@@ -1,0 +1,284 @@
+{
+  "schema": "vectoripc-parity-fixture/1",
+  "fixtureKind": "headless-process-fixture",
+  "topology": "separate-server-and-client-processes",
+  "endpoint": "task.snapshot",
+  "features": [
+    "vectoripc"
+  ],
+  "dataset": {
+    "seed": "0x5EED202612130001",
+    "generation": "424242",
+    "equalityMode": "frozen",
+    "volatileFields": [],
+    "fingerprint": "72904c32a77762ba3372ee1bc3647da6b61233dfae1ba8f115c3112f434245d1"
+  },
+  "composition": "Isolated hardened 0.1.4 derivative; real frozen Task Monitor, separate MCP client; experimental only, not upstream release or hosted Task.",
+  "modes": {
+    "legacy": {
+      "server": {
+        "argv": [
+          "W:\\Dev\\task-vipc-014-1U1Xfz\\src-tauri\\target\\debug\\task-vectoripc-fixture.exe",
+          "--transport",
+          "legacy",
+          "--ready-file",
+          "fixture-legacy.ready.json",
+          "--pid-file",
+          "fixture-legacy.pid",
+          "--token-file",
+          "fixture-legacy.token",
+          "--legacy-pipe-file",
+          "fixture-legacy.legacy-pipe",
+          "--health-file",
+          "fixture-legacy.health.json",
+          "--dataset",
+          "frozen"
+        ],
+        "pidFile": "fixture-legacy.pid",
+        "readyFile": "fixture-legacy.ready.json",
+        "tokenFile": "fixture-legacy.token",
+        "legacyPipeFile": "fixture-legacy.legacy-pipe",
+        "health": {
+          "file": "fixture-legacy.health.json"
+        }
+      },
+      "env": {
+        "BENCH_MCP_EXE": "W:\\Dev\\task-vipc-014-1U1Xfz\\agent-mcp\\target\\debug\\task-mcp.exe"
+      }
+    },
+    "vectoripc": {
+      "server": {
+        "argv": [
+          "W:\\Dev\\task-vipc-014-1U1Xfz\\src-tauri\\target\\debug\\task-vectoripc-fixture.exe",
+          "--transport",
+          "vectoripc",
+          "--ready-file",
+          "fixture-vectoripc.ready.json",
+          "--pid-file",
+          "fixture-vectoripc.pid",
+          "--token-file",
+          "fixture-vectoripc.token",
+          "--legacy-pipe-file",
+          "fixture-vectoripc.legacy-pipe",
+          "--health-file",
+          "fixture-vectoripc.health.json",
+          "--dataset",
+          "frozen"
+        ],
+        "pidFile": "fixture-vectoripc.pid",
+        "readyFile": "fixture-vectoripc.ready.json",
+        "tokenFile": "fixture-vectoripc.token",
+        "health": {
+          "file": "fixture-vectoripc.health.json"
+        }
+      },
+      "env": {
+        "BENCH_MCP_EXE": "W:\\Dev\\task-vipc-014-1U1Xfz\\agent-mcp\\target\\debug\\task-mcp.exe",
+        "TASK_MCP_PHASE_TIMING": "1"
+      }
+    }
+  },
+  "idle": {
+    "hold": {
+      "legacy": {
+        "kind": "engaged-mcp",
+        "intervalMs": 5000,
+        "argv": [
+          "node",
+          "C:\\Users\\slooshied\\WebstormProjects\\task\\scripts\\bench-vectoripc-engaged-hold.mjs",
+          "{mode}",
+          "{endpoint}",
+          "{legacyPipe}",
+          "{proofFile}",
+          "5000"
+        ]
+      },
+      "vectoripc": {
+        "kind": "engaged-mcp",
+        "intervalMs": 5000,
+        "argv": [
+          "node",
+          "C:\\Users\\slooshied\\WebstormProjects\\task\\scripts\\bench-vectoripc-engaged-hold.mjs",
+          "{mode}",
+          "{endpoint}",
+          "{legacyPipe}",
+          "{proofFile}",
+          "5000"
+        ]
+      }
+    },
+    "note": "Task real agent-mcp client holds one persistent stdio session and refreshes authenticated task_status every 5s (well below the 30s server engaged-idle expiry). Proof is generated per block into restricted TEMP scratch; a missing, stale, failed, or disconnected heartbeat invalidates engaged-idle qualification. This is periodic engaged refresh, NOT a zero-traffic idle and NOT an application's hosted UI test."
+  },
+  "client": {
+    "argv": [
+      "node",
+      "C:\\Users\\slooshied\\WebstormProjects\\task\\scripts\\bench-vectoripc-native-parity-driver.mjs",
+      "{mode}",
+      "{op}",
+      "{count}",
+      "{out}",
+      "{seed}",
+      "{endpoint}",
+      "{label}",
+      "{legacyPipe}",
+      "{paramsJson}"
+    ]
+  },
+  "workloads": [
+    {
+      "op": "status",
+      "label": "status",
+      "count": 30,
+      "params": {
+        "benchEquality": "frozen",
+        "benchVolatileKeys": [],
+        "benchExpectedDigests": [
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02",
+          "4f247c0773ee1a2d9e94517cc4504f60381e128728a7d37c7584ffad85f4ce02"
+        ]
+      }
+    },
+    {
+      "op": "findProcesses",
+      "label": "findProcesses-proc-01",
+      "count": 20,
+      "params": {
+        "query": "proc-01",
+        "benchEquality": "frozen",
+        "benchVolatileKeys": [],
+        "benchExpectedDigests": [
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8",
+          "5dd400b0dcee87e4f7a76baa20490cd930227d618f062ea4c6f0acf6bec660e8"
+        ]
+      }
+    },
+    {
+      "op": "inspectProcess",
+      "label": "inspectProcess-5119",
+      "count": 20,
+      "params": {
+        "pid": 5119,
+        "expectedCreationTicks": "133500000070000133",
+        "benchEquality": "frozen",
+        "benchVolatileKeys": [],
+        "benchExpectedDigests": [
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be",
+          "643a204594d9191d020f5c7e14572b2a0f68ea8bb99d4089539f2b49311ab8be"
+        ]
+      }
+    },
+    {
+      "op": "recentHistory",
+      "label": "recentHistory-1",
+      "count": 20,
+      "params": {
+        "limit": 1,
+        "benchEquality": "frozen",
+        "benchVolatileKeys": [],
+        "benchExpectedDigests": [
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d",
+          "ec4d8f05a54c623d67393fa9499bb7005c279fc80649fea135a6edf868ece21d"
+        ]
+      }
+    }
+  ],
+  "candidateProvenance": {
+    "status": "EXPERIMENTAL_COMMITTED_BRANCH_NOT_RELEASE",
+    "sourceCommit": "940d7ce8c8487c655b66c8a504c85206a5802814",
+    "candidateBaseCommit": "ed040a3863985b13ce25989210472b4cab96bea7",
+    "stageVersion": "0.1.4",
+    "shippingVersion": "0.1.3",
+    "shippingUnchanged": true,
+    "nativeSha256": "02231a5afd6f7081156652657334aba0dfba43ccd798e3e86ae2d6ef6a508b37",
+    "stageReceiptSha256": "9b7ac09eeb5dc1ddd9ba48bf1403634561e4284c85b13421715e17606abbad4a",
+    "oracleSha256": "72904c32a77762ba3372ee1bc3647da6b61233dfae1ba8f115c3112f434245d1",
+    "fixtureExeSha256": "a0eebe0a6590e91ebc55eeba1be2eda176b9f45eec12c0261ab8881e3cab0640",
+    "mcpExeSha256": "5073f158e831f703094567b685044dd7fc21943e9a3fdd213489d3b285a8a2ff",
+    "driverSha256": "e5cfde44c8f44dfc3fff1e78794d23148717121eb8fbaa21b834cea50348aadb",
+    "holderSha256": "80c4b884467692be53dc46718982b7f6e43d63c38a5d1225f5b339362e3a611a",
+    "qualificationHarnessSha256": "677e04dd0219bca5f71eb4a9e0b0ebcb1e794df8fffc88ef816058ec75ee766e",
+    "phaseTimingEnabled": true
+  }
+}

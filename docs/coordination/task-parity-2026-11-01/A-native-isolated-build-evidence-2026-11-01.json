@@ -1,0 +1,35 @@
+{
+  "mode": "Build",
+  "status": "PASS",
+  "buildExit": 0,
+  "buildDuration": "5m47s",
+  "identifier": "dev.thelabcorner.task.isolatedtest",
+  "identifierSource": "C:/Users/slooshied/WebstormProjects/task/src-tauri/tauri.isolated-test.conf.json",
+  "configSha256": "2AC1E16174B311513F6C393E3F83981D3FA139A0ACA4D09B8ED399EE43817FEA",
+  "sourceHash": "76FEA1ED8A991EB3AA7C7D2E7B9FCA17EE8F4C1BB8D1964F69EAEF68828F0D25",
+  "testExe": "C:/Users/slooshied/WebstormProjects/task/src-tauri/target/a-isolated-test/release/task.exe",
+  "testExeSha256": "A610410EDAA08B82E310F8226C7E3F7AABECF56BE9911A3197A490E3B848D664",
+  "testExeSize": 11059712,
+  "binaryIdentifierProbe": {
+    "isolatedIdentifierPresent": true,
+    "probeMethod": "UTF-8 byte scan of built task.exe for the exact isolated identifier"
+  },
+  "measureCommand": "powershell -NoProfile -File scripts\\a-native-isolated-harness.ps1 -Mode Measure -AuthorizeLaunch -ExpectedSourceHash 76FEA1ED8A991EB3AA7C7D2E7B9FCA17EE8F4C1BB8D1964F69EAEF68828F0D25 -ExpectedExeSha256 A610410EDAA08B82E310F8226C7E3F7AABECF56BE9911A3197A490E3B848D664",
+  "firstAttempt": {
+    "status": "FAIL",
+    "command": "powershell.exe -NoProfile -File scripts\\a-native-isolated-harness.ps1 -Mode Build -AuthorizeBuild -ExpectedSourceHash 76FEA1ED...0D25 (harness invoked `pnpm exec tauri build`)",
+    "error": "Tauri CLI could not find cargo: failed to run 'cargo metadata' ... program not found",
+    "resolution": "Harness-only fix: invoke the repository's `pnpm tauri` wrapper (scripts/tauri.mjs adds the cargo executable to PATH). No config, source, or dist change; sourceHash remained 76FEA1ED...0D25.",
+    "buildLog": "C:/Users/slooshied/.local/share/openfork/tool-output/job-output/job_a-iso-build.log"
+  },
+  "successfulBuildLog": "C:/Users/slooshied/.local/share/openfork/tool-output/job-output/job_a-iso-build2.log",
+  "postBuildPreflight": {
+    "sourceHash": "76FEA1ED8A991EB3AA7C7D2E7B9FCA17EE8F4C1BB8D1964F69EAEF68828F0D25",
+    "realProfileEntryCount": 10578,
+    "realProfileSnapshotHash": "EF9D5BC2C57FC93219FB66EF804A79E4E776C1B0019C7A66753A75154382297B",
+    "isolatedLocalExists": false,
+    "isolatedRoamingExists": false
+  },
+  "measureExecutedByA": false,
+  "note": "Build only. Measure is reserved for independent F execution with the exact exe hash above. Identifier isolation covers Tauri-managed paths; residual per-user paths are documented and not exercised."
+}

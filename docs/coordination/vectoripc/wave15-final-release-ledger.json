@@ -1,0 +1,148 @@
+{
+  "schema": "task-vectoripc-release-gate-ledger/1",
+  "verdict": "NOT_RELEASE_CERTIFIED",
+  "readyForShipping": false,
+  "stage": "W:\\Dev\\task-vipc-014-tPwDgm",
+  "experimentalSourceSha256": "19587dff6f65071b5ed47595603450f2dfab8ae2611a4a942984bc2a34e5d88a",
+  "shippingSourceSha256": "d387773a6ff510a866d5d4c3c1c768de4e7b19b359c67a8d161664aeb4def1ee",
+  "testsPassed": 5,
+  "gatesBlocked": 7,
+  "gates": [
+    {
+      "id": "B3.isolated-source-and-unchanged-vendor",
+      "status": "PASS",
+      "description": "The uncommitted hardened candidate is source-pinned and the shipping vendor is unchanged",
+      "experimentalNativeSha256": "19587dff6f65071b5ed47595603450f2dfab8ae2611a4a942984bc2a34e5d88a",
+      "shippingNativeSha256": "d387773a6ff510a866d5d4c3c1c768de4e7b19b359c67a8d161664aeb4def1ee",
+      "experimentalRelease": false
+    },
+    {
+      "id": "B3.test-binaries",
+      "status": "PASS",
+      "description": "Both Task test binaries exist in isolated stage; not installer/shipping proof",
+      "fixtureSha256": "a6c52ec69578e60df1c3104e7f7489ea82bad948aed4932371fd8234baecbb43",
+      "clientSha256": "31c0edd04eee80b8e35576ca7a1f91dcb74b09fa9b679151dacf1ca5fda118e4"
+    },
+    {
+      "id": "B6.exact-frozen-MCP-response-equality",
+      "status": "PASS",
+      "description": "Real separate-process Task dispatcher verified identical SHA-256 response digests under a frozen dataset",
+      "verifiedSamples": 1080,
+      "expectedSamples": 1080,
+      "verifiedWorkloadRuns": 48,
+      "scope": "headless diagnostics fixture only; not production sampler or WebView"
+    },
+    {
+      "id": "B6.real-live-workload-conformance",
+      "status": "PASS",
+      "description": "LIVE Task Monitor ABBAx3 runs are correct but not exact response equality",
+      "blocks": 24
+    },
+    {
+      "id": "B6.p95-at-least-30pct-all-frozen-workloads",
+      "status": "BLOCKED",
+      "description": "Proposed 30% p95 threshold must pass for every frozen workload; no cherry-picking",
+      "measurements": [
+        {
+          "label": "status",
+          "legacyP95Us": 1876.4000000000037,
+          "vectoripcP95Us": 1410.2999999999995,
+          "improvementPct": 24.84,
+          "meets30Pct": false
+        },
+        {
+          "label": "findProcesses-proc-01",
+          "legacyP95Us": 3007.8500000000013,
+          "vectoripcP95Us": 2450.1000000000063,
+          "improvementPct": 18.54,
+          "meets30Pct": false
+        },
+        {
+          "label": "inspectProcess-5119",
+          "legacyP95Us": 1999.0000000000023,
+          "vectoripcP95Us": 1752.0999999999985,
+          "improvementPct": 12.35,
+          "meets30Pct": false
+        },
+        {
+          "label": "recentHistory-1",
+          "legacyP95Us": 2909.2999999999984,
+          "vectoripcP95Us": 2163.199999999996,
+          "improvementPct": 25.65,
+          "meets30Pct": false
+        }
+      ],
+      "sampleScope": "debug/headless; limited samples, independent repeat required"
+    },
+    {
+      "id": "B6.application-engaged-300s-both-transports",
+      "status": "PASS",
+      "description": "Headless real MCP sessions maintained authenticated 5s heartbeats for >=300s each; NOT full desktop app or zero-traffic idle",
+      "rows": [
+        {
+          "mode": "legacy",
+          "qualifying": true,
+          "wallMs": 300543,
+          "successfulHeartbeats": 60,
+          "serverCpuDeltaSec": 0.515625,
+          "mcpClientCpuDeltaSec": 0.046875,
+          "maxHeartbeatAgeMs": 5003
+        },
+        {
+          "mode": "vectoripc",
+          "qualifying": true,
+          "wallMs": 300856,
+          "successfulHeartbeats": 60,
+          "serverCpuDeltaSec": 0.515625,
+          "mcpClientCpuDeltaSec": 0.09375,
+          "maxHeartbeatAgeMs": 4995
+        }
+      ]
+    },
+    {
+      "id": "B1.canonical-upstream-tag-ratified",
+      "status": "BLOCKED",
+      "description": "Official native commit, semantic contract and version/tag independent ratification",
+      "reason": "No authoritative same-source production or hosted release artifact supplied; cannot infer certification"
+    },
+    {
+      "id": "B3.shipping-vendor-release-pin-and-installer",
+      "status": "BLOCKED",
+      "description": "Reproducible vendor re-pin and signed/packaged installer proof",
+      "reason": "No authoritative same-source production or hosted release artifact supplied; cannot infer certification"
+    },
+    {
+      "id": "B4.production-contention-saturation-and-H5-H6",
+      "status": "BLOCKED",
+      "description": "Production 4-client saturation, shutdown, crash and generation-fence under load",
+      "reason": "No authoritative same-source production or hosted release artifact supplied; cannot infer certification"
+    },
+    {
+      "id": "B6.release-quality-p99-CPU-allocations",
+      "status": "BLOCKED",
+      "description": "Quiet-host long-run p99, CPU, allocations and memory regression envelope",
+      "reason": "No authoritative same-source production or hosted release artifact supplied; cannot infer certification"
+    },
+    {
+      "id": "B7.in-app-E2E",
+      "status": "BLOCKED",
+      "description": "Shipped Tauri/WebView2 app tested end-to-end instead of headless diagnostics",
+      "reason": "No authoritative same-source production or hosted release artifact supplied; cannot infer certification"
+    },
+    {
+      "id": "B8.hosted-CI-green",
+      "status": "BLOCKED",
+      "description": "Windows hosted CI actually executed and passed for the exact release candidate",
+      "reason": "No authoritative same-source production or hosted release artifact supplied; cannot infer certification"
+    }
+  ],
+  "provenance": {
+    "stageSource": "UNCOMMITTED_EXPERIMENT",
+    "officialUpstreamTagVerified": false,
+    "shippingVendorModified": false,
+    "noNetworkOrAppChanges": true,
+    "frozenInputSha256": "af82113bfaa758c1d9790b84919dc0368d81fa87d55b90e4cac69063c2f1d270",
+    "liveInputSha256": "4a12783273364be016236fb3df02cb47890194858db2c08a9d302d9c43791156",
+    "idleInputSha256": "6932150b9be3f101dcc4e7327d20c9ee705320457a7cc97b46cdac4b481f6506"
+  }
+}

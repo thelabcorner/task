@@ -1,0 +1,271 @@
+{
+  "schema": "task-vectoripc-release-gate-ledger/1",
+  "verdict": "NOT_RELEASE_CERTIFIED",
+  "readyForShipping": false,
+  "stage": "W:\\Dev\\task-vipc-014-37kjgo",
+  "experimentalSourceSha256": "f4bbbfe1682c7d6dd8ad4422aa9ef7568b15073e7968e2626ff038aa8867ce5a",
+  "shippingSourceSha256": "d387773a6ff510a866d5d4c3c1c768de4e7b19b359c67a8d161664aeb4def1ee",
+  "testsPassed": 4,
+  "gatesBlocked": 8,
+  "gates": [
+    {
+      "id": "B3.isolated-source-and-unchanged-vendor",
+      "status": "PASS",
+      "description": "The experimental candidate is source-pinned and the shipping vendor is unchanged",
+      "experimentalNativeSha256": "f4bbbfe1682c7d6dd8ad4422aa9ef7568b15073e7968e2626ff038aa8867ce5a",
+      "shippingNativeSha256": "d387773a6ff510a866d5d4c3c1c768de4e7b19b359c67a8d161664aeb4def1ee",
+      "experimentalRelease": false
+    },
+    {
+      "id": "B3.test-binaries",
+      "status": "PASS",
+      "description": "Both Task test binaries exist in isolated stage; not installer/shipping proof",
+      "fixtureSha256": "ed2aae037337accf3eb8da39752cc39b18b4bfee434a96b6c2a234802fb1b02a",
+      "clientSha256": "6ede00e1f31fb81d0534bb0f594b84d36fb2102302f21b18e31997627d503360"
+    },
+    {
+      "id": "B6.exact-frozen-MCP-response-equality",
+      "status": "PASS",
+      "description": "Real separate-process Task dispatcher verified identical SHA-256 response digests under a frozen dataset",
+      "verifiedSamples": 1080,
+      "expectedSamples": 1080,
+      "verifiedWorkloadRuns": 48,
+      "scope": "headless diagnostics fixture only; not production sampler or WebView"
+    },
+    {
+      "id": "B6.real-live-workload-conformance",
+      "status": "PASS",
+      "description": "LIVE Task Monitor ABBAx3 runs are correct but not exact response equality",
+      "blocks": 24
+    },
+    {
+      "id": "B6.performance-policy-v2-production-qualification",
+      "status": "BLOCKED",
+      "description": "Policy v2: p95/p99 non-inferiority plus meaningful benefit and production-grade repeatability/resources. The historical 30% on EVERY workload is diagnostic only.",
+      "policy": {
+        "maxP95RelativeRegression": 0.1,
+        "maxP95AbsoluteRegressionUs": 250,
+        "maxP99RelativeRegression": 0.2,
+        "maxP99AbsoluteRegressionUs": 500,
+        "minMeaningfulP95Improvement": 0.15,
+        "minMeaningfullyImprovedWorkloads": 2,
+        "minReleaseCycles": 5,
+        "minReleaseSamplesPerModePerWorkload": 1000,
+        "minCycleConformanceFraction": 0.8
+      },
+      "frozenIntegrityPass": true,
+      "provisionalFrozenPass": true,
+      "historical30PctAllWorkloads": false,
+      "liveConformance": true,
+      "productionEvidenceQualified": false,
+      "reasons": [
+        "ABBA-cycle stability <80% for at least one operation",
+        "need >=5 independent ABBA cycles",
+        "need >=1000 samples per arm/workload for interpretable p99",
+        "release binary, quiet host, p99, CPU, allocation, memory, and load evidence not independently certified"
+      ],
+      "measurements": [
+        {
+          "label": "status",
+          "legacyP95Us": 2582.000000000001,
+          "vectoripcP95Us": 1827.1000000000015,
+          "legacyP99Us": 2940.2000000000007,
+          "vectoripcP99Us": 2224.2000000000035,
+          "p95BoundUs": 2840.200000000001,
+          "p99BoundUs": 3528.2400000000007,
+          "p95ImprovementPct": 29.237025561580133,
+          "p95Noninferior": true,
+          "p99Noninferior": true,
+          "meaningfulImprovement": true,
+          "legacy30PctReached": false,
+          "samplesPerMode": 180,
+          "blocksPerMode": 6,
+          "cycleConformanceFraction": 1,
+          "cycles": [
+            {
+              "cycle": 1,
+              "legacyP95Us": 2989.8499999999967,
+              "vectoripcP95Us": 2054.549999999999,
+              "withinP95Budget": true
+            },
+            {
+              "cycle": 2,
+              "legacyP95Us": 2246.0499999999965,
+              "vectoripcP95Us": 2046.199999999999,
+              "withinP95Budget": true
+            },
+            {
+              "cycle": 3,
+              "legacyP95Us": 2582.000000000001,
+              "vectoripcP95Us": 1450.7500000000064,
+              "withinP95Budget": true
+            }
+          ]
+        },
+        {
+          "label": "findProcesses-proc-01",
+          "legacyP95Us": 3301.549999999999,
+          "vectoripcP95Us": 3203.8500000000026,
+          "legacyP99Us": 3301.549999999999,
+          "vectoripcP99Us": 3203.8500000000026,
+          "p95BoundUs": 3631.7049999999986,
+          "p99BoundUs": 3961.8599999999988,
+          "p95ImprovementPct": 2.959216125759001,
+          "p95Noninferior": true,
+          "p99Noninferior": true,
+          "meaningfulImprovement": false,
+          "legacy30PctReached": false,
+          "samplesPerMode": 120,
+          "blocksPerMode": 6,
+          "cycleConformanceFraction": 0.6666666666666666,
+          "cycles": [
+            {
+              "cycle": 1,
+              "legacyP95Us": 3193.000000000005,
+              "vectoripcP95Us": 2823.050000000002,
+              "withinP95Budget": true
+            },
+            {
+              "cycle": 2,
+              "legacyP95Us": 3024.8500000000004,
+              "vectoripcP95Us": 4002.6999999999903,
+              "withinP95Budget": false
+            },
+            {
+              "cycle": 3,
+              "legacyP95Us": 3697.949999999999,
+              "vectoripcP95Us": 3561.3500000000013,
+              "withinP95Budget": true
+            }
+          ]
+        },
+        {
+          "label": "inspectProcess-5119",
+          "legacyP95Us": 2718.7500000000036,
+          "vectoripcP95Us": 2026.7499999999964,
+          "legacyP99Us": 2718.7500000000036,
+          "vectoripcP99Us": 2026.7499999999964,
+          "p95BoundUs": 2990.625000000004,
+          "p99BoundUs": 3262.5000000000045,
+          "p95ImprovementPct": 25.452873563218624,
+          "p95Noninferior": true,
+          "p99Noninferior": true,
+          "meaningfulImprovement": true,
+          "legacy30PctReached": false,
+          "samplesPerMode": 120,
+          "blocksPerMode": 6,
+          "cycleConformanceFraction": 0.6666666666666666,
+          "cycles": [
+            {
+              "cycle": 1,
+              "legacyP95Us": 3601.049999999994,
+              "vectoripcP95Us": 1856.9500000000012,
+              "withinP95Budget": true
+            },
+            {
+              "cycle": 2,
+              "legacyP95Us": 2557.7000000000007,
+              "vectoripcP95Us": 3199.399999999997,
+              "withinP95Budget": false
+            },
+            {
+              "cycle": 3,
+              "legacyP95Us": 2559.0499999999993,
+              "vectoripcP95Us": 2020.399999999995,
+              "withinP95Budget": true
+            }
+          ]
+        },
+        {
+          "label": "recentHistory-1",
+          "legacyP95Us": 3165.849999999999,
+          "vectoripcP95Us": 2459.149999999994,
+          "legacyP99Us": 3165.849999999999,
+          "vectoripcP99Us": 2459.149999999994,
+          "p95BoundUs": 3482.434999999999,
+          "p99BoundUs": 3799.0199999999986,
+          "p95ImprovementPct": 22.322598986054455,
+          "p95Noninferior": true,
+          "p99Noninferior": true,
+          "meaningfulImprovement": true,
+          "legacy30PctReached": false,
+          "samplesPerMode": 120,
+          "blocksPerMode": 6,
+          "cycleConformanceFraction": 1,
+          "cycles": [
+            {
+              "cycle": 1,
+              "legacyP95Us": 3219.7499999999977,
+              "vectoripcP95Us": 2526.1500000000015,
+              "withinP95Budget": true
+            },
+            {
+              "cycle": 2,
+              "legacyP95Us": 3176.349999999992,
+              "vectoripcP95Us": 2479.3499999999967,
+              "withinP95Budget": true
+            },
+            {
+              "cycle": 3,
+              "legacyP95Us": 2834.550000000004,
+              "vectoripcP95Us": 2330.249999999999,
+              "withinP95Budget": true
+            }
+          ]
+        }
+      ],
+      "sampleScope": "Headless debug fixture; no production p99, CPU, allocation, memory or packaged Task claims"
+    },
+    {
+      "id": "B6.application-engaged-300s-both-transports",
+      "status": "BLOCKED",
+      "description": "Headless real MCP sessions maintained authenticated 5s heartbeats for >=300s each; NOT full desktop app or zero-traffic idle",
+      "rows": []
+    },
+    {
+      "id": "B1.canonical-upstream-tag-ratified",
+      "status": "BLOCKED",
+      "description": "Official native commit, semantic contract and version/tag independent ratification",
+      "reason": "No authoritative same-source production or hosted release artifact supplied; cannot infer certification"
+    },
+    {
+      "id": "B3.shipping-vendor-release-pin-and-installer",
+      "status": "BLOCKED",
+      "description": "Reproducible vendor re-pin and signed/packaged installer proof",
+      "reason": "No authoritative same-source production or hosted release artifact supplied; cannot infer certification"
+    },
+    {
+      "id": "B4.production-contention-saturation-and-H5-H6",
+      "status": "BLOCKED",
+      "description": "Production 4-client saturation, shutdown, crash and generation-fence under load",
+      "reason": "No authoritative same-source production or hosted release artifact supplied; cannot infer certification"
+    },
+    {
+      "id": "B6.release-quality-p99-CPU-allocations",
+      "status": "BLOCKED",
+      "description": "Quiet-host long-run p99, CPU, allocations and memory regression envelope",
+      "reason": "No authoritative same-source production or hosted release artifact supplied; cannot infer certification"
+    },
+    {
+      "id": "B7.in-app-E2E",
+      "status": "BLOCKED",
+      "description": "Shipped Tauri/WebView2 app tested end-to-end instead of headless diagnostics",
+      "reason": "No authoritative same-source production or hosted release artifact supplied; cannot infer certification"
+    },
+    {
+      "id": "B8.hosted-CI-green",
+      "status": "BLOCKED",
+      "description": "Windows hosted CI actually executed and passed for the exact release candidate",
+      "reason": "No authoritative same-source production or hosted release artifact supplied; cannot infer certification"
+    }
+  ],
+  "provenance": {
+    "stageSource": "UNCOMMITTED_EXPERIMENT",
+    "officialUpstreamTagVerified": false,
+    "shippingVendorModified": false,
+    "noNetworkOrAppChanges": true,
+    "frozenInputSha256": "146c37586e4ec6f9755156eff334c83d98c9f7472b87623dd9dbdc7c13bbbf78",
+    "liveInputSha256": "073bb442c4f431cee96feb8016592c767e2c168eea47aae3e74005829614b0b9",
+    "idleInputSha256": null
+  }
+}

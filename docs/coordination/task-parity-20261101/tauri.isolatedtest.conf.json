@@ -1,0 +1,11 @@
+{
+  "identifier": "dev.thelabcorner.task.isolatedtest",
+  "build": {
+    "beforeBuildCommand": null,
+    "frontendDist": "W:/Dev/Task-IsolatedTest/dist"
+  },
+  "bundle": {
+    "active": false,
+    "targets": []
+  }
+}

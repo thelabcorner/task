@@ -1,0 +1,8 @@
+{
+  "tool": "task/scripts/bench-vectoripc-baseline-legacy-attach.mjs",
+  "capturedAt": "2026-12-14T00:00:58.624Z",
+  "failures": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '133500000070000133'\n- '13350000070000133'\n            ^\n\n    at file:///C:/Users/slooshied/WebstormProjects/task/scripts/bench-vectoripc-baseline-legacy-attach.mjs:468:12\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+  ],
+  "partialResults": []
+}

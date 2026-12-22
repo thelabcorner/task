@@ -1,0 +1,125 @@
+diff --git a/docs/coordination/task-parity-2026-11-01/A-ui-original.tsx b/docs/coordination/task-parity-2026-11-01/A-ui-edited.tsx
+index d5a8e3e..8aa6a4b 100644
+--- a/src/components/performance-workspace.tsx
++++ b/src/components/performance-workspace.tsx
+@@ -25,6 +25,7 @@ import { CompactSelect } from "./compact-select";
+ import { NetworkDetails, formatLinkBits } from "./network-details";
+ import { observedStats } from "../lib/performance-observed-stats";
+ import { CpuDiagnostics } from "./cpu-diagnostics";
++import { CPU_HISTORY_SOURCES, cpuHistoryProvenance, cpuHistorySeries, type CpuHistoryMetric } from "../lib/a-cpu-history";
+ function DataField({ name, value }: {name:string;value:string | number}) {
+   return <div className="performance-data-field"><span>{name}</span><strong>{value}</strong></div>;
+ }
+@@ -68,6 +69,7 @@ export function PerformanceWorkspace({snapshot,history,onRefresh}: {
+   const [diskLayout,setDiskLayout] = useWorkspacePreference("diskLayout");
+   const [diskVolumeMetric,setDiskVolumeMetric] = useWorkspacePreference("diskVolumeMetric");
+   const [paused,setPaused] = useState(false);
++  const [cpuMetric,setCpuMetric] = useState<CpuHistoryMetric>("time");
+   const frozen = useRef<{resource:PerformanceResource; logical:readonly number[][]} | null>(null);
+   const detailViewport = useRef<HTMLDivElement>(null);
+   usePerformanceScroll("detail",detailViewport);
+@@ -80,6 +82,8 @@ export function PerformanceWorkspace({snapshot,history,onRefresh}: {
+     if(id!==null && detailViewport.current)detailViewport.current.scrollTop=0;
+   },[setCpuFocus]);
+   const units = useUnits();
++  const cpuProvenance = useMemo(() => cpuHistoryProvenance(history), [history]);
++  const cpuGraphHistory = useMemo(() => cpuHistorySeries(history, cpuMetric), [history, cpuMetric]);
+   const {devices,disks,nvidia,wddm,histories}=usePerformanceTelemetry();
+   const gpuAdapters = useMemo(() => resolveGpuAdapters(
+     wddm.snapshot?.status === "ready" ? wddm.snapshot.adapters : [],
+@@ -87,9 +91,12 @@ export function PerformanceWorkspace({snapshot,history,onRefresh}: {
+   ), [wddm.snapshot, nvidia.snapshot]);
+   const resources: PerformanceResource[] = useMemo(() => {
+     const items: PerformanceResource[] = [
+-      {id:"cpu",tone:"cpu",name:"CPU",detail:snapshot ? percent(snapshot.cpu) +
++      {id:"cpu",tone:"cpu",name:"CPU",detail:snapshot ? (cpuMetric==="utility"
++        ? (snapshot.cpuUtilityPercent != null ? percent(snapshot.cpuUtilityPercent) : "Utility unavailable")
++        : percent(snapshot.cpu)) +
+         (snapshot.reportedCpuMhz ? " · " + (snapshot.reportedCpuMhz / 1000).toFixed(2) + " GHz reported" : "") : "Awaiting sample",
+-        values:history.cpu,timestamps:history.capturedAt,percent:true,available:!!snapshot},
++        values:cpuGraphHistory.values,timestamps:cpuGraphHistory.timestamps,percent:true,
++        available:!!snapshot || cpuGraphHistory.available},
+       {id:"memory",tone:"memory",name:"Memory",detail:snapshot && snapshot.totalMemory
+         ? bytes(snapshot.usedMemory) + " / " + bytes(snapshot.totalMemory) +
+           " (" + Math.round(snapshot.usedMemory / snapshot.totalMemory * 100) + "%)"
+@@ -137,7 +144,7 @@ export function PerformanceWorkspace({snapshot,history,onRefresh}: {
+         available:gpu.utilizationPercent !== null});
+     }
+     return items;
+-  },[snapshot,history,disks.snapshot,devices.snapshot,gpuAdapters,histories,units.temperature]);
++  },[snapshot,history,disks.snapshot,devices.snapshot,gpuAdapters,histories,units.temperature,cpuGraphHistory]);
+   const visibleResources = useMemo(() => {
+     const search = query.trim().toLocaleLowerCase();
+     return resources.filter(resource => (category === "all" || resource.tone === category) &&
+@@ -174,7 +181,11 @@ export function PerformanceWorkspace({snapshot,history,onRefresh}: {
+   const focusedCore=cpu && cpuFocus!==null &&
+     cpuFocus>=0 && cpuFocus<(snapshot?.logicalCpuUsage?.length??0)
+     && !!history.logicalCpu[cpuFocus] ? cpuFocus : null;
+-  const visibleGraphValues=focusedCore!==null?processorGraphs[focusedCore]:graph.values;
++  // PDH Utility is machine-wide; Task measures no per-logical-CPU Utility.
++  // Selecting Utility therefore shows the overall series, never a CPU-time
++  // per-core graph relabelled as Utility.
++  const graphFocus = cpu && cpuMetric==="utility" ? null : focusedCore;
++  const visibleGraphValues=graphFocus!==null?processorGraphs[graphFocus]:graph.values;
+   const currentValue=visibleGraphValues.at(-1);
+   const observed=useMemo(()=>observedStats(visibleGraphValues,graph.timestamps,span*1000),
+     [visibleGraphValues,graph.timestamps,span]);
+@@ -258,12 +269,25 @@ export function PerformanceWorkspace({snapshot,history,onRefresh}: {
+         <DiskVolumeDashboard disk={activeDisk} mounted={devices.snapshot?.disks??[]}
+           series={histories} span={span} grid={grid}
+           metric={diskVolumeMetric} onMetric={setDiskVolumeMetric}/>}
++      {cpu && !activeGpu && !activeWddm && (!activeDisk || diskLayout==="overall") &&
++        <div className="gpu-layout-segment" role="group" aria-label="CPU graph source">
++          <button type="button" aria-pressed={cpuMetric==="time"}
++            title={CPU_HISTORY_SOURCES.time.detail}
++            onClick={()=>setCpuMetric("time")}>Time <span>{cpuProvenance.timeMeasured}</span></button>
++          <button type="button" aria-pressed={cpuMetric==="utility"}
++            disabled={!cpuProvenance.utilityAvailable}
++            title={cpuProvenance.utilityAvailable ? CPU_HISTORY_SOURCES.utility.detail
++              : "No measured Windows PDH % Processor Utility samples yet"}
++            onClick={()=>setCpuMetric("utility")}>Utility <span>{cpuProvenance.utilityMeasured}</span></button>
++        </div>}
+       {!activeGpu && !activeWddm && (!activeDisk || diskLayout==="overall") &&
+-          <PerformanceChart label={cpu ? focusedCore!==null?"Logical CPU "+focusedCore:
++          <PerformanceChart label={cpu ? cpuMetric==="utility" ? "CPU utility (PDH)" : focusedCore!==null?"Logical CPU "+focusedCore:
+             "CPU utilization" : memory ? "Memory utilization" :
+            graph.tone==="network"?"Network throughput":graph.name}
+-         subtitle={cpu ? focusedCore!==null?"Selected logical processor · measured CPU time":
+-           "% Utilization over measured time" : memory ? "Physical memory utilization" :
++          subtitle={cpu ? CPU_HISTORY_SOURCES[cpuMetric].source +
++            (focusedCore!==null?" · selected logical processor":"") +
++            (cpuProvenance.reducedCadencePoints?" · "+cpuProvenance.reducedCadencePoints+" reduced-cadence samples":"") :
++            memory ? "Physical memory utilization" :
+           graph.tone === "network" ? "Available receive + transmit counters · measured rate" :
+           graph.tone === "disk" ? graph.percent ? "Physical disk active time" : "Disk throughput" :
+           "Graphics processor utilization"}
+@@ -271,9 +295,9 @@ export function PerformanceWorkspace({snapshot,history,onRefresh}: {
+           graph.percent ? percent(currentValue) : rate(currentValue)}
+         tone={graph.tone} values={graph.values}
+         timestamps={graph.timestamps}
+-         logical={cpu ? processorGraphs : undefined}
+-         mode={cpu ? mode : "overall"} span={span} grid={grid} paused={paused}
+-         focusedLogicalCpu={cpu?focusedCore:null}
++         logical={cpu && cpuMetric!=="utility" ? processorGraphs : undefined}
++         mode={cpu && cpuMetric!=="utility" ? mode : "overall"} span={span} grid={grid} paused={paused}
++         focusedLogicalCpu={cpu && cpuMetric!=="utility" ? graphFocus : null}
+          onFocus={inspectCpu}
+          onMode={next=>{setCpuFocus(null);setMode(next);}}
+         onSpan={setSpan}
+@@ -298,7 +322,7 @@ export function PerformanceWorkspace({snapshot,history,onRefresh}: {
+         temperature={activeGpu.temperatureCelsius === null
+           ? "Unavailable" : formatTemperature(activeGpu.temperatureCelsius,units.temperature)}/>}
+         {cpu && <div className="hardware-table-heading">
+-          <strong>Processor activity</strong><span>OS counters · utility is a distinct Windows PDH metric</span>
++          <strong>Processor activity</strong><span>{CPU_HISTORY_SOURCES[cpuMetric].source} · utility is a distinct Windows PDH metric</span>
+         </div>}
+         {cpu && <div className="performance-stats cpu-system-stats">
+            <DataField name="CPU time" value={snapshot ? percent(snapshot.cpu) : "—"}/>
+@@ -311,6 +335,7 @@ export function PerformanceWorkspace({snapshot,history,onRefresh}: {
+           <DataField name="Handles" value={snapshot?.handleCount?.toLocaleString() ?? "Unavailable"}/>
+           <DataField name="Uptime" value={uptime(snapshot?.uptimeSeconds)}/>
+            <DataField name="CPU samples" value={history.cpu.length}/>
++           <DataField name="Utility samples" value={cpuProvenance.utilityMeasured}/>
+            <DataField name="Last sample" value={snapshot?.capturedAt ? new Date(snapshot.capturedAt).toLocaleTimeString() : "—"}/>
+        </div>}
+        {cpu && <CpuDiagnostics snapshot={snapshot} focusedCore={focusedCore}

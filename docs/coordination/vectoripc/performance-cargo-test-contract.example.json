@@ -1,0 +1,22 @@
+{
+  "schema": "vectoripc-parity-fixture/1",
+  "fixtureKind": "cargo-test-parity",
+  "endpoint": "task.snapshot",
+  "dataset": { "seed": "integration-to-pin-frozen-seed", "generation": "", "equalityMode": "frozen" },
+  "composition": "EXAMPLE ONLY - correctness precheck via existing in-crate tests; emits no timing samples. Integration to publish the real contract (pin CARGO_TARGET_DIR via cargoTest.env if a specific isolated target is required).",
+  "cargoTest": {
+    "env": {},
+    "commands": [
+      {
+        "label": "production-dispatch-parity-over-pipe",
+        "cwd": "../../../src-tauri",
+        "argv": ["cargo", "test", "--locked", "--offline", "--features", "vectoripc", "--lib", "agent_bridge::tests::production_adapter_dispatch_parity_over_pipe", "--", "--exact", "--test-threads=1", "--nocapture"]
+      },
+      {
+        "label": "seam-dispatch-matches-legacy",
+        "cwd": "../../../src-tauri",
+        "argv": ["cargo", "test", "--locked", "--offline", "--features", "vectoripc", "--lib", "agent_bridge::tests::seam_dispatch_matches_legacy_for_auth_and_unknown_method", "--", "--exact", "--test-threads=1", "--nocapture"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "type": "f-native-truth",
+  "ok": true,
+  "pdhWarnings": 0,
+  "environment": {
+    "osCaption": "Microsoft Windows 11 Pro",
+    "build": "22631",
+    "version": "10.0.22631",
+    "logicalCpus": 24,
+    "powerShell": "7.6.9",
+    "definition": "kernel cumulative processor time normalised by wall clock and logical CPU count",
+    "notMeasured": [
+      "Windows Task Manager GUI values (Taskmgr.exe was not launched or inspected)",
+      "WebView2/desktop rendering, UIA and installed-package behaviour",
+      "per-process CPU Utility (Task does not claim a per-process Utility)"
+    ]
+  },
+  "child": {
+    "pid": 62092,
+    "pdhPath": "\\Process V2(pwsh:62092)\\% Processor Time",
+    "identityLost": false,
+    "reaped": true
+  },
+  "counterError": null,
+  "comparisons": {
+    "wholeRunNativeVsPdhTime": {
+      "nativePercent": 29.5111,
+      "pdhMeanPercent": 28.3503,
+      "note": "whole-run means avoid per-sample window misalignment; they are not a per-instance time-series identity"
+    },
+    "nativeSystemVsPdhTime": {
+      "matched": 5,
+      "medianAbsPP": 1.171,
+      "p95AbsPP": 1.7942,
+      "maxAbsPP": 1.7942,
+      "note": "per-sample differences include unsynchronised PDH/NT windows; read the whole-run means for agreement"
+    },
+    "pdhUtilityVsPdhTime": {
+      "matched": 5,
+      "medianAbsPP": 2.2502,
+      "maxAbsPP": 3.2899,
+      "interpretation": "Utility and Time are different quantities; a nonzero gap is expected and must never be relabelled"
+    },
+    "childKernelVsPdhProcessV2": {
+      "matched": 5,
+      "medianAbsPP": 0.1142,
+      "p95AbsPP": 0.3409,
+      "note": "PDH and GetProcessTimes integrate over slightly offset windows; equality is not expected sample by sample"
+    }
+  },
+  "samples": [
+    {
+      "index": 0,
+      "wallSeconds": 1.1467,
+      "nativeSystemTimePercent": 37.1795,
+      "pdhSystemTimePercent": 36.2308,
+      "pdhSystemUtilityPercent": 32.9409,
+      "childKernelMachinePercent": 5.3937,
+      "childPdhMachinePercent": 5.4096
+    },
+    {
+      "index": 1,
+      "wallSeconds": 1.1397,
+      "nativeSystemTimePercent": 33.5886,
+      "pdhSystemTimePercent": 31.9543,
+      "pdhSystemUtilityPercent": 29.7041,
+      "childKernelMachinePercent": 5.884,
+      "childPdhMachinePercent": 5.5431
+    },
+    {
+      "index": 2,
+      "wallSeconds": 1.1424,
+      "nativeSystemTimePercent": 28.3324,
+      "pdhSystemTimePercent": 26.5382,
+      "pdhSystemUtilityPercent": 23.7472,
+      "childKernelMachinePercent": 5.984,
+      "childPdhMachinePercent": 6.0204
+    },
+    {
+      "index": 3,
+      "wallSeconds": 1.1175,
+      "nativeSystemTimePercent": 25.3432,
+      "pdhSystemTimePercent": 25.1179,
+      "pdhSystemUtilityPercent": 24.056,
+      "childKernelMachinePercent": 5.2431,
+      "childPdhMachinePercent": 5.1289
+    },
+    {
+      "index": 4,
+      "wallSeconds": 1.1692,
+      "nativeSystemTimePercent": 23.0811,
+      "pdhSystemTimePercent": 21.9101,
+      "pdhSystemUtilityPercent": 21.0667,
+      "childKernelMachinePercent": 4.733,
+      "childPdhMachinePercent": 4.5748
+    }
+  ],
+  "classification": "PASS: independent Windows counter semantics measured on a disposable child; Task Manager GUI parity remains UNVERIFIED"
+}

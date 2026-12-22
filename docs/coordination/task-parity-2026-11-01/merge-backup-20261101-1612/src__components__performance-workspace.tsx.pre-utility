@@ -1,0 +1,414 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Snapshot } from "../lib/processes";
+import type { MonitorHistory } from "../hooks/use-monitor";
+import { nativeRuntime } from "../hooks/use-monitor";
+import { bytes, percent, rate } from "../lib/processes";
+import { formatTemperature, useUnits } from "../lib/unit-preferences";
+import { useWorkspacePreference } from "../lib/workspace-preferences";
+import { PerformanceChart } from "./performance-chart";
+import { GpuPerformanceDashboard } from "./gpu-performance-dashboard";
+import { WddmGpuDashboard } from "./wddm-gpu-dashboard";
+import { gpuResourceId } from "../lib/gpu-performance-history";
+import { gpuRailReading } from "../lib/performance-gpu-rail";
+import { wddmResourceId } from "../lib/wddm-gpu-history";
+import { resolveGpuAdapters } from "../lib/gpu-adapter-resolver";
+import { PerformanceResourceRail, type PerformanceResource } from "./performance-resource-rail";
+import { ScrollView } from "./scroll-view";
+import { DiskTransferChart } from "./disk-transfer-chart";
+import { DiskVolumeDashboard } from "./disk-volume-dashboard";
+import { diskTitle, diskMediaLabel, diskModelLabel, matchingMountedVolumes } from "../lib/disk-display";
+import { usePerformanceTelemetry } from "../lib/performance-telemetry-store";
+import { usePerformanceScroll } from "../lib/performance-scroll-session";
+import { Activity, Cpu, HardDrive, MemoryStick, Network, RefreshCw, Search } from "lucide-react";
+import { Button } from "./ui/button";
+import { CompactSelect } from "./compact-select";
+import { NetworkDetails, formatLinkBits } from "./network-details";
+import { observedStats } from "../lib/performance-observed-stats";
+import { CpuDiagnostics } from "./cpu-diagnostics";
+function DataField({ name, value }: {name:string;value:string | number}) {
+  return <div className="performance-data-field"><span>{name}</span><strong>{value}</strong></div>;
+}
+function PerformanceHeading({kind,name,subtitle,source}:{
+  kind:"cpu"|"memory"|"disk"|"network";name:string;subtitle:string;source:string;
+}){
+  const Icon=kind==="cpu"?Cpu:kind==="memory"?MemoryStick:
+    kind==="disk"?HardDrive:Network;
+  return <header className="perf-detail-heading">
+    <div className="hardware-heading-label">
+      <span><Icon size={13}/> Performance · {kind==="cpu"?"Processor":
+        kind==="memory"?"Physical memory":kind==="disk"?"Storage":"Network interface"}</span>
+      <h2>{name}</h2>
+      <small title={subtitle}>{subtitle}</small>
+    </div>
+    <span className="hardware-provider-label">{source}</span>
+  </header>;
+}
+function Metric({name,value}:{name:string;value:string|number}){
+  return <div><span>{name}</span><strong title={String(value)}>{value}</strong></div>;
+}
+function uptime(seconds: number | undefined): string {
+  if (!seconds || !Number.isFinite(seconds)) return "—";
+  const days = Math.floor(seconds / 86400);
+  const hrs = Math.floor(seconds / 3600) % 24;
+  const mins = Math.floor(seconds / 60) % 60;
+  const secs = Math.floor(seconds) % 60;
+  return days + ":" + [hrs, mins, secs].map(part => String(part).padStart(2, "0")).join(":");
+}
+
+export function PerformanceWorkspace({snapshot,history,onRefresh}: {
+  snapshot: Snapshot | null; history: MonitorHistory; onRefresh: () => void;
+}) {
+  const [query,setQuery] = useState("");
+  const [category,setCategory] = useState<PerformanceResource["tone"] | "all">("all");
+  const [selected,setSelected] = useWorkspacePreference("performanceResource");
+  const [mode,setMode] = useWorkspacePreference("performanceMode");
+  const [cpuFocus,setCpuFocus] = useWorkspacePreference("performanceCpuFocus");
+  const [span,setSpan] = useWorkspacePreference("performanceSpan");
+  const [grid,setGrid] = useWorkspacePreference("performanceGrid");
+  const [diskLayout,setDiskLayout] = useWorkspacePreference("diskLayout");
+  const [diskVolumeMetric,setDiskVolumeMetric] = useWorkspacePreference("diskVolumeMetric");
+  const [paused,setPaused] = useState(false);
+  const frozen = useRef<{resource:PerformanceResource; logical:readonly number[][]} | null>(null);
+  const detailViewport = useRef<HTMLDivElement>(null);
+  usePerformanceScroll("detail",detailViewport);
+  const selectResource = useCallback((id: string) => {
+    setSelected(id); setPaused(false);
+    if (detailViewport.current) detailViewport.current.scrollTop = 0;
+  }, [setSelected]);
+  const inspectCpu = useCallback((id:number|null)=>{
+    setCpuFocus(id);
+    if(id!==null && detailViewport.current)detailViewport.current.scrollTop=0;
+  },[setCpuFocus]);
+  const units = useUnits();
+  const {devices,disks,nvidia,wddm,histories}=usePerformanceTelemetry();
+  const gpuAdapters = useMemo(() => resolveGpuAdapters(
+    wddm.snapshot?.status === "ready" ? wddm.snapshot.adapters : [],
+    nvidia.snapshot?.status === "ready" ? nvidia.snapshot.devices : [],
+  ), [wddm.snapshot, nvidia.snapshot]);
+  const resources: PerformanceResource[] = useMemo(() => {
+    const items: PerformanceResource[] = [
+      {id:"cpu",tone:"cpu",name:"CPU",detail:snapshot ? percent(snapshot.cpu) +
+        (snapshot.reportedCpuMhz ? " · " + (snapshot.reportedCpuMhz / 1000).toFixed(2) + " GHz reported" : "") : "Awaiting sample",
+        values:history.cpu,timestamps:history.capturedAt,percent:true,available:!!snapshot},
+      {id:"memory",tone:"memory",name:"Memory",detail:snapshot && snapshot.totalMemory
+        ? bytes(snapshot.usedMemory) + " / " + bytes(snapshot.totalMemory) +
+          " (" + Math.round(snapshot.usedMemory / snapshot.totalMemory * 100) + "%)"
+        : "Awaiting sample",values:history.memory,timestamps:history.capturedAt,
+        percent:true,available:!!snapshot},
+    ];
+    for (const disk of disks.snapshot?.disks ?? []) {
+      const active = disk.activePercent !== null && Number.isFinite(disk.activePercent)
+        && disk.activePercent >= 0 && disk.activePercent <= 100;
+      // One missing direction is NOT zero throughput. A combined rate is only
+      // meaningful when both counters were measured in the same generation.
+      const bothDirections = disk.readBytesPerSec !== null && disk.writeBytesPerSec !== null;
+      const throughput = bothDirections ? disk.readBytesPerSec! + disk.writeBytesPerSec! : null;
+      items.push({id:"disk:" + disk.instance,tone:"disk",name:diskTitle(disk),
+        detail:diskMediaLabel(disk)+" · "+(active ? percent(disk.activePercent!)
+          : disk.readBytesPerSec !== null || disk.writeBytesPerSec !== null
+            ? "Active time unavailable · " + (throughput !== null
+                ? rate(throughput) + " throughput"
+                : "partial throughput (one direction)")
+            : "Active time unavailable"),
+        values:histories["disk:" + disk.instance] ?? [],
+        timestamps:histories["time:disk:" + disk.instance] ?? [],
+        percent:true,available:active ||
+        disk.readBytesPerSec !== null || disk.writeBytesPerSec !== null});
+    }
+    for (const adapter of devices.snapshot?.networkAdapters ?? []) {
+       items.push({id:"net:" + adapter.name,tone:"network",
+         name:adapter.details?.friendlyName||adapter.name,
+        detail:adapter.receiveBytesPerSec !== null || adapter.transmitBytesPerSec !== null
+          ? "S: " + (adapter.transmitBytesPerSec === null ? "—" : rate(adapter.transmitBytesPerSec))
+            + " · R: " + (adapter.receiveBytesPerSec === null ? "—" : rate(adapter.receiveBytesPerSec))
+          : "Throughput unavailable",
+        values:histories["net:" + adapter.name] ?? [],
+        timestamps:histories["time:net:" + adapter.name] ?? [],percent:false,
+        available:adapter.receiveBytesPerSec !== null || adapter.transmitBytesPerSec !== null});
+    }
+    for (const {wddm:adapter,nvidia:match} of gpuAdapters.resolved) {
+      const reading=gpuRailReading(adapter,match,histories);
+      items.push({id:match ? gpuResourceId(match) : wddmResourceId(adapter),
+        tone:"gpu",name:"GPU " + (match?.index ?? items.filter(item => item.tone === "gpu").length),
+        detail:(reading.value === null ? "Load unavailable" : percent(reading.value)) +
+          " · " + (adapter.name || "GPU") + " · " + reading.source,
+        values:reading.values, timestamps:reading.timestamps, percent:true,
+        available:reading.value !== null});
+    }
+    for (const gpu of gpuAdapters.unmatchedNvidia) {
+      items.push({id:gpuResourceId(gpu),tone:"gpu",name:"GPU " + gpu.index,
+        detail:(gpu.utilizationPercent === null ? "Load unavailable" : percent(gpu.utilizationPercent)) +
+          (gpu.temperatureCelsius === null ? "" : " · " + formatTemperature(gpu.temperatureCelsius,units.temperature)),
+        values:histories["gpu:" + gpu.index] ?? [],
+        timestamps:histories["time:gpu:" + gpu.index] ?? [],percent:true,
+        available:gpu.utilizationPercent !== null});
+    }
+    return items;
+  },[snapshot,history,disks.snapshot,devices.snapshot,gpuAdapters,histories,units.temperature]);
+  const visibleResources = useMemo(() => {
+    const search = query.trim().toLocaleLowerCase();
+    return resources.filter(resource => (category === "all" || resource.tone === category) &&
+      (!search || `${resource.name} ${resource.detail}`.toLocaleLowerCase().includes(search)));
+  }, [resources, category, query]);
+  const legacyGpu = /^gpu:\d+$/.test(selected)
+    ? nvidia.snapshot?.devices.find(device => selected === "gpu:" + device.index)
+    : undefined;
+  const stableSelection = legacyGpu ? gpuResourceId(legacyGpu) : selected;
+  const target = resources.find(resource => resource.id === stableSelection) ?? resources[0];
+  useEffect(() => {
+    if (legacyGpu && stableSelection !== selected) setSelected(stableSelection);
+  }, [legacyGpu, stableSelection, selected, setSelected]);
+  const logical = history.logicalCpu;
+  if (paused && !frozen.current) frozen.current = {resource:target,logical};
+  if (!paused && frozen.current) frozen.current = null;
+  const graph = frozen.current?.resource.id === target.id ? frozen.current.resource : target;
+  const processorGraphs = frozen.current?.resource.id === target.id ? frozen.current.logical : logical;
+  const activeGpu = nvidia.snapshot?.devices.find(item => gpuResourceId(item) === target.id);
+  const activeWddm = gpuAdapters.resolved.find(item =>
+    (item.nvidia ? gpuResourceId(item.nvidia) : wddmResourceId(item.wddm)) === target.id)?.wddm;
+  // When an adapter hot-unplugs, the rail falls back to CPU without retaining
+  // the vanished resource's stale detail mode. Preserve the user's stored
+  // preference so a briefly unavailable VPN can return to its prior selection.
+  const activeDisk = disks.snapshot?.disks.find(item => target.id === "disk:" + item.instance);
+  const activeNetwork = devices.snapshot?.networkAdapters.find(item => target.id === "net:" + item.name);
+  const mountedDiskVolumes = activeDisk ? matchingMountedVolumes(activeDisk,devices.snapshot?.disks ?? []) : [];
+  const deviceLabel = target.id === "cpu" ? snapshot?.cpuBrand || (nativeRuntime ? "Processor information unavailable" : "Preview data")
+    : target.tone === "gpu" ? (activeWddm?.name ?? activeGpu?.name) : target.id.startsWith("disk:")
+    ? activeDisk ? diskModelLabel(activeDisk) : undefined
+     : target.id.startsWith("net:") ? activeNetwork?.details?.description||activeNetwork?.name : undefined;
+  const cpu = target.id === "cpu";
+  const memory = target.id === "memory";
+  const focusedCore=cpu && cpuFocus!==null &&
+    cpuFocus>=0 && cpuFocus<(snapshot?.logicalCpuUsage?.length??0)
+    && !!history.logicalCpu[cpuFocus] ? cpuFocus : null;
+  const visibleGraphValues=focusedCore!==null?processorGraphs[focusedCore]:graph.values;
+  const currentValue=visibleGraphValues.at(-1);
+  const observed=useMemo(()=>observedStats(visibleGraphValues,graph.timestamps,span*1000),
+    [visibleGraphValues,graph.timestamps,span]);
+  const formatGraphValue=(value:number|null)=>value===null?"—":
+    graph.percent?percent(value):rate(value);
+  const sampling = nativeRuntime && !!snapshot && Date.now() - snapshot.capturedAt < 15000;
+  return <section className="performance-workspace" aria-label="Performance telemetry">
+    <PerformanceResourceRail resources={visibleResources} totalCount={resources.length}
+      filterKey={`${category}:${query}`} selected={target.id}
+      onSelect={selectResource} diskStatus={disks.snapshot?.status}
+      gpuStatus={wddm.snapshot?.status === "ready" ? "ready" : nvidia.snapshot?.status}
+      hasNetwork={!!devices.snapshot?.networkAdapters.length}
+      native={nativeRuntime} processCount={snapshot?.processCount} span={span}/>
+    <div className="performance-detail">
+      <header className="hardware-toolbar">
+        <div className="hardware-title">
+          <Activity size={16} strokeWidth={1.6}/>
+          <div><h2>Performance metrics</h2>
+            <span>CPU, memory, storage, network and GPU activity</span></div>
+        </div>
+        <div className="hardware-actions">
+          <span className={sampling ? "hardware-status live" : "hardware-status"}>
+            <span className="hardware-health-dot"/>
+            {sampling ? "Sampling" : nativeRuntime ? "Awaiting sample" : "Synthetic preview"}
+          </span>
+          <Button variant="ghost" size="icon-sm" title="Refresh system performance snapshot"
+            aria-label="Refresh performance" onClick={onRefresh}>
+            <RefreshCw size={14}/>
+          </Button>
+        </div>
+      </header>
+      <div className="hardware-controls">
+        <label className="hardware-search"><Search size={13}/>
+          <input aria-label="Filter performance resources" placeholder="Search performance resources"
+            value={query} onChange={event=>setQuery(event.target.value)}/>
+        </label>
+        <CompactSelect ariaLabel="Resource category" value={category}
+          options={[{value:"all",label:"All resources"}, {value:"cpu",label:"Processor"},
+            {value:"memory",label:"Memory"}, {value:"disk",label:"Storage"},
+            {value:"network",label:"Network"}, {value:"gpu",label:"Graphics"}]}
+          onChange={setCategory}/>
+        <span className="hardware-count">{visibleResources.length} resources</span>
+      </div>
+    <ScrollView className="performance-detail-scroll"
+      viewportClassName="performance-content" viewportRef={detailViewport}
+      viewportTabIndex={0} label="Scroll performance details">
+      <div className="performance-content-body">
+       {(cpu||memory||activeDisk||activeNetwork)&&<PerformanceHeading
+         kind={cpu?"cpu":memory?"memory":activeDisk?"disk":"network"}
+         name={cpu?"CPU":memory?"Memory":activeDisk?diskTitle(activeDisk):
+           activeNetwork?.details?.friendlyName||activeNetwork?.name||"Network"}
+         subtitle={deviceLabel??"System telemetry"}
+        source={activeNetwork?"Windows interface + IP Helper":
+          activeDisk?"Windows physical disk counters":"Windows native sampler"}/>}
+       {activeNetwork&&<nav className="perf-network-nav" aria-label="Network inspection sections">
+         {([
+           ["perf-network-traffic","Traffic"],
+           ["perf-network-addresses","IP & DNS"],
+           ["perf-network-adapter","Adapter"],
+           ["perf-network-packets","Packets"],
+           ["perf-network-egress","Public address"],
+         ] as const).map(([id,label])=><button key={id} type="button"
+           onClick={()=>document.getElementById(id)?.scrollIntoView({
+             behavior:"auto",block:"start",
+           })}>{label}</button>)}
+       </nav>}
+       {activeNetwork&&<div id="perf-network-traffic" className="perf-network-anchor"/>}
+       {activeDisk && <div className="disk-layout-toolbar">
+        <div className="gpu-layout-segment" role="group" aria-label="Disk graph layout">
+          <button type="button" aria-pressed={diskLayout==="overall"}
+            className={diskLayout==="overall"?"active":""}
+            onClick={()=>setDiskLayout("overall")}>Overall</button>
+          <button type="button" aria-pressed={diskLayout==="volumes"}
+            className={diskLayout==="volumes"?"active":""}
+            onClick={()=>setDiskLayout("volumes")}>Volumes
+            <span>{activeDisk.volumeLetters?.length??0}</span></button>
+        </div>
+        <span>{activeDisk.model??"Physical disk"} · {activeDisk.volumeLetters?.join(" ") || "No drive letters"}</span>
+      </div>}
+      {activeDisk && diskLayout==="volumes" &&
+        <DiskVolumeDashboard disk={activeDisk} mounted={devices.snapshot?.disks??[]}
+          series={histories} span={span} grid={grid}
+          metric={diskVolumeMetric} onMetric={setDiskVolumeMetric}/>}
+      {!activeGpu && !activeWddm && (!activeDisk || diskLayout==="overall") &&
+          <PerformanceChart label={cpu ? focusedCore!==null?"Logical CPU "+focusedCore:
+            "CPU utilization" : memory ? "Memory utilization" :
+           graph.tone==="network"?"Network throughput":graph.name}
+         subtitle={cpu ? focusedCore!==null?"Selected logical processor · measured CPU time":
+           "% Utilization over measured time" : memory ? "Physical memory utilization" :
+          graph.tone === "network" ? "Available receive + transmit counters · measured rate" :
+          graph.tone === "disk" ? graph.percent ? "Physical disk active time" : "Disk throughput" :
+          "Graphics processor utilization"}
+         deviceName={cpu?undefined:deviceLabel} current={currentValue === undefined || !Number.isFinite(currentValue) ? "Waiting for measured sample" :
+          graph.percent ? percent(currentValue) : rate(currentValue)}
+         tone={graph.tone} percent={graph.percent} values={graph.values}
+        timestamps={graph.timestamps}
+         logical={cpu ? processorGraphs : undefined}
+         mode={cpu ? mode : "overall"} span={span} grid={grid} paused={paused}
+         focusedLogicalCpu={cpu?focusedCore:null}
+         onFocus={inspectCpu}
+         onMode={next=>{setCpuFocus(null);setMode(next);}}
+        onSpan={setSpan}
+         onGrid={() => setGrid(v=>!v)} onPause={() => setPaused(v=>!v)}/>}
+       {(cpu||memory||activeDisk||activeNetwork)&&<div
+         className="hardware-stat-strip performance-kpi-strip" aria-label="Live performance summary">
+         <Metric name="Current" value={formatGraphValue(observed.current)}/>
+         <Metric name="Minimum" value={formatGraphValue(observed.min)}/>
+         <Metric name="Maximum" value={formatGraphValue(observed.max)}/>
+         <Metric name="Average" value={formatGraphValue(observed.avg)}/>
+         <Metric name="Samples" value={observed.count}/>
+       </div>}
+       {activeWddm && <WddmGpuDashboard key={activeWddm.id} adapter={activeWddm}
+        nvidia={activeGpu} providerWarning={wddm.error??wddm.snapshot?.message}
+        series={histories} span={span} grid={grid} onSpan={setSpan}
+        onGrid={() => setGrid(v=>!v)}/>}
+      {activeGpu && !activeWddm && <GpuPerformanceDashboard key={activeGpu.uuid ?? String(activeGpu.index)}
+        gpu={activeGpu} series={histories} span={span} grid={grid} onSpan={setSpan}
+        onGrid={() => setGrid(v=>!v)}
+        windowsGpu={{status:wddm.snapshot?.status??"initializing",
+          message:wddm.error??wddm.snapshot?.message??null}}
+        temperature={activeGpu.temperatureCelsius === null
+          ? "Unavailable" : formatTemperature(activeGpu.temperatureCelsius,units.temperature)}/>}
+        {cpu && <div className="hardware-table-heading">
+          <strong>Processor activity</strong><span>OS counters · utility is a distinct Windows PDH metric</span>
+        </div>}
+        {cpu && <div className="performance-stats cpu-system-stats">
+           <DataField name="CPU time" value={snapshot ? percent(snapshot.cpu) : "—"}/>
+           <DataField name="CPU utility (PDH)" value={snapshot?.cpuUtilityPercent != null
+             ? percent(snapshot.cpuUtilityPercent) : "Unavailable"}/>
+          <DataField name="Reported frequency" value={snapshot?.reportedCpuMhz
+            ? (snapshot.reportedCpuMhz / 1000).toFixed(2) + " GHz" : "Unavailable"}/>
+          <DataField name="Processes" value={snapshot?.processCount ?? "—"}/>
+          <DataField name="Threads" value={snapshot?.threadCount?.toLocaleString() ?? "Unavailable"}/>
+          <DataField name="Handles" value={snapshot?.handleCount?.toLocaleString() ?? "Unavailable"}/>
+          <DataField name="Uptime" value={uptime(snapshot?.uptimeSeconds)}/>
+           <DataField name="CPU samples" value={history.cpu.length}/>
+           <DataField name="Last sample" value={snapshot?.capturedAt ? new Date(snapshot.capturedAt).toLocaleTimeString() : "—"}/>
+       </div>}
+       {cpu && <CpuDiagnostics snapshot={snapshot} focusedCore={focusedCore}
+         onFocus={inspectCpu}/>}
+       {memory && <div className="hardware-table-heading">
+         <strong>Memory breakdown</strong><span>Physical and committed resources</span>
+       </div>}
+       {memory && <div className="performance-stats">
+        <DataField name="In use (OS)" value={snapshot ? bytes(snapshot.usedMemory) : "—"}/>
+        <DataField name="Total physical" value={snapshot ? bytes(snapshot.totalMemory) : "—"}/>
+        <DataField name="Available (Windows)" value={snapshot?.availableMemoryBytes != null
+          ? bytes(snapshot.availableMemoryBytes) : "Unavailable"}/>
+        <DataField name="Committed" value={snapshot?.committedBytes != null && snapshot.commitLimitBytes != null
+          ? bytes(snapshot.committedBytes) + " / " + bytes(snapshot.commitLimitBytes) : "Unavailable"}/>
+        <DataField name="Cached" value={snapshot?.cachedBytes != null ? bytes(snapshot.cachedBytes) : "Unavailable"}/>
+        <DataField name="Paged pool" value={snapshot?.pagedPoolBytes != null ? bytes(snapshot.pagedPoolBytes) : "Unavailable"}/>
+        <DataField name="Non-paged pool" value={snapshot?.nonpagedPoolBytes != null ? bytes(snapshot.nonpagedPoolBytes) : "Unavailable"}/>
+        <DataField name="Utilization" value={snapshot && snapshot.totalMemory
+          ? percent(snapshot.usedMemory/snapshot.totalMemory*100) : "—"}/>
+      </div>}
+      {activeDisk && <>
+        {diskLayout==="overall" && <DiskTransferChart
+          read={histories["disk:read:" + activeDisk.instance] ?? []}
+          write={histories["disk:write:" + activeDisk.instance] ?? []}
+          timestamps={histories["time:disk:" + activeDisk.instance] ?? []}
+          span={span} grid={grid}/>}
+         <div className="hardware-table-heading">
+           <strong>Disk counters</strong><span>Windows physical disk measurements</span>
+         </div>
+         <div className="performance-stats performance-disk-stats">
+          <DataField name="Active time" value={activeDisk.activePercent !== null ? percent(activeDisk.activePercent) : "Unavailable"}/>
+          <DataField name="Average response time" value={activeDisk.averageResponseMs != null ? activeDisk.averageResponseMs.toFixed(1)+" ms" : "Unavailable"}/>
+          <DataField name="Read speed" value={activeDisk.readBytesPerSec !== null ? rate(activeDisk.readBytesPerSec) : "Unavailable"}/>
+          <DataField name="Write speed" value={activeDisk.writeBytesPerSec !== null ? rate(activeDisk.writeBytesPerSec) : "Unavailable"}/>
+          <DataField name="Read operations" value={activeDisk.readOperationsPerSec != null ? activeDisk.readOperationsPerSec.toFixed(1)+"/s" : "Unavailable"}/>
+          <DataField name="Write operations" value={activeDisk.writeOperationsPerSec != null ? activeDisk.writeOperationsPerSec.toFixed(1)+"/s" : "Unavailable"}/>
+          <DataField name="Queue length (avg)" value={activeDisk.averageQueueLength?.toFixed(2) ?? "Unavailable"}/>
+          <DataField name="Physical capacity" value={activeDisk.capacityBytes != null ? bytes(activeDisk.capacityBytes) : "Unavailable"}/>
+          <DataField name="Media type" value={activeDisk.mediaType ?? "Unknown"}/>
+          <DataField name="Bus / interface" value={activeDisk.busType ?? "Unknown"}/>
+          <DataField name="Volumes" value={activeDisk.volumeLetters?.length ? activeDisk.volumeLetters.join(" · ") : "None assigned"}/>
+          <DataField name="Device model" value={activeDisk.model ?? "Unavailable"}/>
+        </div>
+        <section className="performance-volume-section" aria-label="Volumes on selected physical disk">
+          <div className="performance-volume-heading">
+            <strong>Volumes on this disk</strong>
+            <span>Capacity per mounted volume · physical activity above is device-wide</span>
+          </div>
+          {mountedDiskVolumes.length ? <div className="performance-volumes">
+            {mountedDiskVolumes.map(volume=><div className="performance-volume-row" key={volume.mountPoint}>
+              <strong>{volume.mountPoint.slice(0,2).toUpperCase()}</strong>
+              <span title={volume.name}>{volume.name || "Local volume"} · {volume.fileSystem}</span>
+              <span>{bytes(volume.usedBytes)} / {bytes(volume.totalBytes)}</span>
+            </div>)}
+          </div> : <p className="performance-volume-empty">
+            No accessible mounted-volume capacity information for this physical disk.
+          </p>}
+          {activeDisk.volumeMappingSource==="pdh-instance" &&
+            <small className="performance-volume-source">Drive letters from Windows performance-counter names; direct volume mapping unavailable.</small>}
+        </section>
+      </>}
+       {activeNetwork && <DiskTransferChart
+         read={histories["net:receive:"+activeNetwork.name]??[]}
+         write={histories["net:send:"+activeNetwork.name]??[]}
+         timestamps={histories["time:net:"+activeNetwork.name]??[]}
+         title="Network traffic · receive / send"
+         primaryLabel="Receive" secondaryLabel="Send"
+         summary="Measured adapter throughput · no interpolation of missing readings"
+         span={span} grid={grid}/>}
+       {activeNetwork && <div className="hardware-table-heading">
+         <strong>Traffic and link</strong><span>Measured rates · directional link capacity</span>
+       </div>}
+       {activeNetwork && <div className="performance-stats">
+         <DataField name="Send" value={activeNetwork.transmitBytesPerSec !== null ? rate(activeNetwork.transmitBytesPerSec) : "Unavailable"}/>
+         <DataField name="Receive" value={activeNetwork.receiveBytesPerSec !== null ? rate(activeNetwork.receiveBytesPerSec) : "Unavailable"}/>
+         <DataField name="Total sent" value={bytes(activeNetwork.totalTransmitBytes)}/>
+         <DataField name="Total received" value={bytes(activeNetwork.totalReceiveBytes)}/>
+         <DataField name="Receive link speed" value={formatLinkBits(activeNetwork.details?.receiveLinkBps)}/>
+         <DataField name="Transmit link speed" value={formatLinkBits(activeNetwork.details?.transmitLinkBps)}/>
+         <DataField name="Receive link usage (approx.)" value={
+           activeNetwork.receiveBytesPerSec!=null && (activeNetwork.details?.receiveLinkBps??0)>0
+             ?percent(activeNetwork.receiveBytesPerSec*8/activeNetwork.details!.receiveLinkBps!*100):"Unavailable"}/>
+         <DataField name="Transmit link usage (approx.)" value={
+           activeNetwork.transmitBytesPerSec!=null && (activeNetwork.details?.transmitLinkBps??0)>0
+             ?percent(activeNetwork.transmitBytesPerSec*8/activeNetwork.details!.transmitLinkBps!*100):"Unavailable"}/>
+       </div>}
+       {activeNetwork&&<NetworkDetails key={activeNetwork.name} adapter={activeNetwork}
+         sampleCapturedAt={devices.snapshot?.capturedAt}/>}
+
+      </div>
+    </ScrollView>
+    </div>
+  </section>;
+}
