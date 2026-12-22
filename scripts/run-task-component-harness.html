@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RunTaskDialog component harness</title>
+  <link rel="stylesheet" href="/src/styles.css">
+  <link rel="stylesheet" href="/src/desktop.css">
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    window.__runTaskHarness = { calls: [], failNext: false, lastNotice: null };
+    window.__TAURI_INTERNALS__ = {
+      invoke: async (command, args) => {
+        if (command === "run_new_task_ex") {
+          window.__runTaskHarness.calls.push(structuredClone(args));
+          if (window.__runTaskHarness.failNext) {
+            window.__runTaskHarness.failNext = false;
+            throw new Error("Elevation was cancelled; nothing was started.");
+          }
+          return { pid: 4321, elevated: Boolean(args && args.request && args.request.elevated) };
+        }
+        return null;
+      },
+    };
+  </script>
+  <script type="module" src="./run-task-component-harness.tsx"></script>
+</body>
+</html>
