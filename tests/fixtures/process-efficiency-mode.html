@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Task — composite Efficiency Mode fixture</title>
+    <script>
+      window.__efficiencyCalls = { reads: [], sets: [] };
+      let callback = 0;
+      window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: () => {} };
+      window.__TAURI_INTERNALS__ = {
+        transformCallback: () => ++callback,
+        unregisterCallback: () => {},
+        convertFileSrc: (path) => path,
+        invoke: (command, args) =>
+          window.__efficiencyInvoke
+            ? window.__efficiencyInvoke(command, args)
+            : Promise.resolve(null),
+      };
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./process-efficiency-mode.tsx"></script>
+  </body>
+</html>

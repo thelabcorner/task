@@ -1,0 +1,11 @@
+[package]
+name = "task-vectoripc-server-adapter-fixture"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dev-dependencies]
+vectoripc = { path = "../../crates/vectoripc" }
+task-ipc-contract = { path = "../../crates/task-ipc-contract" }
+serde_json = "1.0"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }

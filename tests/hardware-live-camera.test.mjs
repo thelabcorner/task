@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {hardwareLiveStepMs,stableHardwareDomain,hardwareTracePoints,hardwareGapAt,hardwareStats,hardwareAxisFromStats} from "../src/lib/hardware-history.ts";
+import {liveCameraDuration,retargetLiveCamera,liveCameraEnd,reduceTimedPoints} from "../src/lib/performance-timeline.ts";
+import {readFileSync} from "node:fs";
+
+const p=(at,value)=>({at,value});
+test("Hardware uses the shared short camera with provider-aware cadence limits",()=>{
+  const ohm=[p(10000,48),p(13000,49)];
+  const step=hardwareLiveStepMs(ohm,"ohm:cpu",9000);
+  assert.equal(step,6000);
+  assert.equal(liveCameraDuration(3000,1200,300000,step),60);
+  const a=retargetLiveCamera(null,10000,0,true,1200,300000,step);
+  const b=retargetLiveCamera(a,13000,100,true,1200,300000,step);
+  assert.equal(b.duration,60);
+  assert.equal(liveCameraEnd(b,130),11500);
+  assert.equal(liveCameraEnd(b,160),13000);
+  assert.equal(hardwareLiveStepMs([p(10000,48),p(17000,49)],"ohm:cpu",9000),0);
+  assert.equal(hardwareLiveStepMs([p(10000,48),p(13001,49)],"nvml:gpu",4500),0);
+  assert.equal(hardwareLiveStepMs([p(10000,48),p(11500,49)],"nvml:gpu",4500),3000);
+  assert.equal(hardwareLiveStepMs([p(10000,null),p(13000,49)],"ohm:cpu",9000),0);
+  assert.equal(hardwareLiveStepMs([p(10000,48),p(13000,Infinity)],"ohm:cpu",9000),0);
+  assert.equal(hardwareLiveStepMs([p(10000,48),p(10000,49)],"ohm:cpu",9000),0);
+  assert.equal(liveCameraDuration(3000,1200,300000),0,"Performance default policy unchanged");
+});
+test("live sensor axis retains its scale on minor changes but expands for real extrema",()=>{
+  const old={min:40,max:60};
+  const stats={count:10,min:41,max:58,avg:49};
+  const target=hardwareAxisFromStats(stats,"Temperature");
+  assert.equal(stableHardwareDomain(old,target,stats,"Temperature"),old);
+  const spike={...stats,max:72};
+  const expanded=hardwareAxisFromStats(spike,"Temperature");
+  assert.equal(stableHardwareDomain(old,expanded,spike,"Temperature"),expanded);
+  const tight={...stats,min:48,max:49};
+  const narrowed=hardwareAxisFromStats(tight,"Temperature");
+  assert.equal(stableHardwareDomain(old,narrowed,tight,"Temperature"),narrowed);
+  const percent={min:0,max:100};
+  assert.equal(stableHardwareDomain(old,percent,stats,"Load"),percent);
+});
+test("hardware trace retains edge neighbours and hard gaps without altering observations",()=>{
+  const data=[p(1000,45),p(4000,46),p(7000,null),p(10000,51),p(13000,52),p(30000,60),p(33000,61)];
+  const points=hardwareTracePoints(data,8000,30000,220,9000,3000);
+  assert.deepEqual(points.map(p=>p.index),[1,3,4,5,6]);
+  assert.deepEqual(points.map(p=>p.startsSegment),[true,true,false,true,false]);
+  assert.deepEqual(points.map(p=>p.value),[46,51,52,60,61]);
+  assert.equal(points[3].x,220);
+  assert.equal(hardwareGapAt(data,7000,9000),true);
+  assert.equal(hardwareGapAt(data,8000,9000),true);
+  assert.equal(hardwareGapAt(data,20000,9000),true);
+  assert.equal(hardwareGapAt(data,11500,9000),false);
+  assert.equal(hardwareGapAt(data,13000,9000),false);
+  assert.equal(hardwareStats(data,22000,30000).count,3);
+});
+test("dense hardware geometry retains extrema and isolated readings",()=>{
+  const data=Array.from({length:5000},(_,i)=>p(1000+i,i===71?100:i===72?-10:i===2500||i===2502?null:20));
+  const all=hardwareTracePoints(data,1000,5999,40,9000);
+  const reduced=reduceTimedPoints(all,40,4999);
+  assert(reduced.length<200);
+  for(const index of [0,71,72,2499,2501,2503,4999])assert(reduced.some(x=>x.index===index),String(index));
+  assert.equal(reduced.find(x=>x.index===2501)?.startsSegment,true);
+  assert.equal(reduced.find(x=>x.index===2503)?.startsSegment,true);
+});
+test("Hardware detail and previews use retained paths and bounded motion policies",()=>{
+  const chart=readFileSync(new URL("../src/components/hardware-trend-chart.tsx",import.meta.url),"utf8");
+  const panel=readFileSync(new URL("../src/components/hardware-panel.tsx",import.meta.url),"utf8");
+  assert.match(chart,/retargetLiveCamera\(camera,end,performance\.now\(\),animate,pw,span,step\)/);
+  assert.match(chart,/ctx\.stroke\(geometry\.line\)/);
+  assert.match(chart,/chartFrames\.request\(render\)/);
+  assert.equal([...panel.matchAll(/motionPolicy="instant"/g)].length,2);
+});
