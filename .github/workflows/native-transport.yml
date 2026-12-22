@@ -1,0 +1,109 @@
+name: Task native transport certification preflight
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: task-native-transport-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# This job targets the Task checkout's OWN vendored native implementation.
+# It cannot certify a different, isolated W17 v0.1.4 experimental stage.
+# Do not describe a green result as packaged production authorization.
+jobs:
+  windows-native:
+    name: Task Windows native feature OFF/ON, real AgentAccess, and native faults
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install exact frontend dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build frontend assets required by Tauri
+        run: pnpm build
+
+      - name: Validate VectorIPC UI contract and normal shipping defaults
+        run: |
+          node --test tests/vectoripc-webview-boundary.test.mjs
+          node --test tests/vectoripc-performance-policy.test.mjs
+          node --test tests/vectoripc-b4-lifecycle-evidence.test.mjs
+
+      - name: Task native feature OFF (shipping default)
+        run: cargo check --locked --jobs 2 --manifest-path src-tauri/Cargo.toml --no-default-features
+
+      - name: Task native feature ON (opt-in code paths)
+        run: cargo check --locked --jobs 2 --manifest-path src-tauri/Cargo.toml --features vectoripc
+
+      - name: MCP sidecar feature OFF (shipping default)
+        run: cargo check --locked --jobs 2 --manifest-path agent-mcp/Cargo.toml --no-default-features
+
+      - name: MCP sidecar feature ON
+        run: cargo check --locked --jobs 2 --manifest-path agent-mcp/Cargo.toml --features vectoripc
+
+      # These use Task's production singleton endpoint and native handles,
+      # not an echo-only benchmark. Serial execution avoids false failure
+      # caused by concurrent tests binding the same production endpoint.
+      - name: Real Task AgentAccess generation, authorization and four-client lifecycle
+        run: |
+          cargo test --locked --jobs 2 --manifest-path src-tauri/Cargo.toml --features vectoripc --lib agent_bridge::tests:: -- --test-threads=1
+
+      - name: Task sanctioned server integration entrypoint
+        run: |
+          cargo test --locked --jobs 2 --manifest-path src-tauri/Cargo.toml --features vectoripc --lib vectoripc_server::tests:: -- --test-threads=1
+
+      - name: Windows native SDK and application adapter fault matrix
+        run: |
+          cargo test --locked --jobs 2 --manifest-path tests/vectoripc-server-adapter-fixture/Cargo.toml --lib -- --test-threads=1
+
+      # This validates source-level contracts only; actual NSIS package,
+      # signed/ratified upstream native v0.1.4, and full WebView2 app
+      # interactions require separately signed release-candidate evidence.
+      - name: Build opt-in release Task executable (not installer)
+        run: |
+          cargo build --release --locked --jobs 2 --manifest-path src-tauri/Cargo.toml --features vectoripc --bin task
+
+      - name: Build opt-in release MCP executable (not installer)
+        run: |
+          cargo build --release --locked --jobs 2 --manifest-path agent-mcp/Cargo.toml --features vectoripc --bin task-mcp
+
+      - name: Capture immutable build identities
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          $out = [ordered]@{
+            sourceCommit = $env:GITHUB_SHA
+            sourceScope = "Task checkout shipping vendor; not isolated W17 candidate"
+            releaseCertified = $false
+            nativeTaskFeatureOn = "src-tauri/target/release/task.exe"
+            nativeMcpFeatureOn = "agent-mcp/target/release/task-mcp.exe"
+            taskSha256 = (Get-FileHash src-tauri/target/release/task.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+            mcpSha256 = (Get-FileHash agent-mcp/target/release/task-mcp.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+            installerTested = $false
+            webview2AppE2ETested = $false
+          }
+          $out | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 artifacts/native-opt-in-build-provenance.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: task-native-preflight-${{ github.sha }}
+          path: artifacts/native-opt-in-build-provenance.json
+          if-no-files-found: ignore
+          retention-days: 14

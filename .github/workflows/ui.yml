@@ -1,0 +1,60 @@
+name: Task UX validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: task-ux-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui:
+    name: Windows UI and accessibility smoke
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - name: Install exact lockfile
+        run: pnpm install --frozen-lockfile
+      - name: Frontend unit and regression suite
+        run: pnpm test
+      - name: TypeScript and production bundle
+        run: pnpm build
+      - name: Processes multi-selection and context-menu integration
+        run: pnpm test:processes:selection
+      - name: Processes tree context-menu integration
+        run: pnpm test:processes:tree
+      - name: Process termination and quick-end interaction (mock native fixture)
+        run: node scripts/ui-process-termination.mjs
+      - name: Flight Recorder timeline and channel integration
+        run: pnpm test:recorder:ui
+      - name: Browser-only UX smoke (hosted GitHub runner)
+        run: pnpm test:ui
+      - name: HTML port actions (hosted GitHub runner)
+        run: pnpm test:html-ports
+      - name: Startup and render recovery (hosted GitHub runner)
+        run: pnpm test:ui:startup
+      - name: Startup selection and modal interaction (hosted GitHub runner)
+        run: pnpm test:startup
+      - name: Services selection and modal interaction (hosted GitHub runner)
+        run: pnpm test:services
+      - name: Save dark and light screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-ui-screenshots-${{ github.run_number }}
+          path: artifacts/task-*.png
+          if-no-files-found: ignore
+          retention-days: 14
