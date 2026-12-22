@@ -1,0 +1,13 @@
+[package]
+name = "streaming-latest-value-prototype"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Isolated pure-state prototype: demand-driven bounded latest-value publication over existing snapshots. Transport-agnostic; no production wiring."
+
+# Standalone package: deliberately detached from the Task and VectorIPC
+# workspaces. This prototype is never built as part of production.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
