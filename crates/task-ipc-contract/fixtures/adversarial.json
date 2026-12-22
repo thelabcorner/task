@@ -1,0 +1,443 @@
+{
+  "version_string": {
+    "family": "request-envelope",
+    "expect": "envelope_parse_fails",
+    "document": {
+      "version": "1",
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "status",
+      "params": {}
+    }
+  },
+  "version_two": {
+    "family": "request-envelope",
+    "expect": "envelope_parses_version_gate_server",
+    "document": {
+      "version": 2,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "status",
+      "params": {}
+    }
+  },
+  "version_missing": {
+    "family": "request-envelope",
+    "expect": "envelope_parse_fails",
+    "document": {
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "status",
+      "params": {}
+    }
+  },
+  "token_missing": {
+    "family": "request-envelope",
+    "expect": "envelope_parse_fails",
+    "document": {
+      "version": 1,
+      "method": "status",
+      "params": {}
+    }
+  },
+  "token_short_parses_but_shape_fails": {
+    "family": "request-envelope",
+    "expect": "envelope_parses_shape_fails_server_not_authorized",
+    "document": {
+      "version": 1,
+      "token": "abc",
+      "method": "status",
+      "params": {}
+    }
+  },
+  "token_nonstring": {
+    "family": "request-envelope",
+    "expect": "envelope_parse_fails",
+    "document": {
+      "version": 1,
+      "token": 123,
+      "method": "status",
+      "params": {}
+    }
+  },
+  "method_missing": {
+    "family": "request-envelope",
+    "expect": "envelope_parse_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "params": {}
+    }
+  },
+  "method_case_variant": {
+    "family": "request-envelope",
+    "expect": "envelope_parses_no_operation_mapping",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "Status",
+      "params": {}
+    }
+  },
+  "unknown_envelope_field": {
+    "family": "request-envelope",
+    "expect": "envelope_parse_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "status",
+      "params": {},
+      "extra": true
+    }
+  },
+  "status_params_nonempty": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_unknown_method",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "status",
+      "params": {
+        "foo": 1
+      }
+    }
+  },
+  "params_array": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_param_validation_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "findProcesses",
+      "params": []
+    }
+  },
+  "find_limit_zero": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_bad_limit",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "findProcesses",
+      "params": {
+        "limit": 0
+      }
+    }
+  },
+  "find_limit_101": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_bad_limit",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "findProcesses",
+      "params": {
+        "limit": 101
+      }
+    }
+  },
+  "find_limit_string": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_param_deser_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "findProcesses",
+      "params": {
+        "limit": "25"
+      }
+    }
+  },
+  "find_sort_camelcase": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_param_deser_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "findProcesses",
+      "params": {
+        "sort": "cpuDesc"
+      }
+    }
+  },
+  "find_min_cpu_over_100": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_bad_cpu_filter",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "findProcesses",
+      "params": {
+        "minCpu": 100.5
+      }
+    }
+  },
+  "inspect_pid_string": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_param_deser_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "inspectProcess",
+      "params": {
+        "pid": "4242"
+      }
+    }
+  },
+  "inspect_pid_negative": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_param_deser_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "inspectProcess",
+      "params": {
+        "pid": -1
+      }
+    }
+  },
+  "inspect_pid_float": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_param_deser_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "inspectProcess",
+      "params": {
+        "pid": 4242.5
+      }
+    }
+  },
+  "inspect_pid_above_u32": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_param_deser_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "inspectProcess",
+      "params": {
+        "pid": 4294967296
+      }
+    }
+  },
+  "inspect_ticks_number": {
+    "family": "identity",
+    "expect": "envelope_parses_string_field_deser_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "inspectProcess",
+      "params": {
+        "pid": 4242,
+        "expectedCreationTicks": 133500000000000000
+      }
+    }
+  },
+  "inspect_ticks_empty": {
+    "family": "identity",
+    "expect": "envelope_parses_identity_shape_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "inspectProcess",
+      "params": {
+        "pid": 4242,
+        "expectedCreationTicks": ""
+      }
+    }
+  },
+  "inspect_ticks_21_digits": {
+    "family": "identity",
+    "expect": "envelope_parses_identity_shape_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "inspectProcess",
+      "params": {
+        "pid": 4242,
+        "expectedCreationTicks": "111111111111111111111"
+      }
+    }
+  },
+  "inspect_ticks_nondigit": {
+    "family": "identity",
+    "expect": "envelope_parses_identity_shape_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "inspectProcess",
+      "params": {
+        "pid": 4242,
+        "expectedCreationTicks": "12a3"
+      }
+    }
+  },
+  "inspect_ticks_overflow_text": {
+    "family": "identity",
+    "expect": "envelope_parses_identity_shape_ok_numeric_overflow",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "inspectProcess",
+      "params": {
+        "pid": 4242,
+        "expectedCreationTicks": "99999999999999999999"
+      }
+    }
+  },
+  "focus_pid_four": {
+    "family": "identity",
+    "expect": "envelope_parses_server_bad_identity",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "focusProcess",
+      "params": {
+        "pid": 4,
+        "creationTicks": "133500000000000000"
+      }
+    }
+  },
+  "open_view_unknown": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_param_deser_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "openView",
+      "params": {
+        "view": "nope"
+      }
+    }
+  },
+  "open_view_pascalcase": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_param_deser_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "openView",
+      "params": {
+        "view": "Processes"
+      }
+    }
+  },
+  "ui_status_requestid_string": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_server_param_deser_fails",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "uiStatus",
+      "params": {
+        "requestId": "123"
+      }
+    }
+  },
+  "ui_status_requestid_above_js_safe": {
+    "family": "params-semantics",
+    "expect": "envelope_parses_above_js_safe_integer",
+    "document": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "uiStatus",
+      "params": {
+        "requestId": 9007199254740993
+      }
+    }
+  },
+  "resp_ok_true_with_error": {
+    "family": "response-envelope",
+    "expect": "response_parses_inconsistent_error_on_success",
+    "document": {
+      "ok": true,
+      "data": {
+        "x": 1
+      },
+      "error": {
+        "code": "NOT_AUTHORIZED",
+        "message": "inconsistent",
+        "retryable": false
+      }
+    }
+  },
+  "resp_ok_false_with_data": {
+    "family": "response-envelope",
+    "expect": "response_parses_inconsistent_data_on_error",
+    "document": {
+      "ok": false,
+      "data": {
+        "x": 1
+      },
+      "error": {
+        "code": "UNKNOWN_METHOD",
+        "message": "inconsistent",
+        "retryable": false
+      }
+    }
+  },
+  "resp_ok_false_no_error": {
+    "family": "response-envelope",
+    "expect": "response_parses_missing_error_adapter_must_close",
+    "document": {
+      "ok": false
+    }
+  },
+  "resp_ok_missing": {
+    "family": "response-envelope",
+    "expect": "response_parse_fails",
+    "document": {
+      "data": {}
+    }
+  },
+  "resp_ok_string": {
+    "family": "response-envelope",
+    "expect": "response_parse_fails",
+    "document": {
+      "ok": "true",
+      "data": {}
+    }
+  },
+  "resp_error_missing_retryable": {
+    "family": "response-envelope",
+    "expect": "response_parse_fails",
+    "document": {
+      "ok": false,
+      "error": {
+        "code": "UNKNOWN_METHOD",
+        "message": "missing retryable"
+      }
+    }
+  },
+  "resp_error_retryable_string": {
+    "family": "response-envelope",
+    "expect": "response_parse_fails",
+    "document": {
+      "ok": false,
+      "error": {
+        "code": "UNKNOWN_METHOD",
+        "message": "wrong type",
+        "retryable": "false"
+      }
+    }
+  },
+  "resp_unknown_top_level_field": {
+    "family": "response-envelope",
+    "expect": "response_parses_tolerated_v1",
+    "document": {
+      "ok": true,
+      "data": {},
+      "futureField": 1
+    }
+  },
+  "resp_error_unknown_field": {
+    "family": "response-envelope",
+    "expect": "response_parses_tolerated_v1",
+    "document": {
+      "ok": false,
+      "error": {
+        "code": "UNKNOWN_METHOD",
+        "message": "tolerated",
+        "retryable": false,
+        "futureField": 1
+      }
+    }
+  }
+}

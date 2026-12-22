@@ -1,0 +1,16 @@
+[package]
+name = "task-ipc-contract"
+version = "0.1.0"
+description = "Task agent application-message contract: v1 JSON envelope, frozen operation IDs, and golden compatibility fixtures. VectorIPC payload remains opaque; no transport code lives here."
+authors = ["The Lab Corner"]
+edition = "2024"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+sha2 = "0.10"
+
+[profile.dev.package.serde]
+opt-level = 3

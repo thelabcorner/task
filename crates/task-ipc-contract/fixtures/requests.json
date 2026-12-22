@@ -1,0 +1,280 @@
+{
+  "status_params_null": {
+    "case": "status with explicit null params (server accepts null or {})",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "status",
+      "params": null
+    }
+  },
+  "status_params_empty_object": {
+    "case": "status with {} params (the shape agent-mcp sends)",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "status",
+      "params": {}
+    }
+  },
+  "status_params_missing": {
+    "case": "status with params key absent (serde default => null)",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "status"
+    }
+  },
+  "find_processes_full": {
+    "case": "findProcesses with explicit nulls (null == missing == None server-side)",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "findProcesses",
+      "params": {
+        "query": "chrome",
+        "sort": "cpu_desc",
+        "limit": null,
+        "cursor": null,
+        "minCpu": null,
+        "minMemoryBytes": null
+      }
+    }
+  },
+  "find_processes_minimal": {
+    "case": "findProcesses with {} (all fields default server-side)",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "findProcesses",
+      "params": {}
+    }
+  },
+  "inspect_process_with_ticks": {
+    "case": "inspectProcess with exact FILETIME decimal-string identity (>2^53)",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "inspectProcess",
+      "params": {
+        "pid": 4242,
+        "expectedCreationTicks": "133500000000000000"
+      }
+    }
+  },
+  "inspect_process_pid_zero": {
+    "case": "inspectProcess PID 0 (System Idle pseudo-process) without optional ticks",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "inspectProcess",
+      "params": {
+        "pid": 0
+      }
+    }
+  },
+  "recent_history": {
+    "case": "recentHistory with all optional fields present",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "recentHistory",
+      "params": {
+        "sinceSequence": 41,
+        "limit": 12,
+        "topN": 3
+      }
+    }
+  },
+  "open_view": {
+    "case": "openView with snake_case view name",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "openView",
+      "params": {
+        "view": "processes"
+      }
+    }
+  },
+  "focus_process": {
+    "case": "focusProcess with required creationTicks decimal string",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "focusProcess",
+      "params": {
+        "pid": 4242,
+        "creationTicks": "133500000000000000"
+      }
+    }
+  },
+  "ui_status_by_id": {
+    "case": "uiStatus with a JS-safe u64 requestId (48-bit session seed)",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "uiStatus",
+      "params": {
+        "requestId": 1234567890123
+      }
+    }
+  },
+  "ui_status_latest": {
+    "case": "uiStatus with null requestId (latest pending, or idle shape)",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "uiStatus",
+      "params": {
+        "requestId": null
+      }
+    }
+  },
+  "terminate_process": {
+    "case": "Exact process action request",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "terminateProcess",
+      "params": {
+        "pid": 4242,
+        "creationTicks": "133500000000000000"
+      }
+    }
+  },
+  "get_process_priority": {
+    "case": "Exact process action request",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "getProcessPriority",
+      "params": {
+        "pid": 4242,
+        "creationTicks": "133500000000000000"
+      }
+    }
+  },
+  "set_process_priority": {
+    "case": "Exact process action request",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "setProcessPriority",
+      "params": {
+        "pid": 4242,
+        "creationTicks": "133500000000000000",
+        "expectedClass": "normal",
+        "nextClass": "belowNormal"
+      }
+    }
+  },
+  "get_process_affinity": {
+    "case": "Exact process action request",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "getProcessAffinity",
+      "params": {
+        "pid": 4242,
+        "creationTicks": "133500000000000000"
+      }
+    }
+  },
+  "set_process_affinity": {
+    "case": "Exact process action request",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "setProcessAffinity",
+      "params": {
+        "pid": 4242,
+        "creationTicks": "133500000000000000",
+        "expectedMask": "0xF",
+        "nextMask": "0x3"
+      }
+    }
+  },
+  "get_process_efficiency_mode": {
+    "case": "Exact process action request",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "getProcessEfficiencyMode",
+      "params": {
+        "pid": 4242,
+        "creationTicks": "133500000000000000"
+      }
+    }
+  },
+  "set_process_efficiency_mode": {
+    "case": "Exact process action request",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "setProcessEfficiencyMode",
+      "params": {
+        "pid": 4242,
+        "creationTicks": "133500000000000000",
+        "expectedPriorityClass": "normal",
+        "expectedControlMask": 0,
+        "expectedStateMask": 0,
+        "targetPriorityClass": "idle",
+        "targetControlMask": 1,
+        "targetStateMask": 1
+      }
+    }
+  },
+  "find_ports": {
+    "case": "Bounded diagnostic query",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "findPorts",
+      "params": {
+        "query": "",
+        "offset": 0,
+        "limit": 25
+      }
+    }
+  },
+  "get_hardware": {
+    "case": "Bounded diagnostic query",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "getHardware",
+      "params": {
+        "query": "",
+        "offset": 0,
+        "limit": 25
+      }
+    }
+  },
+  "get_services": {
+    "case": "Bounded diagnostic query",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "getServices",
+      "params": {
+        "query": "",
+        "offset": 0,
+        "limit": 25
+      }
+    }
+  },
+  "get_startup_entries": {
+    "case": "Bounded diagnostic query",
+    "request": {
+      "version": 1,
+      "token": "0000000000000000000000000000000000000000000000000000000000000000",
+      "method": "getStartupEntries",
+      "params": {
+        "query": "",
+        "offset": 0,
+        "limit": 25
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# Task vendored VectorIPC native sources: merged upstream Windows W17 hardening (ABI VIPC/1.0)
+# upstream-repository: https://github.com/thelabcorner/vector-ipc
+# upstream-commit: fab6e9397ddcdb63b2faa5a30742a42bb5514d67
+# upstream-pr: 4 (merged 2026-12-15)
+# local-crate-version: 0.1.4 (Task offline vendor snapshot; upstream manifests may differ)
+# source-tree-at-vendoring: 2589c9c7ffddbdcc2206b50d48a37abc0a2257d3
+# license: MIT (../LICENSE and LICENSE)
+# format: <sha256>  <path relative to vendor/> sorted by path
+7ee81717b8a000e7380a876d06d5e936d44ed1e00cae7a9ab7fcf8170eeddc72  src/core/vipc_status.c
+06ad8fab7aec8c3c33feea75121823862e1d60de64f386b5af0a686209d5c45e  src/platform/posix/vipc_posix_unimplemented.c
+f4bbbfe1682c7d6dd8ad4422aa9ef7568b15073e7968e2626ff038aa8867ce5a  src/platform/win/vipc_win_pipe.c
+3760865a5be6d271aca2933d7f78432f9ea01a7b4f0950446d9d12eebf1a98e0  src/core/vipc_protocol.c
+d699fef8b91f05371e9d5ee0d351b8fe493b83e58b92c71553e795c35a1733a3  LICENSE
+c89f57e50396eb5a594332e2a6db65545799a5e491a8e8d3f33e6cd51d437441  include/vectoripc/vipc.h
+6830dd55d32ec6f458317286bccf81fb150088c2d06c28a06756cfd248e8ae04  include/vectoripc/vipc_protocol.h

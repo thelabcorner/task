@@ -1,0 +1,22 @@
+[package]
+name = "vectoripc-sys"
+version = "0.1.4"
+edition = "2021"
+rust-version = "1.77"
+license = "MIT"
+description = "Raw FFI bindings and reproducible native build for VectorIPC C ABI v1 (VIPC/1.0), vendored for Task"
+homepage = "https://github.com/thelabcorner/vector-ipc"
+repository = "https://github.com/thelabcorner/vector-ipc"
+links = "vectoripc"
+build = "build.rs"
+
+# The native library is compiled in-place from the vendored, pinned
+# upstream sources under vendor/ (see build.rs + vendor/MANIFEST.sha256).
+# No git/network fetch happens at build time; the only external build
+# dependency is the `cc` compiler driver. The floor below is exact;
+# consumer lockfiles (src-tauri, agent-mcp) pin the resolved version.
+[build-dependencies]
+cc = "1.11.0"
+
+[lints.rust]
+missing_docs = "allow"

@@ -1,0 +1,316 @@
+{
+  "status_ok": {
+    "case": "status success data (AgentStatus projection)",
+    "response": {
+      "ok": true,
+      "data": {
+        "version": "0.1.0",
+        "sequence": 49,
+        "capturedAt": 1797193200000,
+        "snapshotAgeMs": 42,
+        "reducedCadence": false,
+        "cpuSampleSource": "pdh",
+        "processCount": 3,
+        "cpuPercent": 1.5,
+        "systemCpuReady": null,
+        "systemCpuSource": "pdh",
+        "systemCpuObservation": null,
+        "systemCpuWindowAligned": null,
+        "totalMemoryBytes": 68719476736,
+        "usedMemoryBytes": 34359738368,
+        "agentMutationsAvailable": false
+      }
+    }
+  },
+  "find_processes_page": {
+    "case": "findProcesses page: seq-bound opaque cursor, creationTicks string|null",
+    "response": {
+      "ok": true,
+      "data": {
+        "sequence": 49,
+        "capturedAt": 1797193200000,
+        "snapshotAgeMs": 42,
+        "reducedCadence": false,
+        "cpuSampleSource": "pdh",
+        "totalMatches": 30,
+        "returned": 1,
+        "rows": [
+          {
+            "pid": 4242,
+            "creationTicks": "133500000000000000",
+            "startedAt": 1797193100000,
+            "name": "chrome.exe",
+            "cpuPercent": 2.5,
+            "cpuReady": true,
+            "privateWorkingSetBytes": 104857600,
+            "readBytesPerSec": 0,
+            "writtenBytesPerSec": 0,
+            "liveIdentityAvailable": true
+          }
+        ],
+        "nextCursor": "v1:49:25:0123456789abcdef"
+      }
+    }
+  },
+  "inspect_process_ok": {
+    "case": "inspectProcess success: ProcessInspection envelope + FULL ProcessRow (monitor.rs:29-71; cycleCpu/cpuTimeMs present branch)",
+    "response": {
+      "ok": true,
+      "data": {
+        "sequence": 49,
+        "capturedAt": 1797193200000,
+        "snapshotAgeMs": 42,
+        "cpuSampleSource": "pdh",
+        "systemIdlePseudoProcess": false,
+        "row": {
+          "pid": 4242,
+          "parentPid": 4,
+          "startedAt": 1797193100000,
+          "creationTicks": "133500000000000000",
+          "name": "chrome.exe",
+          "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+          "cpu": 2.5,
+          "cpuReady": true,
+          "cycleCpu": 2.4,
+          "cpuTimeMs": 1500,
+          "memory": 104857600,
+          "workingSet": 104857600,
+          "virtualMemory": 1073741824,
+          "readBytesPerSec": 0,
+          "writtenBytesPerSec": 0,
+          "readBytesTotal": 123456,
+          "writtenBytesTotal": 7890,
+          "threadCount": 42,
+          "handleCount": 500,
+          "basePriority": 8,
+          "sessionId": 1,
+          "pageFaults": 1234,
+          "peakWorkingSet": 110100480,
+          "peakVirtualMemory": 1073741824
+        }
+      }
+    }
+  },
+  "recent_history_page": {
+    "case": "recentHistory page: full RecorderHealth (8 keys) + full HistoricalSummary (cpuUtilityObservation skipped when None) + HistoricalEvidence; epoch asymmetry preserved",
+    "response": {
+      "ok": true,
+      "data": {
+        "source": "Task in-memory history ring (not disk archive)",
+        "recorder": {
+          "retainedFrames": 32,
+          "totalRecorded": 1000,
+          "overwrittenFrames": 968,
+          "droppedForBackpressure": 0,
+          "workerDisconnected": false,
+          "oldestSequence": 18,
+          "newestSequence": 49,
+          "newestAt": 1797193200000
+        },
+        "sinceSequence": 41,
+        "latestSequence": 49,
+        "frames": [
+          {
+            "sequence": 49,
+            "capturedAt": 1797193200000,
+            "capturedMonoMs": 900000,
+            "durationMs": 900,
+            "cpuPercent": 3.25,
+            "systemCpuReady": true,
+            "systemCpuSource": "pdh",
+            "systemCpuObservation": {
+              "observedAt": 1797193200000,
+              "observedMonoMs": 900000,
+              "intervalMs": 900
+            },
+            "systemCpuWindowAligned": true,
+            "cpuUtilityPercent": 3.1,
+            "memoryKind": "committed",
+            "usedMemoryBytes": 34359738368,
+            "processCount": 180,
+            "totalIoBytesPerSec": 1000,
+            "reducedCadence": false,
+            "topCpu": [
+              {
+                "pid": 4242,
+                "creationTicks": "133500000000000000",
+                "name": "chrome.exe",
+                "cpuPercent": 2.5,
+                "memoryBytes": 104857600,
+                "ioBytesPerSec": 0,
+                "historicalOnly": true
+              }
+            ],
+            "evidence": [
+              {
+                "id": "cpu-1",
+                "name": "CPU",
+                "group": "system",
+                "unit": "percent",
+                "value": 3.25,
+                "at": 1797193200000,
+                "monoAtMs": 900000,
+                "sourceSequence": 49,
+                "source": "monitor"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "open_view_pending": {
+    "case": "openView success is delivery (pending), not confirmation",
+    "response": {
+      "ok": true,
+      "data": {
+        "requestId": 1234567890123,
+        "requestedView": "processes",
+        "state": "pending",
+        "confirmed": false,
+        "note": "Delivery was requested, not yet verified. Call task_ui_status with this requestId."
+      }
+    }
+  },
+  "focus_process_pending": {
+    "case": "focusProcess success is pending + focusPid",
+    "response": {
+      "ok": true,
+      "data": {
+        "requestId": 1234567890124,
+        "requestedView": "processes",
+        "focusPid": 4242,
+        "state": "pending",
+        "confirmed": false,
+        "note": "Selection has been requested, not confirmed. Check task_ui_status with this requestId."
+      }
+    }
+  },
+  "ui_status_idle": {
+    "case": "uiStatus idle shape: NO ackProbe/focusPid/lastError keys (asymmetric with active)",
+    "response": {
+      "ok": true,
+      "data": {
+        "state": "idle",
+        "requestId": null,
+        "view": null,
+        "confirmed": false
+      }
+    }
+  },
+  "ui_status_active": {
+    "case": "uiStatus active shape: ackProbe/focusPid/lastError present (nullable)",
+    "response": {
+      "ok": true,
+      "data": {
+        "state": "pending",
+        "requestId": 1234567890124,
+        "view": "processes",
+        "confirmed": false,
+        "ackProbe": 0,
+        "focusPid": 4242,
+        "lastError": null
+      }
+    }
+  },
+  "ui_status_confirmed": {
+    "case": "uiStatus confirmed (renderer ack, focus): confirmed=true, ackProbe=7 OK_CONFIRMED",
+    "response": {
+      "ok": true,
+      "data": {
+        "state": "confirmed",
+        "requestId": 1234567890124,
+        "view": "processes",
+        "confirmed": true,
+        "ackProbe": 7,
+        "focusPid": 4242,
+        "lastError": null
+      }
+    }
+  },
+  "ui_status_not_found": {
+    "case": "uiStatus not_found (rejected focus ack): failed=true, ackProbe=6 FAIL_CONFIRM, lastError recorded",
+    "response": {
+      "ok": true,
+      "data": {
+        "state": "not_found",
+        "requestId": 1234567890124,
+        "view": "processes",
+        "confirmed": false,
+        "ackProbe": 6,
+        "focusPid": 4242,
+        "lastError": "Agent process focus acknowledgment does not match the pending request"
+      }
+    }
+  },
+  "ui_status_expired": {
+    "case": "uiStatus expired (10s, openView has no focus): focusPid=null",
+    "response": {
+      "ok": true,
+      "data": {
+        "state": "expired",
+        "requestId": 1234567890123,
+        "view": "performance",
+        "confirmed": false,
+        "ackProbe": 0,
+        "focusPid": null,
+        "lastError": null
+      }
+    }
+  },
+  "error_unknown_navigation": {
+    "case": "uiStatus for unknown/superseded requestId: non-retryable typed error",
+    "response": {
+      "ok": false,
+      "error": {
+        "code": "UNKNOWN_NAVIGATION",
+        "message": "The navigation request was superseded or does not exist.",
+        "retryable": false
+      }
+    }
+  },
+  "error_not_authorized": {
+    "case": "auth failure: non-retryable, no data key, not activity-logged server-side",
+    "response": {
+      "ok": false,
+      "error": {
+        "code": "NOT_AUTHORIZED",
+        "message": "Agent connection was not authorized.",
+        "retryable": false
+      }
+    }
+  },
+  "error_invalid_frame": {
+    "case": "product-cap oversize (request): retryable=false; message text is server-owned, tests pin code+retryable only",
+    "response": {
+      "ok": false,
+      "error": {
+        "code": "INVALID_FRAME",
+        "message": "Request exceeds Task's 12 KiB limit.",
+        "retryable": false
+      }
+    }
+  },
+  "error_stale_cursor": {
+    "case": "cursor from a different snapshot generation: retryable (restart pagination)",
+    "response": {
+      "ok": false,
+      "error": {
+        "code": "STALE_CURSOR",
+        "message": "Native snapshot changed; restart pagination from the first page.",
+        "retryable": true
+      }
+    }
+  },
+  "error_unknown_method": {
+    "case": "unknown method/op>=0x100: non-retryable app error (FLAG_ERROR, channel continues)",
+    "response": {
+      "ok": false,
+      "error": {
+        "code": "UNKNOWN_METHOD",
+        "message": "Requested agent method is unavailable.",
+        "retryable": false
+      }
+    }
+  }
+}

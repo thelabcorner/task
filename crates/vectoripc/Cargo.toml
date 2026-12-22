@@ -1,0 +1,29 @@
+[package]
+name = "vectoripc"
+version = "0.1.4"
+edition = "2021"
+rust-version = "1.77"
+license = "MIT"
+description = "Safe idiomatic Rust SDK over the merged VectorIPC hardened C ABI v1 (VIPC/1.0), vendored for Task"
+homepage = "https://github.com/thelabcorner/vector-ipc"
+repository = "https://github.com/thelabcorner/vector-ipc"
+
+# Stage B (Task-local vendoring): this crate's sources are a verbatim
+# copy of the verified upstream safe SDK in vector-ipc/rust/src (see
+# README.md "Task-local vendoring" for provenance and the refresh
+# rule). The ONLY intentional difference from upstream is this
+# manifest: the sys dependency is the single canonical Task-local
+# pinned crate at ../vectoripc-sys (links = "vectoripc"). Never add
+# a sibling path to vector-ipc/rust/vectoripc-sys in any Task
+# manifest: both sys crates declare links = "vectoripc" and must
+# never co-resolve in one consumer graph. Consumer lockfiles
+# (src-tauri, agent-mcp) pin the resolved cc build-dependency
+# versions; this crate's own Cargo.lock pins its standalone graph.
+[dependencies]
+vectoripc-sys = { version = "0.1.4", path = "../vectoripc-sys" }
+
+[dev-dependencies]
+vectoripc-sys = { version = "0.1.4", path = "../vectoripc-sys" }
+
+[lints.rust]
+missing_docs = "warn"
